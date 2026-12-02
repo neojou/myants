@@ -62,7 +62,7 @@ object ShotPose {
     /**
      * Shared specimen composition (#76, #83); only [dayFraction] differs between day and night. Returns true (start paused).
      * [rival] (#109 `specimenRival=1`): the ant on the spot is the first colony-1 worker instead of a colony-0 ant,
-     * same position and pose, so the 84-rim masks apply unchanged. Needs two colonies (AppSession forces it).
+     * same position, pose, size and gait, so the 84-rim masks apply unchanged. Needs two colonies (AppSession forces it).
      */
     private fun specimen(world: World, camera: CameraState, critter: InsectKind, dayFraction: Double, rival: Boolean): Boolean {
         world.age = (world.dayLength * dayFraction).toInt()
@@ -72,13 +72,22 @@ object ShotPose {
         camera.x = SPECIMEN_X
         camera.y = SPECIMEN_Y
         camera.zoom = 6.0
+        val own = world.ants.firstOrNull { it.location == AntPlace.WORLD } ?: world.ants.firstOrNull()
         val pool = if (rival) world.colonies.getOrNull(1)?.ants.orEmpty().filter { it.type == AntKind.WORKER } else world.ants
-        val ant = pool.firstOrNull { it.location == AntPlace.WORLD } ?: pool.firstOrNull()
+        val ant = if (rival) pool.firstOrNull { it.location == AntPlace.WORLD } ?: pool.firstOrNull() else own
         if (ant != null) {
             ant.location = AntPlace.WORLD
             ant.x = SPECIMEN_X - SPECIMEN_GAP
             ant.y = SPECIMEN_Y
             ant.angle = 0.0
+        }
+        if (rival && ant != null && own != null) {
+            // The renderer takes size from sizeVar and the gait pose from forageSeed and the last step; copy them so
+            // the rival is the same mesh at the same size and pose as the colony-0 ant (the 84-rim masks then apply).
+            ant.sizeVar = own.sizeVar
+            ant.forageSeed = own.forageSeed
+            ant.lastX = own.lastX
+            ant.lastY = own.lastY
         }
         val bug = Insect(SPECIMEN_X + SPECIMEN_GAP, SPECIMEN_Y, critter)
         bug.angle = kotlin.math.PI
