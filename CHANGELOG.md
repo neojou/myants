@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### 變更
+- `contour.py --body` 與 `night.py` 的 thinGain 改為逐像素增益（L_IMG / L_K0）中位數，舊的中位數比值另印 thinGainOld。91-night-rim 已提交圖：正午甲蟲 thinGain 1.000（舊 1.084）、夜間蟻／甲蟲仍 1.000。不加 --body 時 contour.py 輸出不變。night.py 加光紅分量為 0 且藍 >0 印 B/R=inf，負加光印 B/R=nan(neg)，行尾加 N4 pass/FAIL（Closes #107；#119 Artist 非阻擋建議）
 - `91-night-rim/night.py` 加印本體帶抬亮像素的逐像素 Δ(B−R) 中位與加上的線性光總和 B/R（N4 新條文）；保留最亮 15% 與抬亮像素的絕對 B−R。`86-copper/verify.sh` §3 加 Black 對 main 同色票 `main_black_specimen.png` 的 cmpfps。#110 Copper 夜圖實跑 Δ(B−R)=+9.0、B/R=1.13（Closes #112）
 - ART_DIRECTION §6.8 補 #109 R6 不變視圖；`docs/screenshots/MEASURE.md` 寫入 `specimenRival=1` 構圖與 R2–R5 量法（Refs #109）
 - ART_DIRECTION §4、§6.7、§6.8：寫入 #109 Artist 規格。3D 室外敵蟻 `rivalChitin` 改為 Gold `#d9bf52` 走自選色管線的字面值 (0.0857, 0.0644, 0.0104)，Y 0.065；正午 D1 ≥3.0、hot% ≤2%（期望 3.58／0.0，實測值(headless)）；正午對 Copper／Black／Sage／Blue ΔE ≥10、對甲蟲 ≥6、對地面 ≥25；夜間只驗可讀性，ΔE 只記錄。protan／deutan 下對 Copper 分不開，非顏色提示為 Inspect 所屬群列（Refs #109）
