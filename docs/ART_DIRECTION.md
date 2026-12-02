@@ -15,7 +15,7 @@
 | 面向 | 原則（違反任一條就是必改） |
 |---|---|
 | 構圖 | 世界視窗不被 UI 切斷；HUD 離螢幕邊 12dp；面板可以收合；同一時間最多開一個側面板。 |
-| 色彩與對比 | UI 只用 Theme token，程式裡不出現新的 `Color(...)` 寫死值；`primary` 系列只用於 hover、pressed、selected、focus、開關 on；文字按鈕與圖示按鈕同一套 hover／pressed／selected 規則，不使用 kool 預設青色與點擊擴散圈；文字對比度見 §4。 |
+| 色彩與對比 | UI 只用 Theme token，程式裡不出現新的 `Color(...)` 寫死值；`primary` 系列只用於 hover、pressed、selected、focus、開關 on（方框底 `primary`、勾 `onPrimary`、外框 1dp `primaryContainer`）；文字按鈕與圖示按鈕同一套 hover／pressed／selected 規則，不使用 kool 預設青色與點擊擴散圈；Checkbox 與 Slider 區域無 kool 預設橙色或青色（見 §3）；文字對比度見 §4。 |
 | 字體排版 | 用 kool 內建 Fira Sans MSDF，不改 `classloaderAssetPath`；字級只用 10／12／14／18sp；HUD 數字欄位固定寬（`size.hudDigit`），不隨數值跳動。 |
 | 間距與層級 | 群組內 2dp、群組間 6dp、面板內距 8dp；層級只有兩層：`surface`（HUD）和 `surfaceRaised`（面板、tooltip），不疊第三層。 |
 | 動效 | hover 120ms；按下縮到 0.96、120ms、不回彈；面板開關 160ms；tooltip 延遲 0.45s。沒有循環動畫，也沒有閃爍（時鐘石冒號屬於世界物件，不算 UI）。 |
@@ -55,10 +55,52 @@
 | danger（Restart）rest | `danger` #601410 | `onDanger` #F2B8B5，**7.66** | `onDanger` α0.55（= #B06E6B，對底 **3.30**） |
 | danger hover／pressed | 疊 `primaryHover`／`primaryPressed`（#712C2D／#7C3C40） | **5.87**／**4.78** | 同 danger rest |
 
+**Checkbox 狀態**（#115；不新增基礎 token。「疊」是 `MyantsTheme.over(上層, 底)`，結果是不透明色。同一組色票套用全部 8 個 Checkbox：工具列 Rival colony 1 個、Graphics 面板 7 個。Checkbox 的 hover／pressed 必做。）
+
+| 狀態 | 方框底 | 框線（kool 在 off 時畫） | 勾 | on 外框 1dp | 標籤字 |
+|---|---|---|---|---|---|
+| off rest | `surfaceVariant` `#2A2730` | `outlineStrong` | 無 | 無 | `onSurface` |
+| off hover | 疊 `primaryHover` ＝ `#413D49` | 同 rest | 無 | 無 | 同 |
+| off pressed | 疊 `primaryPressed` ＝ `#504B59` | 同 rest | 無 | 無 | 同 |
+| on rest | `primary` `#6750A4` | （kool 不畫） | `onPrimary` `#FFFFFF` | `primaryContainer` `#EADDFF` | 同 |
+| on hover | `primary` 疊 `primaryHover` ＝ `#7761AF` | — | `onPrimary` | 同 | 同 |
+| on pressed | `primaryVariant` `#4F378B` | — | `onPrimary` | 同 | 同 |
+| disabled（目前只有「Bloom 不可用」會出現，一律以 off 呈現） | 無底（alpha 0） | `outline`（`#EADDFF` α0.10） | 無 | 無 | `onSurfaceDisabled` |
+
+- **on 的外框**：kool 的 on 狀態沒有框，而 `primary` 對工具列底只有 2.20:1（計算值），方框邊界不夠清楚。依 §4「選中三重提示」（`primary` 底、1dp 外框、符號），在方框外包一層 1dp `primaryContainer`（`stroke.selected`）；off 時用透明的 1dp 框，避免切換時位置跳動。圓角 `radius.sm` 4dp，與 kool 方框相同。
+- **勾**：用 `onPrimary` 白色，因為對 `primary` 的對比（6.44，計算值）比 `primaryContainer`（5.00）高，而且這個 token 本來就是給「`primary` 上的內容」用的。
+- hover／pressed 的邏輯與本節「文字按鈕狀態」同一套（hover 疊 `primaryHover`、pressed 疊 `primaryPressed`，選中被按下用 `primaryVariant`）。沒有縮放動畫（kool 沒有 layout scale，方框太小，不做）。
+- 沒有 focus 狀態：kool 的 Checkbox 與 Slider 沒有鍵盤焦點，不在範圍內。
+- **標籤字**（Rival colony、Pheromone trails 等）：目標色是 `onSurface`（`#EEEEEE`，對工具列底 12.21，對面板底 12.26／14.41，計算值）。現在是 kool 預設 `#DCF7FF`（12.67，及格但帶青色）。整個 UI 的 `Text` 都是這個預設色，#115 不單獨改標籤；全域把 `UiSurface` 的 `onBackground` 換成 `onSurface` 見 #122。
+- 幾何不改：方框約 16px、圓角 4dp（實測值(headless)）。
+- 派生色（`#413D49`、`#504B59`、`#7761AF`、`#78777C`）用 `MyantsTheme.over(...)` 計算，不寫死 hex（§2「程式裡不出現新的 `Color(...)`」）。
+
+**Slider 狀態**（#115；同一組色票套用全部約 27 條：Graphics 4 條、Params 約 23 條。hover／拖曳為選做：做了就照下表驗，沒做在實作 PR 本文註明。）
+
+| 部位 | rest | hover（選做） | 拖曳中（選做） | disabled（目前沒有，出現時用） |
+|---|---|---|---|---|
+| 已填軌道 `trackColorActive` | `primary` `#6750A4` | 同 rest | 疊 `primaryHover` ＝ `#7761AF` | `onSurfaceDisabled` 疊在底上 |
+| 未填軌道 `trackColor` | `outlineStrong` 疊 `surfaceVariant` ＝ `#78777C` | 同 | 同 | `outline` 疊在底上 |
+| 拇指 `knobColor` | `primaryContainer` `#EADDFF` | `onPrimary` `#FFFFFF` | `#FFFFFF` | `onSurfaceDisabled` 疊在底上 |
+
+- **拇指不用 `primary`**：`primary` 拇指對底只有 2.20:1，對已填軌道（同色）更看不見。拇指用 `primaryContainer`，對底 10.98、對已填軌道 5.00、對未填軌道 3.45（計算值）。
+- 未填軌道用 `#78777C`，與文字按鈕的框線同一個值（`outlineStrong` 疊在 `surfaceVariant` 上），不另造色。
+- 軌道高度與拇指大小用 kool 預設，不改：軌道高約 7px、拇指直徑約 17px（實測值(headless)）。
+- hover／拖曳的變化很小（拇指從 `#EADDFF` 變 `#FFFFFF`），所以列為選做。
+
+#115 驗收句為「**Checkbox 與 Slider 區域**無 kool 預設橙色或青色」（不含 `#FFB703`、`#FB8500`、`#8ECAE6`、`#219EBC`、`#5E7A8A` 附近、ΔE <5 的像素）。同一畫面裡 ComboBox、ScrollArea 底與捲軸仍是 kool 預設青色，改色見 #121，不在本張範圍，也不把 #121 的色票寫成已實作。
+
 ## 4. 無障礙
 - **對比度**：文字對背景 ≥ 4.5:1。最差情況是半透明底疊在最亮的日景天空 `#C8D8E8` 上：`#EEEEEE` 為 7.93:1，`#BDBDBD` 為 4.90:1，選中圖示 `#EADDFF` 對 `primary` 為 5.0:1，外框對 HUD 底為 7.15:1（以上都是 WCAG 公式的**計算值**，`ThemeTest` 有守住）。disabled 狀態可以低於標準，這是 WCAG 豁免。
+- **Checkbox／Slider 對比（#115）**：未填軌道對底的門檻用面板底**中位數**，不用最亮像素。
+  - 底色基準為**實測值(headless)**：工具列底（`surface` α0.72 疊在巢穴畫面 `#806C5D`）日夜皆 `#31292B`，也等於公式算出來的值；Graphics／Params 面板底（`surfaceRaised` α0.86 疊在 3D 地面）中位數日 `#2F292D`、夜 `#211C24`；面板底最亮像素日 `#363026`、夜 `#332C24`（只記錄，不當門檻）。最壞情況（本節日景天空 `#C8D8E8`）只記錄：面板底 `#34333E`、工具列底 `#454752`。
+  - 未填軌道 `#78777C` 對工具列底 3.18、對面板底日中位數 3.19、夜中位數 3.75、日最亮像素 **2.93**（計算值）。
+  - 已填軌道 `primary` 對底 2.20（日）、2.60（夜），對未填軌道只有 1.45（計算值）；已填是拇指位置的重複資訊（拇指在哪就填到哪，Params 還有數值文字），WCAG 1.4.11 不要求重複資訊。
+  - 拇指 `#EADDFF` 對底 10.98（工具列；面板日 11.03、夜 12.96）、對已填軌道 **5.00**、對未填軌道 **3.45**（計算值）。
+  - Checkbox off 框線（`#78777C`）對工具列底 **3.18**，對面板底日中位數／夜中位數／日最亮像素 3.26／3.42／3.15（計算值）；on 勾 `#FFFFFF` 對 `primary` **6.44**（hover 5.11、pressed 9.33）；on 外框 `#EADDFF` 對工具列底 **10.98**（對面板底日 11.03、夜 12.96）；on 方框底 `primary` 對工具列底 2.20（有外框，不是辨識依據）。標籤 `#EEEEEE` 對工具列底／面板底日／夜 12.21／12.26／14.41；disabled 標籤 `onSurfaceDisabled` 對工具列底 3.08（WCAG 豁免）。
 - **色弱**：用 Machado 2009 模擬 protan／deutan／tritan，CIEDE2000 ΔE < 12 視為分不開，這時一定要有非顏色提示（形狀、線型、標籤、文字名稱）。
   - 3D 室外鉗制後的 Copper 與 Gold（敵群），protan／deutan 分不開（ΔE 1.3／3.7，計算值）；非顏色提示為 Inspect 的所屬群列（#109）。
+  - Checkbox／Slider（#115，ΔE ＝ CIEDE2000，Machado 2009 完整嚴重度，計算值）。on 方框底 `#6750A4` 對 off 方框底 `#2A2730`：26.7／25.6／25.1／20.3（一般／protan／deutan／tritan）；on 外框 `#EADDFF` 對 off 框線 `#78777C`：32.8／32.0／32.0／31.1；勾 `#FFFFFF` 對 `primary`：52.3／50.8／51.4／46.3；Slider 已填 `primary` 對未填 `#78777C`：23.9／21.7／21.9／12.3。全部 ≥12，沒有分不開的組合。灰階下 on 與 off 靠「白勾（對 `primary` 6.44）＋淺色外框」區分，**不靠色相**；on 與 off 的方框底亮度對比只有 2.28，所以勾與外框是必要的，不是裝飾。
 - **AntSim 資料色不改**（糖 `#FFD700`、蛋白 `#CD5C5C`、蟻色預設、圖表四色）。分不開時加非顏色提示，不調色。
   - 蟻色的 hex 和名稱不改。3D 室外的 albedo 可以由 hex 換算、鉗制（§6.7 `CHITIN_Y_MAX`），或由 Artist 指定字面值（Copper、Black）（#86）。
   - 費洛蒙 home 色因 #87 改為 `#0088D9`（紋理位元組；3D 室外位元組當線性值乘 boost，巢穴與 Classic 2D 為顯示空間加法）；sugar、protein、danger 不變。理由：舊色在正午褐土上讀成紫／洋紅，與 danger 分不開。
@@ -73,7 +115,7 @@
 
 ## 6. 審查流程與清單
 1. 讀 PR 描述、diff、留言和 CI；只看 HEAD sha，並寫在留言裡。
-2. 逐項對照 §2–§5。若 PR 涉及室外蟲體或可讀性層，也要對照 §6.7–§6.8 與 `docs/screenshots/MEASURE.md`。若涉及費洛蒙軌跡，也要對照 §6.9。
+2. 逐項對照 §2–§5。若 PR 涉及室外蟲體或可讀性層，也要對照 §6.7–§6.8 與 `docs/screenshots/MEASURE.md`。若涉及費洛蒙軌跡，也要對照 §6.9。若涉及 Checkbox 或 Slider，也要對照 §3 狀態表與 §4 未填軌道門檻。
 3. 留言開頭標 `[Artist]`，分成「必改」（擋合併）和「建議」（可以另開 issue），每點都寫出要改哪裡、改成什麼值。
 4. 每個數字都要標明是**計算值**還是**實測值**。
 5. 用 headless Chrome 渲染 SVG 或 mock 只算**預覽**，不等於 kool 的實機畫面；留言中不能把預覽寫成截圖。
@@ -189,6 +231,9 @@ deutan 下 home 對 danger 的 ΔE 為 5–10，接受現況（與舊色相當�
 ## 8. 待決事項與修訂紀錄
 **待決**
 - 日、夜實機截圖的視覺驗收（#3、#5、PR #16、PR #23）還沒做，等 Neo 補拍。
+- #115 的桌面實機驗收：等 Neo 拍日、夜各一張 Graphics 面板開著的畫面（規格數字為 headless）。
+- ComboBox／ScrollArea／捲軸仍是 kool 預設青色（#121）。
+- 全域 `onBackground` → `onSurface`（#122）；#115 不改 Checkbox／Slider 標籤字。
 - 是否加薄描邊仍待評估。
 - 兵蟻沒有 specimen 構圖，合格帶暫用工蟻的（#103）。
 - Stats 圖表用線型區分（#19）。
@@ -198,6 +243,7 @@ deutan 下 home 對 danger 的 ΔE 為 5–10，接受現況（與舊色相當�
 **修訂紀錄**
 | 日期 | 變更 |
 |---|---|
+| 2026-12-02 | #115 Artist 規格：工具列／面板 Checkbox 與 Slider 用 MyantsTheme `primary`（不新增基礎 token）。寫入 §2「開關 on」補句、§3 Checkbox／Slider 狀態表、§4 未填軌道門檻用面板底中位數。Checkbox hover 必做、Slider hover 選做。ComboBox／ScrollArea／捲軸見 #121，全域 `onBackground`→`onSurface` 見 #122。 |
 | 2026-12-02 | #109：§6.8 補 R6 不變視圖；`docs/screenshots/MEASURE.md` 寫入 `specimenRival` 構圖與 R2–R5 量法。 |
 | 2026-11-26 | #109 Artist 規格：敵蟻 3D 室外 `rivalChitin` 改為 Gold `#d9bf52` 走自選色管線的字面值 (0.0857, 0.0644, 0.0104)，Y 0.065。寫入 §4 色弱加註、§6.7 表（含 `CHITIN_Y_MAX` 適用敵群）、§6.8 敵蟻驗收 R3–R5。 |
 | 2026-11-26 | #116 Artist 裁決：P5 改用位移向量色相與上半群 ΔE；headless 用 `pheromoneIntensity=0.0001` 當對照 |
