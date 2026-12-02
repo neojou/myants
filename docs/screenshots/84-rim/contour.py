@@ -4,7 +4,7 @@
 #   夜間地面太暗（L≈0.012），「L < 0.5×地面」在夜圖上選不到蟲體像素（遮罩為空），所以夜間要借正午 k=0 的幾何。
 #   構圖凍結（#83：specimen 與 specimen-night 相機、蟲位、姿勢相同），兩張的剪影像素位置一致。不加 --mask 時行為不變。
 #   --body（#91 Artist §5、#102 夜間正式帶）：遮罩先 binary_opening 2 次去掉 ≤4px 細結構（腳、觸角、大顎、框角他物），
-#   輪廓帶＝本體 − 本體侵蝕 r px，內部＝本體侵蝕 r px（同 Artist nband.py）。另印細結構（遮罩 − 本體）的中位增益 thinGain。
+#   輪廓帶＝本體 − 本體侵蝕 r px，內部＝本體侵蝕 r px（同 Artist nband.py）。另印細結構（遮罩 − 本體）的逐像素增益中位數 thinGain（L_IMG/L_K0 的中位），舊的「中位數比值」另印 thinGainOld（#107）。
 #   不加 --body 時行為不變。
 #   specimen 圖量蟻（框 x505–600、y420–470）；--beetle 圖量甲蟲（框 x615–695、y422–462）。
 # 遮罩：k=0 圖固定框內 L < 0.5 × k=0 地面中位 L（地面框 x700–740、y470–500）。只由 k=0 圖決定，兩張圖用同一組像素。
@@ -21,6 +21,16 @@ from scipy.ndimage import binary_erosion, binary_opening
 ANT = (slice(420, 470), slice(505, 600))
 BEETLE = (slice(422, 462), slice(615, 695))
 GROUND = (slice(470, 500), slice(700, 740))
+
+
+def thin_gains(li, lb, thin):
+    # thinGain = 逐像素 L_IMG/L_K0 的中位數；thinGainOld = 中位數的比值（#107 前）。
+    if not np.any(thin):
+        return float('nan'), float('nan')
+    old = float(np.median(li[thin]) / np.median(lb[thin]))
+    ok = thin & (lb > 0)
+    new = float(np.median(li[ok] / lb[ok])) if np.any(ok) else float('nan')
+    return new, old
 
 
 def lum(c):
@@ -51,7 +61,8 @@ def gains(k0, img, box, r, ref=None, body=False):
     changed = np.abs(li - lb) > 0.002
     extra = {}
     if thin is not None:
-        extra = dict(thinPx=int(thin.sum()), thinGain=np.median(li[thin]) / np.median(lb[thin]))
+        new, old = thin_gains(li, lb, thin)
+        extra = dict(thinPx=int(thin.sum()), thinGain=new, thinGainOld=old)
     return extra | dict(
         edgePx=int(edge.sum()), innerPx=int(inner.sum()),
         edgeGain=np.median(li[edge]) / np.median(lb[edge]),
@@ -81,7 +92,7 @@ def main(argv):
     box = BEETLE if beetle else ANT
     for f in argv[1:]:
         g = gains(k0, load(f), box, r, ref, body)
-        tag = f" body thinPx={g['thinPx']} thinGain={g['thinGain']:.3f}" if body else ''
+        tag = (f" body thinPx={g['thinPx']} thinGain={g['thinGain']:.3f} thinGainOld={g['thinGainOld']:.3f}" if body else '')
         print(f"{f}: {'beetle' if beetle else 'ant'} r={r}{tag} edgePx={g['edgePx']} innerPx={g['innerPx']} "
               f"edgeGain={g['edgeGain']:.3f} interiorGain={g['interiorGain']:.3f} "
               f"edgeMeanGain={g['edgeMeanGain']:.3f} interiorMeanGain={g['interiorMeanGain']:.3f} "
