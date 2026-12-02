@@ -186,7 +186,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 
 ## 11. 兵蟻構圖 `specimenCaste=soldier`（#103）
 
-#103 第一步：讓 specimen 有可重現的兵蟻構圖。本節只說怎麼開、構圖內容、無參數須與 main 逐像素相同。**合格帶不在這裡定**：兵蟻沿用工蟻帶（edgeGain 1.15–1.35，內部中位數 ≤1.01，內部平均 ≤1.01）還是另定，由 Artist 用本構圖量測後決定，再由 PM 寫進 ART_DIRECTION §6.8；在那之前 §4、§6 表裡的「兵蟻暫同工蟻」不變。`contour.py` 的判準與工蟻合格帶本 PR 都沒動。
+#103 第一步：讓 specimen 有可重現的兵蟻構圖。本節說怎麼開、構圖內容、無參數須與 main 逐像素相同，以及量測用的兵蟻框與夜間頭前區。兵蟻合格帶另定、不沿用工蟻帶；條文見 [`docs/ART_DIRECTION.md`](../ART_DIRECTION.md) §6.8（由 PM 另開 docs PR 寫入，本 PR 不改該檔）。`contour.py` 的判準與工蟻、甲蟲合格帶本 PR 都沒動；腳本加兵蟻選項另開 issue。
 
 ### 怎麼開
 
@@ -205,7 +205,18 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 - 外形與比例：用現有的 `soldier.glb` 與 `ActorsRenderer` 的兵蟻身長（16，工蟻 12）。兵蟻保留自己的 `sizeVar`（種子固定時固定），**沒有**為了這個構圖設計或調整任何外觀。
 - 步態姿勢：`forageSeed`、`lastX`、`lastY` 取自原工蟻（渲染用它們選腿的姿勢），所以腿的相位與工蟻構圖一致。
 - critter（預設瓢蟲）在 (429, 300)、朝向 π，與一般 specimen 相同。
-- 因為兵蟻比工蟻長、頭較大，**84-rim 的蟻遮罩框（x 505–600、y 420–470）不一定剛好框住兵蟻**；Artist 量測時以 k0 圖決定遮罩，若框要調，那是第二步的決定。實測值(headless)：正午兵蟻對工蟻構圖的像素差異外框為 x487–598、y430–478（蟻框 x505–600、y420–470），夜間為 x494–641、y430–483（含月光 rim 與頭前亮區）；#103 的圖在 `docs/screenshots/103-soldier/`。
+- 因為兵蟻比工蟻長、頭較大，**既有工蟻蟻框（x505–600、y420–470）框不住兵蟻**（尾部從 x494 起，見下一節）。正午兵蟻對工蟻構圖的像素差異外框為 x487–598、y430–478，夜間為 x494–641、y430–483（含月光 rim 與頭前亮區）；#103 的圖在 `docs/screenshots/103-soldier/`。
+
+### 量測框與夜間頭前區
+
+既有工蟻蟻框（x505–600、y420–470）框不住兵蟻：尾部（腹）從 x494 起，框從 x505 起會切掉腹部。量測改用下列座標（含兩端；括號為 numpy 切片）。
+
+- 兵蟻框：x485–599、y420–465（numpy `[420:466, 485:600]`）。
+- 夜間頭前細結構區（不含頭殼）：x583–598、y428–458（numpy `[428:459, 583:599]`）。工蟻頭前區 x571–581 已落在兵蟻頭殼內，不能沿用。
+
+**數值來源**：Artist review [6154048526](https://github.com/neojou/myants/pull/125#pullrequestreview-6154048526) 第七節規格定案（實測值(headless)，HEAD e41d5fa 的 CI js-distribution；Artist 自拍的日／夜 r1 與本目錄已提交的 `pr_r1_soldier_specimen*.png` 逐像素 0 px 相同）。PM 裁決 [comment 7350699070](https://github.com/neojou/myants/pull/125#issuecomment-7350699070) 第 3 點採用該組座標。本節沒有另行推算或改動這些數字。已提交的正午圖可核對：兵蟻對工蟻構圖的 3D 世界差異外框為 x487–598、y430–478，腹側從 x487 起、身體約 x494 起，故工蟻框 x505 會切到腹部。
+
+遮罩規則與兵蟻合格帶見 ART_DIRECTION §6.8，本節不重寫。
 
 拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium；正午兩輪）。下面是可照做的逐步指令。
 
