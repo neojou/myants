@@ -5,16 +5,19 @@
 # 印：
 #   thin  細結構中位增益：contour 框（同 contour.py --body 的 thinGain）與寬框（蟻 x500–600,y418–472；甲蟲 x590–700,y415–470，含觸角前端／大顎）
 #   zone  頭前區域內對地 ≥3:1 的像素數（區域內全部像素，不限遮罩）：蟻 x571–581、y430–461（含兩端；numpy [430:462, 571:582]）；甲蟲 x590–616、y428–457（含兩端；numpy [428:458, 590:617]），不含頭殼前緣（#105 Artist 復審修正）；與夜 k0 比
-#   N4    本體帶上增益 >1.2 的像素 RGB 中位數 B−R；本體帶最亮 15% 的 RGB 中位數 B−R（兩者都要 ≥ 0）
+#   N4    本體帶上增益 >1.2 的像素 RGB 中位數 B−R（絕對值，保留）；同像素「IMG − 同 build 夜 k0」的逐像素 Δ(B−R) 中位；加上的線性光總和 B/R（#112）；本體帶最亮 15% 的 RGB 中位數 B−R
 import sys, numpy as np
 from PIL import Image
 from scipy.ndimage import binary_opening, binary_erosion
 
 
-def L(c):
+def lin(c):
     c = np.asarray(c, float) / 255.
-    c = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
-    return c @ [.2126, .7152, .0722]
+    return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+
+
+def L(c):
+    return lin(c) @ [.2126, .7152, .0722]
 
 
 def ld(f):
@@ -49,15 +52,25 @@ wmask, wbody = parts(wide)
 wthin = wmask & ~wbody
 thin = mask & ~body
 lk, lkw = L(K[box]), L(K[wide])
+kr = K[box]
 for f in a[2:]:
     P = ld(f)
     lp, lpw, rgb = L(P[box]), L(P[wide]), P[box]
     up = band & (lp > 1.2 * lk)
     u = np.median(rgb[up], 0) if up.sum() else np.full(3, np.nan)
+    if up.sum():
+        d = rgb[up] - kr[up]
+        dbr_med = float(np.median(d[:, 2] - d[:, 0]))
+        s = (lin(rgb[up]) - lin(kr[up])).sum(0)
+        br_ratio = float(s[2] / s[0]) if s[0] != 0 else float('nan')
+    else:
+        dbr_med = br_ratio = float('nan')
     v = lp[band]
     t = np.median(rgb[band][v >= np.percentile(v, 85)], 0)
     print(f"{f}: {'beetle' if beetle else 'ant'} "
           f"thinGain(box)={np.median(lp[thin]) / np.median(lk[thin]):.3f} [n={thin.sum()}] "
           f"thinGain(wide)={np.median(lpw[wthin]) / np.median(lkw[wthin]):.3f} [n={wthin.sum()}] | "
           f"zone>=3:1 {ge3(P)} (k0 {ge3(K)}) | "
-          f"N4 litBand[n={up.sum()}] RGB={u.round(1)} B-R={u[2] - u[0]:+.1f}; bandTop15 RGB={t.round(1)} B-R={t[2] - t[0]:+.1f}")
+          f"N4 litBand[n={up.sum()}] RGB={u.round(1)} B-R={u[2] - u[0]:+.1f} "
+          f"Δ(B-R)={dbr_med:+.1f} B/R={br_ratio:.2f}; "
+          f"bandTop15 RGB={t.round(1)} B-R={t[2] - t[0]:+.1f}")
