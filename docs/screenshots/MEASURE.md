@@ -203,7 +203,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 - 外形與比例：用現有的 `soldier.glb` 與 `ActorsRenderer` 的兵蟻身長（16，工蟻 12）。兵蟻保留自己的 `sizeVar`（種子固定時固定），**沒有**為了這個構圖設計或調整任何外觀。
 - 步態姿勢：`forageSeed`、`lastX`、`lastY` 取自原工蟻（渲染用它們選腿的姿勢），所以腿的相位與工蟻構圖一致。
 - critter（預設瓢蟲）在 (429, 300)、朝向 π，與一般 specimen 相同。
-- 因為兵蟻比工蟻長、頭較大，**84-rim 的蟻遮罩框（x 505–600、y 420–470）不一定剛好框住兵蟻**；Artist 量測時以 k0 圖決定遮罩，若框要調，那是第二步的決定。
+- 因為兵蟻比工蟻長、頭較大，**84-rim 的蟻遮罩框（x 505–600、y 420–470）不一定剛好框住兵蟻**；Artist 量測時以 k0 圖決定遮罩，若框要調，那是第二步的決定。實測值(headless)：正午兵蟻對工蟻構圖的像素差異外框為 x487–598、y430–478（蟻框 x505–600、y420–470），夜間為 x494–641、y430–483（含月光 rim 與頭前亮區）；#103 的圖在 `docs/screenshots/103-soldier/`。
 
 拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium；正午兩輪）。
 
