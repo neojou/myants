@@ -34,6 +34,7 @@
 - #86 3D 自選蟻色（Grok Bot Coder，2026-11-12，分支 `feat/86-copper-chitin`，PR 待 QE／Artist）：Copper（預設）室外改真銅色 `copperChitin`，Black 改用 `antChitin`，其他色票／自訂 hex 鉗到線性 Y ≤0.065。量測與圖在 `docs/screenshots/86-copper/`；ART_DIRECTION 條文歸 #108。未合併。
 - #87 文字按鈕 `TextButton` 與費洛蒙回家色（Grok Bot Coder，2026-11-25，分支 `feat/87-button-selected`，PR 待 QE／Artist）：工具列、對話框、面板、語言選單、Inspect Follow 改用同一個 `TextButton`（selected 時面板按鈕變紫）；`PheromoneColor.pack` 成為 3D 與 Classic 2D 的唯一費洛蒙色函式，home 改 `#0088D9`。量測與前後截圖在 `docs/screenshots/87-buttons/`；ART_DIRECTION 條文在 PR #114。Checkbox／Slider 是 #115。未合併。
 - #112 `night.py` 加印 N4 的 Δ(B−R) 中位與加上的線性光 B/R（Grok Bot Coder，2026-12-02，分支 `feat/112-night-delta-br`）：本體帶抬亮像素印「IMG − 同 build 夜 k0」逐像素 Δ(B−R) 中位與線性加光 B/R；`86-copper/verify.sh` §3 加 Black 對 main 同色票的 cmpfps。ART_DIRECTION 條文已在 #111，本 PR 不改。#110 Copper 夜圖實跑 Δ(B−R)=+9.0、B/R=1.13。
+- #103 兵蟻 specimen 構圖 `specimenCaste=soldier`（Grok Bot Coder，2026-12-02，分支 `feat/103-specimen-soldier`，PR 待 QE／Artist）：只做第一步的截圖流程，把 `shot=specimen*` 蟻位換成 colony 0 的兵蟻；不帶參數與 main 逐像素相同。兵蟻合格帶（沿用工蟻帶或另定）由 Artist 用本構圖量測後決定，PM 再寫進 ART_DIRECTION §6.8；本 PR 不改 `contour.py`、工蟻合格帶、sim。構圖說明見 MEASURE.md §11，圖在 `docs/screenshots/103-soldier/`。
 - 下一步：#47 依序合併：守門（#60）→ InspectRing 分派移到 session（#63）→ RenderState／RenderHost 介面（PR 已開，疊在 #63 上，允許清單已清空）→ 子渲染器物件（PR 已開，疊在 RenderState／RenderHost PR 上），皆不改行為；#13 與 milestone M5 仍開。巢穴 glTF 沒做。不 push main、不關 issue、不改版號。
 - 工作方式：`handoff.md` 第 0 節，以及 `docs/AI/How-To-Grok-build-one-AI-developing-approach.md`。
 

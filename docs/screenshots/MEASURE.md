@@ -6,7 +6,7 @@
 
 ## 1. 拍攝條件
 
-- 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把甲蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。
+- 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把甲蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。兵蟻量測加 `specimenCaste=soldier`（見 §11）。
 - 環境：Playwright 加 Chrome headless（swiftshader）、1600×900、seed=12345、quality=medium。
 - 鎖時鐘：用 `docs/screenshots/83-specimen-night/shot_lock.py`，避免畫面跟著真實時間走。
 - 正午驗收要拍兩輪，兩輪皆須達標。
@@ -181,3 +181,36 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 - R4 量測腳本尚未進入本 repo（見上方 R4）。#118 的 CHANGELOG 寫量測與圖在 `docs/screenshots/109-rival/`，該目錄在 `c1ad7c3` 尚未提交。
 - 正式驗收數字以 QE 用新構圖、同 build k0 的兩輪實測為準；規格表的 3.58、14.8、36° 等是 Gold 代理的實測值(headless)。
 - R9 兩群模式桌機日、夜實拍仍待 Neo。
+
+## 11. 兵蟻構圖 `specimenCaste=soldier`（#103）
+
+#103 第一步：讓 specimen 有可重現的兵蟻構圖。本節只說怎麼開、構圖內容、無參數須與 main 逐像素相同。**合格帶不在這裡定**：兵蟻沿用工蟻帶（edgeGain 1.15–1.35，內部中位數 ≤1.01，內部平均 ≤1.01）還是另定，由 Artist 用本構圖量測後決定，再由 PM 寫進 ART_DIRECTION §6.8；在那之前 §4、§6 表裡的「兵蟻暫同工蟻」不變。`contour.py` 的判準與工蟻合格帶本 PR 都沒動。
+
+### 怎麼開
+
+- 瀏覽器：`?shot=specimen&specimenCaste=soldier`。`specimen-night` 同樣加 `specimenCaste=soldier`。URL query 由 `browserLaunch()` 拆開後交給 `parseLaunch`。
+- 桌面：`--specimen-caste=soldier`（也接受 `specimenCaste=soldier`；值大小寫不拘）。
+- 值只有 `soldier`、`worker`；`worker`、空值、不認得的值（如 `queen`）都等於沒帶參數（工蟻，舊構圖）。
+- 只對 `shot=specimen` 與 `shot=specimen-night` 有效；其他 shot 忽略此參數。可和 `specimenCritter=beetle` 同時用；與 `specimenRival=1` 同時用尚未支援（兵蟻只取自 colony 0）。
+- 命名：沿用 `specimenCritter`／`specimenRival` 的 camelCase 加 kebab-case 雙寫法，名稱依 issue 建議，沒有調整。
+
+### 構圖內容
+
+沿用既有 specimen 構圖，只把蟻位上的那隻蟻換成 colony 0 的第一隻兵蟻：
+
+- 相機：x=420、y=300、zoom=6；正午 `timeOfDay` 0.45，夜間 0.92；不下雨；模擬暫停。與 `specimen` 完全相同。
+- 蟻位：(411, 300)（`SPECIMEN_X - SPECIMEN_GAP`）、朝向 0、`location=WORLD`。全新的世界一開始就有一隻兵蟻（`World.populateColony`），取 colony 0 的第一隻兵蟻；原本的工蟻留在巢內（`location=NEST`，不畫出來）。
+- 外形與比例：用現有的 `soldier.glb` 與 `ActorsRenderer` 的兵蟻身長（16，工蟻 12）。兵蟻保留自己的 `sizeVar`（種子固定時固定），**沒有**為了這個構圖設計或調整任何外觀。
+- 步態姿勢：`forageSeed`、`lastX`、`lastY` 取自原工蟻（渲染用它們選腿的姿勢），所以腿的相位與工蟻構圖一致。
+- critter（預設瓢蟲）在 (429, 300)、朝向 π，與一般 specimen 相同。
+- 因為兵蟻比工蟻長、頭較大，**84-rim 的蟻遮罩框（x 505–600、y 420–470）不一定剛好框住兵蟻**；Artist 量測時以 k0 圖決定遮罩，若框要調，那是第二步的決定。
+
+拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium；正午兩輪）。
+
+### 無參數須與 main 逐像素一致
+
+不帶 `specimenCaste` 的 `shot=specimen`（及 `specimen-night`）必須和 main 逐像素相同，排除左上 FPS 區（x 0–199、y 0–59；作法見 §7、`86-copper/cmpfps.py`）。單元測試鎖住：`specimenCaste` 未帶或為 `worker` 時，構圖快照（相機、光、每隻蟻的位置／姿勢／種子、每隻昆蟲）與預設 `ShotPose.apply` 相同。
+
+### 重跑
+
+`docs/screenshots/103-soldier/verify.sh` 用已提交的圖重跑上述比對，不需要重拍。

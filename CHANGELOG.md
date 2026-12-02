@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### 新增
+- 兵蟻 specimen 截圖構圖（#103 第一步）：`shot=specimen`／`specimen-night` 加 `specimenCaste=soldier`（桌面 `--specimen-caste=soldier`），把蟻位上的工蟻換成 colony 0 的第一隻兵蟻（同位置、同朝向、同相機、同步態姿勢，兵蟻自己的 `sizeVar`，不改任何外觀）。不帶參數（或 `worker`）時畫面與 main 逐像素相同。構圖與重跑法寫在 `docs/screenshots/MEASURE.md` §11，headless 截圖與比對在 `docs/screenshots/103-soldier/`。合格帶不變，等 Artist 量測後再定（Refs #103）
+
 ### 變更
 - `91-night-rim/night.py` 加印本體帶抬亮像素的逐像素 Δ(B−R) 中位與加上的線性光總和 B/R（N4 新條文）；保留最亮 15% 與抬亮像素的絕對 B−R。`86-copper/verify.sh` §3 加 Black 對 main 同色票 `main_black_specimen.png` 的 cmpfps。#110 Copper 夜圖實跑 Δ(B−R)=+9.0、B/R=1.13（Closes #112）
 - ART_DIRECTION §6.8 補 #109 R6 不變視圖；`docs/screenshots/MEASURE.md` 寫入 `specimenRival=1` 構圖與 R2–R5 量法（Refs #109）
