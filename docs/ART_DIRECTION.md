@@ -57,7 +57,7 @@
 
 **Checkbox 狀態**（#115；不新增基礎 token。「疊」是 `MyantsTheme.over(上層, 底)`，結果是不透明色。同一組色票套用全部 8 個 Checkbox：工具列 Rival colony 1 個、Graphics 面板 7 個。Checkbox 的 hover／pressed 必做。）
 
-| 狀態 | 方框底 | 框線（kool 在 off 時畫） | 勾 | on 外框 1dp | 標籤字 |
+| 狀態 | 方框底 | 框線（kool 在 off 時畫） | 勾 | on 外框 1dp | 標籤字（本張不改） |
 |---|---|---|---|---|---|
 | off rest | `surfaceVariant` `#2A2730` | `outlineStrong` | 無 | 無 | `onSurface` |
 | off hover | 疊 `primaryHover` ＝ `#413D49` | 同 rest | 無 | 無 | 同 |
@@ -89,6 +89,7 @@
 - hover／拖曳的變化很小（拇指從 `#EADDFF` 變 `#FFFFFF`），所以列為選做。
 
 #115 驗收句為「**Checkbox 與 Slider 區域**無 kool 預設橙色或青色」（不含 `#FFB703`、`#FB8500`、`#8ECAE6`、`#219EBC`、`#5E7A8A` 附近、ΔE <5 的像素）。同一畫面裡 ComboBox、ScrollArea 底與捲軸仍是 kool 預設青色，改色見 #121，不在本張範圍，也不把 #121 的色票寫成已實作。
+量法：同一個 build、`shot=day`／`shot=night`、1600×900、seed=12345，點開 Graphics 與 Params；像素取方框／軌道／拇指中央與邊緣，容差 ±2／通道。G2（其他畫面不變）：同一個 seed 的同一張圖，Checkbox／Slider／標籤範圍以外，與修改前逐像素差為 0（3D 地面會因動畫略有差，ROI 只比工具列與面板外框）。
 
 ## 4. 無障礙
 - **對比度**：文字對背景 ≥ 4.5:1。最差情況是半透明底疊在最亮的日景天空 `#C8D8E8` 上：`#EEEEEE` 為 7.93:1，`#BDBDBD` 為 4.90:1，選中圖示 `#EADDFF` 對 `primary` 為 5.0:1，外框對 HUD 底為 7.15:1（以上都是 WCAG 公式的**計算值**，`ThemeTest` 有守住）。disabled 狀態可以低於標準，這是 WCAG 豁免。
@@ -243,6 +244,7 @@ deutan 下 home 對 danger 的 ΔE 為 5–10，接受現況（與舊色相當�
 **修訂紀錄**
 | 日期 | 變更 |
 |---|---|
+| 2026-12-02 | #123：依 Artist 審查建議，§3 補 #115 量法與 G2，Checkbox 表標籤欄標「本張不改」。 |
 | 2026-12-02 | #115 Artist 規格：工具列／面板 Checkbox 與 Slider 用 MyantsTheme `primary`（不新增基礎 token）。寫入 §2「開關 on」補句、§3 Checkbox／Slider 狀態表、§4 未填軌道門檻用面板底中位數。Checkbox hover 必做、Slider hover 選做。ComboBox／ScrollArea／捲軸見 #121，全域 `onBackground`→`onSurface` 見 #122。 |
 | 2026-12-02 | #109：§6.8 補 R6 不變視圖；`docs/screenshots/MEASURE.md` 寫入 `specimenRival` 構圖與 R2–R5 量法。 |
 | 2026-11-26 | #109 Artist 規格：敵蟻 3D 室外 `rivalChitin` 改為 Gold `#d9bf52` 走自選色管線的字面值 (0.0857, 0.0644, 0.0104)，Y 0.065。寫入 §4 色弱加註、§6.7 表（含 `CHITIN_Y_MAX` 適用敵群）、§6.8 敵蟻驗收 R3–R5。 |
