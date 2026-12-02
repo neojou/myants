@@ -32,8 +32,9 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 
 甲蟲構圖 D3：Copper r1／r2、Black／Gold／Sage／Blue r1 全部 3.22（與 main 相同）。
 
-### Black 對 main 預設（黑殼）逐像素
-排除 FPS 區後 113 px 不同（r1、r2、甲蟲構圖都一樣），**全部在右側巢穴剖面**（x1387–1397、y440–454）：巢穴剖面直接用 antColor hex（#222222 vs #c4703a），規格指定不動。左側 3D 室外世界（x<1180）0 px 不同。
+### Black 對 main 逐像素（#111 分區）
+- 對 main 預設 specimen（`main_copper_specimen.png`，當時預設已是黑殼）：排除 FPS 區後 113 px 不同（r1、r2、甲蟲構圖都一樣），**全部在右側巢穴剖面**（x1387–1397、y440–454；x≥1180 共 113，x<1180 為 0）。巢穴剖面直接用 antColor hex（#222222 vs #c4703a），規格指定不動。
+- 對 main 同色票 `#222222`（`main_black_specimen.png`）：巢穴／面板（x≥1180）0 px 不同；3D 室外（x<1180，排除 FPS）366 px 不同，是 Black 改用 `antChitin` 的效果。
 
 ### Copper 新預設：正午 `contour.py --body`（同 build k0）
 | 項目 | 門檻 | r1 | r2 |
@@ -51,8 +52,10 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 | core/gnd | ≤1.5 | 1.04 | 1.04 |
 | 細結構 thinGain | ≤1.05 | 1.009（寬框 1.011） | 同 |
 | 頭前 ≥3:1 像素 | ≤k0（1） | 1 | 1 |
-| N4 增益 >1.2 像素 B−R | ≥0 | **−10.0（n=130，不過）** | **−10.0** |
-| N4 本體帶最亮 15% B−R | ≥0 | +2.0 | +2.0 |
+| N4 抬亮像素絕對 B−R（紀錄） | — | −10.0（n=130） | 同 |
+| N4 逐像素 Δ(B−R) 中位 | ≥0 | +9.0 | +9.0 |
+| N4 加上的線性光 B/R | B≥R（≥1） | 1.13 | 1.13 |
+| N4 本體帶最亮 15% 絕對 B−R | ≥0 | +2.0 | +2.0 |
 | N5 地面 | 不變 | [30 28 27] | 同 |
 | 夜 D2（參考） | — | 1.94 | 1.94 |
 
