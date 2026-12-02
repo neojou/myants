@@ -56,6 +56,21 @@ class ShotPoseSpecimenRivalTest {
     }
 
     @Test
+    fun rivalWorkerLooksLikeTheColonyZeroSpecimenAnt() {
+        // The renderer draws size from sizeVar and the gait pose from forageSeed and the last step, so all three must match.
+        for (shot in listOf("specimen", "specimen-night")) {
+            val base = world(); ShotPose.apply(shot, base, CameraState())
+            val ref = base.ants.single { it.x == ShotPose.SPECIMEN_X - ShotPose.SPECIMEN_GAP && it.y == ShotPose.SPECIMEN_Y }
+            val w = world(); ShotPose.apply(shot, w, CameraState(), specimenRival = true)
+            val rival = allAnts(w).single { it.colony.id == 1 && it.x == ref.x && it.y == ref.y }
+            assertEquals(ref.sizeVar, rival.sizeVar, shot)
+            assertEquals(ref.forageSeed, rival.forageSeed, shot)
+            assertEquals(ref.x - ref.lastX, rival.x - rival.lastX, 1e-9, shot)
+            assertEquals(ref.y - ref.lastY, rival.y - rival.lastY, 1e-9, shot)
+        }
+    }
+
+    @Test
     fun rivalSpecimenIsReproducible() {
         fun once(): List<Any> {
             val w = world(); val cam = CameraState()
