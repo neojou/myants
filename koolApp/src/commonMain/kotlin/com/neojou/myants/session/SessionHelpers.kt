@@ -1,6 +1,7 @@
 package com.neojou.myants.session
 
 import com.neojou.myants.AnalyseLine
+import com.neojou.myants.sim.AntKind
 import com.neojou.myants.sim.AntPlace
 import com.neojou.myants.sim.Insect
 import com.neojou.myants.sim.InsectKind
@@ -22,7 +23,13 @@ object ShotPose {
     const val SPECIMEN_DAY = 0.45
     const val SPECIMEN_NIGHT = 0.92
 
-    fun apply(shot: String?, world: World, camera: CameraState, critter: InsectKind = InsectKind.LADYBUG): Boolean {
+    fun apply(
+        shot: String?,
+        world: World,
+        camera: CameraState,
+        critter: InsectKind = InsectKind.LADYBUG,
+        caste: AntKind = AntKind.WORKER, // red stub (#103): not used yet
+    ): Boolean {
         when (shot) {
             "specimen" -> return specimen(world, camera, critter, SPECIMEN_DAY)
             "specimen-night" -> return specimen(world, camera, critter, SPECIMEN_NIGHT)
