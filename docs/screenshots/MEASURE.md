@@ -6,7 +6,7 @@
 
 ## 1. 拍攝條件
 
-- 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把甲蟲擺進同一構圖時，加 `specimenCritter=beetle`。
+- 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把甲蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。
 - 環境：Playwright 加 Chrome headless（swiftshader）、1600×900、seed=12345、quality=medium。
 - 鎖時鐘：用 `docs/screenshots/83-specimen-night/shot_lock.py`，避免畫面跟著真實時間走。
 - 正午驗收要拍兩輪，兩輪皆須達標。
@@ -118,3 +118,66 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 | `81-beetle/` | 甲蟲 D3 腳本與截圖。 |
 | `83-specimen-night/` | 夜間構圖、鎖時鐘，以及夜間 D1／D2 參考值。 |
 | `94-ant-normals/` | #94／#95 法線與 albedo 基準圖。當時驗收曾用 D1≥4.5、D3≥3.25；那是歷史門檻，不是現行規則。 |
+
+## 10. 敵蟻構圖 `specimenRival`（#109）
+
+門檻以 ART_DIRECTION §6.8 為準。本節說明怎麼開構圖、量什麼。規格見 #109 Artist 留言 7193131900；參數與構圖依實作分支 `feat/109-rival-chitin`（`c1ad7c3`）的程式。
+
+### 怎麼開
+
+- 瀏覽器：`?shot=specimen&specimenRival=1`。`specimen-night` 同樣加 `specimenRival=1`。URL query 由 `browserLaunch()` 拆開後交給 `parseLaunch`。
+- 桌面：`--specimen-rival=1`（也接受 `specimenRival=1`、`--specimen-rival=true`；值為 `1` 或 `true`，大小寫不拘）。`specimenRival=0` 或不帶此參數則不開敵蟻構圖。
+- 只對 `shot=specimen` 與 `shot=specimen-night` 有效；其他 shot 忽略此參數。
+- 與 `shot=specimen*` 同時開啟時，`AppSession` 強制 `colonies=2`（構圖需要 colony 1）。只帶 `specimenRival`、沒有 specimen shot 時，不改群數。
+
+### 構圖內容
+
+沿用既有 specimen 構圖，只把蟻位上的那隻蟻換成敵群（colony 1）第一隻工蟻：
+
+- 相機：x=420、y=300、zoom=6；正午 `timeOfDay` 0.45，夜間 0.92；不下雨；模擬暫停。
+- 蟻位：(411, 300)（`SPECIMEN_X - SPECIMEN_GAP`）、朝向 0、`location=WORLD`。選法：colony 1 的工蟻裡，優先已在 WORLD 的第一隻，否則取第一隻工蟻。
+- critter（預設瓢蟲；加 `specimenCritter=beetle` 則換成甲蟲）在 (429, 300)、朝向 π。
+- 位置、朝向、相機、光與 critter 與一般 specimen 相同，84-rim 遮罩與量框可直接套用。
+
+拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium、shot_lock；正午兩輪各自判）。
+
+### R2 無參數須與 main 逐像素一致
+
+不帶 `specimenRival` 的 `shot=specimen`（及 `specimen-night`）必須和 main 逐像素相同，排除左上 FPS 區（x 0–199、y 0–59；作法見 §7、`83-specimen-night/compare.py`）。單元測試鎖住：`specimenRival=false` 時，構圖快照與預設 `ShotPose.apply` 相同。
+
+### R3 正午可讀性
+
+用 `shot=specimen&specimenRival=1`（桌面則加 `--specimen-rival=1`）。兩輪各自判：
+
+- 敵蟻正午 D1 ≥3.0、hot% ≤2%。期望約 3.58／0.0（實測值(headless)，規格用 colony 0 選 Gold 當代理測得）。
+- D2 3.31、瓢蟲 shell/gnd 1.62 不變（實測值(headless)，與 #86 相同）。
+- 腳本與蟻 ROI 同 §3：`79-chitin/measure.py`，蟻框 x 505–600、y 420–470。
+
+### R4 正午可分辨
+
+量敵蟻本體中位色的 CIEDE2000。用本節構圖，或 colony 0 換色票的對照圖。量法見 #109 Artist 規格：84-rim 正午 k0 遮罩、本體中位色 CIEDE2000，同 #86 `antcol.py`。
+
+- 遮罩由 84-rim 正午 k0 圖決定，規則同 §4：蟻框 x 505–600、y 420–470；地面框 x 700–740、y 470–500；遮罩為框內 L < 0.5 × k0 地面中位 L。甲蟲本體框同 §3：x 615–695、y 422–462。
+- 取遮罩內像素的中位 sRGB，再算 CIEDE2000。色相差以本體中位色的 CIELAB 色相 `h = atan2(b*, a*)`（度）取較小夾角；規格表本案 84°、Copper 48°，相差 36°。精確腳本尚未進入本 repo（Artist 工作機 `#86 antcol.py`、`m109/rcol.py`），**待確認**是否隨實作 PR #118 提交到 `docs/screenshots/109-rival/`。
+
+門檻（期望值均為實測值(headless)，Gold 代理）：
+
+| 對象 | 門檻 | 期望 |
+|---|---|---|
+| 對 Copper | ΔE ≥10，色相差 ≥20° | 14.8、36° |
+| 對 Black、Sage、Blue | 各 ΔE ≥10 | 12.0／15.3／22.6 |
+| 對甲蟲本體 | ΔE ≥6（另外靠體型分辨） | 8.0 |
+| 對地面 | ΔE ≥25 | 32.9 |
+| 玩家選 Gold | ΔE 0，接受 | 兩群在 3D 同色；非顏色提示見 ART_DIRECTION §4 |
+
+### R5 夜間可讀性
+
+用同一構圖：`shot=specimen-night&specimenRival=1`，k0 必須是**同 build**（`RIM_DAY`、`RIM_NIGHT` 設 0 的量測 build）。不要用 #86 Copper 的 k0：規格註明代理圖的 k0 是 Copper 的、albedo 不同，那些夜間增益只作參考。
+
+門檻同工蟻夜間合格帶（見 §6 與 ART_DIRECTION §6.8）：本體帶 1.75–2.55，內部中位 ≤1.10、平均 ≤1.20，core/gnd ≤1.5；細結構 ≤1.05，頭前 ≥3:1 的像素 ≤k0；N4 照 #110 條文（抬亮像素的 Δ(B−R) 中位 ≥0、加上的線性光 B≥R，本體帶最亮 15% 的絕對 B−R ≥0）；N5 地面不變。夜間只驗可讀性，對 Copper 的夜間 ΔE 只記錄。
+
+### 待確認
+
+- R4 量測腳本尚未進入本 repo（見上方 R4）。#118 的 CHANGELOG 寫量測與圖在 `docs/screenshots/109-rival/`，該目錄在 `c1ad7c3` 尚未提交。
+- 正式驗收數字以 QE 用新構圖、同 build k0 的兩輪實測為準；規格表的 3.58、14.8、36° 等是 Gold 代理的實測值(headless)。
+- R9 兩群模式桌機日、夜實拍仍待 Neo。
