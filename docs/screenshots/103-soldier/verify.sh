@@ -8,7 +8,7 @@ python3 $C main_specimen-night.png pr_specimen-night.png
 echo "## 兵蟻兩輪逐像素"
 python3 $C pr_r1_soldier_specimen.png pr_r2_soldier_specimen.png
 python3 $C pr_r1_soldier_specimen-night.png pr_r2_soldier_specimen-night.png
-echo "## 兵蟻構圖對工蟻構圖：差異只在蟻位附近（相機、地面、瓢蟲、HUD 不動）"
+echo "## 兵蟻構圖對工蟻構圖：3D 世界的差異只在蟻位附近（相機、地面、瓢蟲不動）；右側巢穴剖面因兵蟻離巢、工蟻留巢而有少數像素不同"
 python3 diffbox.py pr_specimen.png pr_r1_soldier_specimen.png
 python3 diffbox.py pr_specimen-night.png pr_r1_soldier_specimen-night.png
 echo "## 圖檔大小（>200KB 才算拍成功）"
