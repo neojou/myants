@@ -21,7 +21,8 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 | `pr_{copper,black,gold,sage,blue}_specimen.png`、`main_*_specimen.png` | 不帶 `specimenRival` 的 specimen；main 圖用 Artist 的 `a4393b9` CI js-distribution（與 main `b2856f5` 的 koolApp 相同，只差文件） |
 | `pr_copper_specimen_beetle.png` | PR build，`specimenCritter=beetle`，供 R4 甲蟲本體 |
 | `pr_card_*`、`main_card_zh_own.png` | Inspect 點蟻（click 543,447）後的卡片；四語敵群與中文玩家群 |
-| `main_default_specimen-night.png`、`pr_default_specimen-night.png`、`{main,pr}_classic_day.png` | R2／R6：不帶參數的夜間 specimen、Classic 2D 日景（後兩組若尚未提交見「待補」） |
+| `main_default_specimen-night.png`、`pr_default_specimen-night.png` | R2／R6：不帶參數的夜間 specimen，排除 FPS 區 0 px |
+| `{main,pr}_classic_day.png` | R6 目視：Classic 2D `shot=day`（構圖不凍結，不能做逐像素） |
 
 重跑全部數字：`./verify.sh`（只讀已提交的圖；量法 MEASURE.md §10）。灰階表：`python3 graygrid.py`（含敵蟻）。單張灰階：`84-rim/gray.py`。N4 加上的光：`python3 n4d.py`（複製自 Artist `/workspace/m110/n4d.py`，`night.py` 在 #112 前不印 Δ(B−R)）。R4 本體中位色：`python3 antcol.py`（同 Artist `m109/rcol.py`、#86 `antcol.py`）。
 
@@ -32,10 +33,12 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 | 比對 | 全圖（排除 FPS） | world x&lt;1180 | panel/nest x≥1180 |
 |---|---|---|---|
 | Copper／Black／Gold／Sage／Blue specimen | **0／0／0／0／0** | 0 | 0 |
-| 不帶參數的 `specimen-night` | 待補（已有 `main_default_specimen-night.png`；等 `pr_default_specimen-night.png`） | — | — |
-| Classic 2D `shot=day&renderer=classic` | 待補（`main_classic_day.png`、`pr_classic_day.png`） | — | — |
+| 不帶參數的 `specimen-night` | **0** | 0 | 0 |
+| Classic 2D `shot=day&renderer=classic` | 見下（此構圖不凍結，不能做逐像素） | — | — |
 
 程式 diff 未改 `classic2d` 或 `Colony.workerTints`。敵蟻構圖（`specimenRival=1`）強制兩群，面板與 main Copper 不必相同（R6 不要求此圖）。
+
+Classic 2D：`shot=day` 不會像 specimen 那樣凍結模擬與運鏡，main 與 PR 各啟動一次後（假時鐘跑 10 秒再截圖）排除 FPS 區仍有 494875 px 不同（world 493277、panel 1598），這是構圖本身不穩定，不是改了 2D 色。未自行改參數或另做凍結。圖已提交供目視：`main_classic_day.png`、`pr_classic_day.png`。
 
 ### R3 正午（每張單獨判：D1 ≥3.0、hot% ≤2%）
 
