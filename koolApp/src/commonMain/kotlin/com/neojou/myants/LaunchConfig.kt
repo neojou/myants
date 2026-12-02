@@ -71,7 +71,11 @@ fun parseSpecimenCritter(raw: String): InsectKind? = when (raw.lowercase()) {
 }
 
 /** Castes that `shot=specimen*` can put on the ant spot (#103). Anything else is ignored. */
-fun parseSpecimenCaste(raw: String): AntKind? = null // red stub (#103)
+fun parseSpecimenCaste(raw: String): AntKind? = when (raw.lowercase()) {
+    "soldier" -> AntKind.SOLDIER
+    "worker" -> AntKind.WORKER
+    else -> null
+}
 
 fun parseQuality(raw: String): QualityLevel? = when (raw.uppercase().replace('-', '_')) {
     "ULTRA_LOW", "ULTRALOW" -> QualityLevel.ULTRA_LOW

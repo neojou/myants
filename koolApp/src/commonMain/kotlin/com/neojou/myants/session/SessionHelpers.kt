@@ -13,7 +13,7 @@ object ShotPose {
     /**
      * `specimen` (#76): fixed composition for headless measurement. Noon light, zoom 6, one ant and one
      * ladybug at fixed world points around the camera centre. Returns true when the sim must start paused
-     * so the composition stays frozen. `specimenCritter=beetle` (#81) swaps the ladybug for a beetle at the same spot. `specimen-night` (#83) is the same composition at night. Only runs for these shots; normal runs never reach it.
+     * so the composition stays frozen. `specimenCritter=beetle` (#81) swaps the ladybug for a beetle at the same spot. `specimen-night` (#83) is the same composition at night. `specimenCaste=soldier` (#103) puts a soldier on the ant spot. Only runs for these shots; normal runs never reach it.
      */
     const val SPECIMEN_X = 420.0
     const val SPECIMEN_Y = 300.0
@@ -28,11 +28,11 @@ object ShotPose {
         world: World,
         camera: CameraState,
         critter: InsectKind = InsectKind.LADYBUG,
-        caste: AntKind = AntKind.WORKER, // red stub (#103): not used yet
+        caste: AntKind = AntKind.WORKER,
     ): Boolean {
         when (shot) {
-            "specimen" -> return specimen(world, camera, critter, SPECIMEN_DAY)
-            "specimen-night" -> return specimen(world, camera, critter, SPECIMEN_NIGHT)
+            "specimen" -> return specimen(world, camera, critter, SPECIMEN_DAY, caste)
+            "specimen-night" -> return specimen(world, camera, critter, SPECIMEN_NIGHT, caste)
         }
         when (shot) {
             "day" -> {
@@ -59,8 +59,13 @@ object ShotPose {
         return false
     }
 
-    /** Shared specimen composition (#76, #83); only [dayFraction] differs between day and night. Returns true (start paused). */
-    private fun specimen(world: World, camera: CameraState, critter: InsectKind, dayFraction: Double): Boolean {
+    /**
+     * Shared specimen composition (#76, #83); only [dayFraction] differs between day and night. Returns true (start paused).
+     * [caste] (#103 `specimenCaste=soldier`): the ant on the spot is colony 0's first soldier instead of its first worker,
+     * same position and facing. It keeps its own sizeVar (the soldier body proportions are not touched) and takes the
+     * worker's forageSeed and last step so the gait pose is the same. [AntKind.WORKER] is the old path, unchanged.
+     */
+    private fun specimen(world: World, camera: CameraState, critter: InsectKind, dayFraction: Double, caste: AntKind): Boolean {
         world.age = (world.dayLength * dayFraction).toInt()
         world.timeOfDay = if (dayFraction == SPECIMEN_DAY) SPECIMEN_DAY
             else (world.age % world.dayLength).toDouble() / world.dayLength.toDouble()
@@ -68,7 +73,14 @@ object ShotPose {
         camera.x = SPECIMEN_X
         camera.y = SPECIMEN_Y
         camera.zoom = 6.0
-        val ant = world.ants.firstOrNull { it.location == AntPlace.WORLD } ?: world.ants.firstOrNull()
+        val own = world.ants.firstOrNull { it.location == AntPlace.WORLD } ?: world.ants.firstOrNull()
+        // A fresh world always starts with one soldier (World.populateColony); fall back to the worker if that ever changes.
+        val ant = if (caste == AntKind.SOLDIER) world.ants.firstOrNull { it.type == AntKind.SOLDIER } ?: own else own
+        if (ant != null && own != null && ant !== own) {
+            ant.forageSeed = own.forageSeed
+            ant.lastX = own.lastX
+            ant.lastY = own.lastY
+        }
         if (ant != null) {
             ant.location = AntPlace.WORLD
             ant.x = SPECIMEN_X - SPECIMEN_GAP
