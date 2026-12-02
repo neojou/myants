@@ -5,6 +5,7 @@ import com.neojou.myants.resetTunables
 import com.neojou.myants.sim.SimConfig
 import kotlin.math.roundToInt
 import com.neojou.myants.AppSession
+import com.neojou.myants.ui.MyantsSlider
 import com.neojou.myants.ui.MyantsTheme
 import com.neojou.myants.ui.TextButton
 import com.neojou.myants.ui.UiText
@@ -47,10 +48,8 @@ internal fun UiScope.params(session: AppSession) {
             for (spec in SLIDERS) {
                 val value = SimConfig.getNumber(spec.path)
                 Text("${tr(spec.label)} ${fmt(value)}") { modifier.margin(top = MyantsTheme.space.s2) }
-                Slider(value.toFloat(), spec.min.toFloat(), spec.max.toFloat()) {
-                    modifier.width(Grow.Std).onChange {
-                        session.setTunable(spec.path, quantize(it.toDouble(), spec.min, spec.max, spec.step))
-                    }
+                MyantsSlider(value.toFloat(), spec.min.toFloat(), spec.max.toFloat(), layout = { modifier.width(Grow.Std) }) {
+                    session.setTunable(spec.path, quantize(it.toDouble(), spec.min, spec.max, spec.step))
                 }
             }
         }
