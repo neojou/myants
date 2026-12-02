@@ -66,7 +66,7 @@ fun checkboxVisual(on: Boolean, enabled: Boolean, hovered: Boolean, pressed: Boo
  *
  * kool 0.19 has no hover, pressed or disabled for Checkbox, so this tracks pointer state itself (same
  * `onEnter`/`onHover`/`onExit` pattern as [TextButton]) and feeds [checkboxVisual] into `modifier.colors`.
- * The 1dp [CheckboxVisual.outline] is a wrapper box; kool draws no frame for the on state.
+ * The 1dp [CheckboxVisual.outline] is an overlay box on top of the checkbox; kool draws no frame for the on state.
  *
  * @param layout runs on the wrapper box: margins and alignment.
  * @param enabled false shows the off look and ignores clicks.
@@ -82,7 +82,6 @@ fun UiScope.MyantsCheckbox(
         val hovered = remember { mutableStateOf(false) }
         val pressed = remember { mutableStateOf(false) }
         val v = checkboxVisual(on, enabled, hovered.use(), pressed.use())
-        modifier.border(RoundRectBorder(v.outline, MyantsTheme.radius.sm, MyantsTheme.stroke.selected))
         Checkbox(on && enabled) {
             modifier
                 .colors(
@@ -101,6 +100,13 @@ fun UiScope.MyantsCheckbox(
                     pressed.set(false)
                     if (v.clickable) onToggle(it)
                 }
+        }
+        // Drawn after the checkbox: kool paints a node's border before its children, so a border on this wrapper
+        // would sit under the box edge. This overlay has no pointer callbacks, so hover and clicks reach the checkbox.
+        Box {
+            modifier
+                .size(Grow.Std, Grow.Std)
+                .border(RoundRectBorder(v.outline, MyantsTheme.radius.sm, MyantsTheme.stroke.selected))
         }
     }
 }
