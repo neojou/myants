@@ -70,8 +70,8 @@ class NightThinGainTests(unittest.TestCase):
         )
         self.assertRegex(
             ant,
-            r"thinGain\(box\)=1\.000 \[n=109\] thinGainOld\(box\)=1\.000 "
-            r"thinGain\(wide\)=1\.000 \[n=111\] thinGainOld\(wide\)=1\.000",
+            r"thinGain\(box\)=1\.000 \[n=109\] thinGainOld\(box\)=1\.000 thinLifted>1\.05=15/109 "
+            r"thinGain\(wide\)=1\.000 \[n=111\] thinGainOld\(wide\)=1\.000 thinLifted>1\.05=15/111",
             msg=ant,
         )
         beetle = run_night(
@@ -82,8 +82,8 @@ class NightThinGainTests(unittest.TestCase):
         )
         self.assertRegex(
             beetle,
-            r"thinGain\(box\)=1\.000 \[n=41\] thinGainOld\(box\)=1\.000 "
-            r"thinGain\(wide\)=1\.000 \[n=167\] thinGainOld\(wide\)=1\.000",
+            r"thinGain\(box\)=1\.000 \[n=41\] thinGainOld\(box\)=1\.000 thinLifted>1\.05=3/41 "
+            r"thinGain\(wide\)=1\.000 \[n=167\] thinGainOld\(wide\)=1\.000 thinLifted>1\.05=3/167",
             msg=beetle,
         )
 
@@ -92,11 +92,32 @@ class NightThinGainTests(unittest.TestCase):
         out = run_night(MASK, K0, IMG)
         self.assertRegex(
             out,
-            r"thinGain\(box\)=1\.000 \[n=109\] thinGainOld\(box\)=1\.009 "
-            r"thinGain\(wide\)=1\.000 \[n=111\] thinGainOld\(wide\)=1\.011",
+            r"thinGain\(box\)=1\.000 \[n=109\] thinGainOld\(box\)=1\.009 thinLifted>1\.05=14/109 "
+            r"thinGain\(wide\)=1\.000 \[n=111\] thinGainOld\(wide\)=1\.011 thinLifted>1\.05=14/111",
             msg=out,
         )
 
+    def test_partial_thin_lift_keeps_median_but_counts_lifted(self):
+        # Artist #120：不到一半細結構被抬亮時 thinGain 仍 1.000，要靠 thinLifted 才看得到。
+        mask = np.asarray(Image.open(HERE / "k0_r1_specimen.png").convert("RGB")).astype(float)
+        k0 = np.asarray(Image.open(HERE / "k0_r1_specimen-night.png").convert("RGB")).astype(float)
+        img = k0.copy()
+        gm = np.median(L(mask[GROUND]))
+        m = L(mask[ANT_BOX]) < 0.5 * gm
+        body = binary_opening(m, iterations=2, border_value=0)
+        thin = m & ~body
+        ys, xs = np.where(thin)
+        ys = ys + ANT_BOX[0].start
+        xs = xs + ANT_BOX[1].start
+        n = int(thin.sum())
+        k = int(0.40 * n)
+        img[ys[:k], xs[:k]] = np.minimum(255, img[ys[:k], xs[:k]] * 3)
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td) / "img.png"
+            Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(tmp)
+            out = run_night(HERE / "k0_r1_specimen.png", HERE / "k0_r1_specimen-night.png", tmp)
+        self.assertRegex(out, r"thinGain\(box\)=1\.000", msg=out)
+        self.assertRegex(out, rf"thinLifted>1\.05={k}/{n}\b", msg=out)
 
 class NightAddedBrAndVerdictTests(unittest.TestCase):
     def _synth(self, tweak):

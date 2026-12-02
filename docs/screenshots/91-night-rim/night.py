@@ -4,6 +4,7 @@
 # 本體 body＝遮罩 binary_opening 2 次（去掉 ≤4px 細結構）；本體帶＝body − body 侵蝕 2px；細結構 thin＝遮罩 − body。
 # 印：
 #   thin  細結構逐像素增益中位數 thinGain（L_IMG/L_K0 的中位）與舊「中位數比值」thinGainOld（#107）：
+#         另印 thinLifted>1.05=N/n（逐像素增益 >1.05 的像素數／總數；中位數對少於一半被抬亮不敏感）
 #         contour 框（同 contour.py --body）與寬框（蟻 x500–600,y418–472；甲蟲 x590–700,y415–470，含觸角前端／大顎）
 #   zone  頭前區域內對地 ≥3:1 的像素數（區域內全部像素，不限遮罩）：蟻 x571–581、y430–461（含兩端；numpy [430:462, 571:582]）；甲蟲 x590–616、y428–457（含兩端；numpy [428:458, 590:617]），不含頭殼前緣（#105 Artist 復審修正）；與夜 k0 比
 #   N4    本體帶上增益 >1.2 的像素 RGB 中位數 B−R（絕對值，保留）；同像素「IMG − 同 build 夜 k0」的逐像素 Δ(B−R) 中位；加上的線性光總和 B/R（#112）；本體帶最亮 15% 的 RGB 中位數 B−R
@@ -36,6 +37,13 @@ def thin_gains(li, lb, thin):
     ok = thin & (lb > 0)
     new = float(np.median(li[ok] / lb[ok])) if np.any(ok) else float('nan')
     return new, old
+
+
+def thin_lifted(li, lb, thin, thresh=1.05):
+    n = int(np.sum(thin))
+    ok = thin & (lb > 0)
+    lifted = int(np.sum((li[ok] / lb[ok]) > thresh)) if np.any(ok) else 0
+    return lifted, n
 
 
 def format_added_br(s):
@@ -100,10 +108,12 @@ def main(argv):
         top15_br = t[2] - t[0]
         tg, tgo = thin_gains(lp, lk, thin)
         tgw, tgow = thin_gains(lpw, lkw, wthin)
+        lift, ln = thin_lifted(lp, lk, thin)
+        liftw, lnw = thin_lifted(lpw, lkw, wthin)
         verdict = "N4 pass" if n4_ok(up.sum(), dbr_med, br_ok, top15_br) else "N4 FAIL"
         print(f"{f}: {'beetle' if beetle else 'ant'} "
-              f"thinGain(box)={tg:.3f} [n={thin.sum()}] thinGainOld(box)={tgo:.3f} "
-              f"thinGain(wide)={tgw:.3f} [n={wthin.sum()}] thinGainOld(wide)={tgow:.3f} | "
+              f"thinGain(box)={tg:.3f} [n={thin.sum()}] thinGainOld(box)={tgo:.3f} thinLifted>1.05={lift}/{ln} "
+              f"thinGain(wide)={tgw:.3f} [n={wthin.sum()}] thinGainOld(wide)={tgow:.3f} thinLifted>1.05={liftw}/{lnw} | "
               f"zone>=3:1 {ge3(P)} (k0 {ge3(K)}) | "
               f"N4 litBand[n={up.sum()}] RGB={u.round(1)} B-R={u[2] - u[0]:+.1f} "
               f"Δ(B-R)={dbr_med:+.1f} B/R={br_txt}; "

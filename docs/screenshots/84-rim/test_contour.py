@@ -82,6 +82,7 @@ class ContourNoBodyUnchangedTests(unittest.TestCase):
             if got != want:
                 diffs.append(f"{name}\n  want: {want}\n  got:  {got}")
             self.assertNotIn("thinGain", got, msg=f"--body was not requested: {got}")
+            self.assertNotIn("thinLifted", got, msg=f"--body was not requested: {got}")
         self.assertFalse(diffs, msg="不加 --body 時輸出必須逐字不變:\n" + "\n".join(diffs))
 
 
@@ -95,13 +96,13 @@ class ContourBodyThinGainTests(unittest.TestCase):
         ])
         self.assertRegex(
             out,
-            r"thinPx=41 thinGain=1\.000 thinGainOld=1\.084\b",
+            r"thinPx=41 thinGain=1\.000 thinGainOld=1\.084 thinLifted>1\.05=3/41\b",
             msg=f"noon beetle thinGain should be per-pixel median 1.000, old 1.084; got: {out}",
         )
         # 其他欄位與改前相同（只插入 thinGain 定義與舊欄）
         self.assertRegex(
             out,
-            r"beetle r=2 body thinPx=41 thinGain=1\.000 thinGainOld=1\.084 "
+            r"beetle r=2 body thinPx=41 thinGain=1\.000 thinGainOld=1\.084 thinLifted>1\.05=3/41 "
             r"edgePx=273 innerPx=1878 edgeGain=1\.105 interiorGain=1\.000 "
             r"edgeMeanGain=1\.125 interiorMeanGain=1\.018 changedInEdge%=40\.9",
         )
@@ -110,7 +111,7 @@ class ContourBodyThinGainTests(unittest.TestCase):
         cases = [
             (
                 [str(NIGHT / "k0_r1_specimen.png"), "--body", str(NIGHT / "pr_r1_specimen.png")],
-                r"thinPx=109 thinGain=1\.000 thinGainOld=1\.000\b",
+                r"thinPx=109 thinGain=1\.000 thinGainOld=1\.000 thinLifted>1\.05=6/109\b",
             ),
             (
                 [
@@ -120,7 +121,7 @@ class ContourBodyThinGainTests(unittest.TestCase):
                     "--body",
                     str(NIGHT / "pr_r1_specimen-night.png"),
                 ],
-                r"thinPx=109 thinGain=1\.000 thinGainOld=1\.000\b",
+                r"thinPx=109 thinGain=1\.000 thinGainOld=1\.000 thinLifted>1\.05=15/109\b",
             ),
             (
                 [
@@ -131,7 +132,7 @@ class ContourBodyThinGainTests(unittest.TestCase):
                     "--body",
                     str(NIGHT / "pr_r1_specimen-night_beetle.png"),
                 ],
-                r"thinPx=41 thinGain=1\.000 thinGainOld=1\.000\b",
+                r"thinPx=41 thinGain=1\.000 thinGainOld=1\.000 thinLifted>1\.05=3/41\b",
             ),
         ]
         # 夜間甲蟲與正午蟻的舊算法也已是 1.000。
