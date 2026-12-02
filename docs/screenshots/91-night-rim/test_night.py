@@ -87,6 +87,16 @@ class NightThinGainTests(unittest.TestCase):
             msg=beetle,
         )
 
+    def test_copper_night_thingain_is_per_pixel_median_not_ratio_of_medians(self):
+        # #110 Copper 夜圖：新舊算法不同，可抓到 night.py 把 thinGain 改回舊比值。
+        out = run_night(MASK, K0, IMG)
+        self.assertRegex(
+            out,
+            r"thinGain\(box\)=1\.000 \[n=109\] thinGainOld\(box\)=1\.009 "
+            r"thinGain\(wide\)=1\.000 \[n=111\] thinGainOld\(wide\)=1\.011",
+            msg=out,
+        )
+
 
 class NightAddedBrAndVerdictTests(unittest.TestCase):
     def _synth(self, tweak):
