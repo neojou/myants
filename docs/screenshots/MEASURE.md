@@ -8,7 +8,9 @@
 
 - 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把甲蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。兵蟻量測加 `specimenCaste=soldier`（見 §11）。
 - 環境：Playwright 加 Chrome headless（swiftshader）、1600×900、seed=12345、quality=medium。
-- 鎖時鐘：用 `docs/screenshots/83-specimen-night/shot_lock.py`，避免畫面跟著真實時間走。
+- 建置與伺服：先在 repo 根目錄跑 `./gradlew jsBrowserDistribution`，再用 HTTP 伺服開出 `koolApp/build/dist/js/productionExecutable`（例如 `python3 -m http.server 18911 --directory koolApp/build/dist/js/productionExecutable`）。`shot_lock.py` 的第一個參數是這個 port。對 main 基準請另開目錄或 worktree（不要在正在改的 checkout 裡切走），checkout `origin/main` 後同樣建置，用另一個 port（例如 18912）。
+- 鎖時鐘：用 `docs/screenshots/83-specimen-night/shot_lock.py`，避免畫面跟著真實時間走。用法：`python3 docs/screenshots/83-specimen-night/shot_lock.py PORT TAG SHOT [WAIT_MS]`，輸出 `{TAG}_{SHOT名}.png` 到當前目錄。SHOT 可帶額外 query（接在 `&shot=` 後面），例如 `"specimen&specimenCaste=soldier"`。
+- 每次只拍一張：若一次把多個 SHOT 用逗號傳進 `shot_lock.py`，同一個瀏覽器開第二頁時有時會得到全空白圖（左側世界灰階 std 為 0）。這不是特定 PR 的問題。每次只傳一個 shot；拍完檢查畫面非空白（區域 `[112:790, 0:1180]` 的灰階 std 須 >8），空白就刪掉重拍。
 - 正午驗收要拍兩輪，兩輪皆須達標。
 - 桌面實機畫面仍等 Neo 補拍。headless 數字是**實測值(headless)**，不能寫成實機截圖。
 
@@ -205,12 +207,79 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 - critter（預設瓢蟲）在 (429, 300)、朝向 π，與一般 specimen 相同。
 - 因為兵蟻比工蟻長、頭較大，**84-rim 的蟻遮罩框（x 505–600、y 420–470）不一定剛好框住兵蟻**；Artist 量測時以 k0 圖決定遮罩，若框要調，那是第二步的決定。實測值(headless)：正午兵蟻對工蟻構圖的像素差異外框為 x487–598、y430–478（蟻框 x505–600、y420–470），夜間為 x494–641、y430–483（含月光 rim 與頭前亮區）；#103 的圖在 `docs/screenshots/103-soldier/`。
 
-拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium；正午兩輪）。
+拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium；正午兩輪）。下面是可照做的逐步指令。
+
+### 怎麼拍（逐步指令）
+
+已提交的圖要重跑比對時，直接做「重跑已提交的圖」，不必重拍、也不必再建置。
+
+**1. 建本分支（或 PR）的 JS 並開伺服**（在 repo 根目錄；本機若需指定 JDK，在前面加 `JAVA_HOME=…`）：
+
+```bash
+./gradlew jsBrowserDistribution
+python3 -m http.server 18911 --directory koolApp/build/dist/js/productionExecutable
+```
+
+另開一個終端。每次只拍一張（不要把多個 shot 用逗號一次傳給 `shot_lock.py`，第二頁有時會全空白）。輸出在當前目錄：
+
+```bash
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18911 pr_r1 "specimen&specimenCaste=soldier"
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18911 pr_r2 "specimen&specimenCaste=soldier"
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18911 pr_r1 "specimen-night&specimenCaste=soldier"
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18911 pr_r2 "specimen-night&specimenCaste=soldier"
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18911 pr specimen
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18911 pr specimen-night
+```
+
+`shot_lock.py` 只把 `&specimenCritter=` 換成 `_`，所以兵蟻檔名是 `pr_r1_specimen&specimenCaste=soldier.png`（含 `&` 與 `=`，後續指令請加引號）。腳本把它接在 URL 的 `&shot=` 後面，等同 `?shot=specimen&specimenCaste=soldier`。
+
+**2. 檢查非空白**（每一張都做；區域是 numpy 切片 `[112:790, 0:1180]`，也就是 y 112–789、x 0–1179 的左側世界）：
+
+```bash
+python3 -c "from PIL import Image; import numpy as np; a=np.asarray(Image.open('pr_r1_specimen&specimenCaste=soldier.png').convert('L')); print(a[112:790,0:1180].std())"
+```
+
+預期 std > 8（實測約 15–18）。若為 0 或 ≤8 就是空白，刪掉該檔重拍。圖檔也須 >200KB。
+
+**3. main 基準**：另開目錄或 worktree，checkout `origin/main`，同樣跑 `./gradlew jsBrowserDistribution`，用另一個 port serve，例如：
+
+```bash
+python3 -m http.server 18912 --directory koolApp/build/dist/js/productionExecutable
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18912 main specimen
+python3 docs/screenshots/83-specimen-night/shot_lock.py 18912 main specimen-night
+```
+
+拍完同樣做第 2 步的非空白檢查。
+
+桌面 `--specimen-caste=soldier` 的解析由單元測試覆蓋；桌面程式本身尚未在實機跑過，實機畫面仍待 Neo。
 
 ### 無參數須與 main 逐像素一致
 
-不帶 `specimenCaste` 的 `shot=specimen`（及 `specimen-night`）必須和 main 逐像素相同，排除左上 FPS 區（x 0–199、y 0–59；作法見 §7、`86-copper/cmpfps.py`）。單元測試鎖住：`specimenCaste` 未帶或為 `worker` 時，構圖快照（相機、光、每隻蟻的位置／姿勢／種子、每隻昆蟲）與預設 `ShotPose.apply` 相同。
+不帶 `specimenCaste` 的 `shot=specimen`（及 `specimen-night`）必須和 main 逐像素相同，排除左上 FPS 區（x 0–199、y 0–59）。比對用 `docs/screenshots/86-copper/cmpfps.py`（它另外把畫面分成世界 x<1180 與面板／巢穴 x≥1180；§7 講的是同一種排除 FPS 的作法，腳本是較舊的 `83-specimen-night/compare.py`）。
 
-### 重跑
+以已提交的圖為例（路徑相對 repo 根目錄）：
 
-`docs/screenshots/103-soldier/verify.sh` 用已提交的圖重跑上述比對，不需要重拍。
+```bash
+python3 docs/screenshots/86-copper/cmpfps.py docs/screenshots/103-soldier/main_specimen.png docs/screenshots/103-soldier/pr_specimen.png
+python3 docs/screenshots/86-copper/cmpfps.py docs/screenshots/103-soldier/main_specimen-night.png docs/screenshots/103-soldier/pr_specimen-night.png
+```
+
+預期每一行都是（數字必須是 0，不是「接近 0」）：
+
+```
+… diffpx(excl FPS)= 0 max 0 | world x<1180: 0 | panel/nest x>=1180: 0
+```
+
+自己拍的圖把路徑換成第 1–3 步的輸出即可。兵蟻兩輪之間同樣須 0 px（`pr_r1_*` 對 `pr_r2_*`）。兵蟻構圖對無參數構圖，用 `docs/screenshots/103-soldier/diffbox.py A.png B.png`；預期（實測值(headless)，與已提交的圖一致）：正午世界 2122 px、bbox x487–598 y430–478，巢穴剖面 79 px（x1386–1396、y440–459）；夜間世界 4067 px、bbox x494–641 y430–483，巢穴剖面同 79 px。
+
+單元測試鎖住：`specimenCaste` 未帶或為 `worker` 時，構圖快照（相機、光、每隻蟻的位置／姿勢／種子、每隻昆蟲）與預設 `ShotPose.apply` 相同。`AppSession` 會把 `launch.specimenCaste` 傳給 `ShotPose.apply`（走 `AppSession` 建構路徑的測試鎖住：帶 `specimenCaste=soldier` 的 launch，蟻位是兵蟻）。
+
+### 重跑已提交的圖
+
+不需要重拍、也不需要再建置。在 repo 根目錄：
+
+```bash
+bash docs/screenshots/103-soldier/verify.sh
+```
+
+預期：無參數日／夜 main 對 PR 都是 0 px；兵蟻日／夜兩輪都是 0 px；`diffbox.py` 印出上一節的世界／面板外框與像素數。腳本結尾會列出本目錄 `*.png` 的檔案大小。

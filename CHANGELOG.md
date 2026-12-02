@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### 新增
-- 兵蟻 specimen 截圖構圖（#103 第一步，PR #125）：`shot=specimen`／`specimen-night` 加 `specimenCaste=soldier`（桌面 `--specimen-caste=soldier`），把蟻位上的工蟻換成 colony 0 的第一隻兵蟻（同位置、同朝向、同相機、同步態姿勢，兵蟻自己的 `sizeVar`，不改任何外觀）。不帶參數（或 `worker`）時畫面與 main 逐像素相同。構圖與重跑法寫在 `docs/screenshots/MEASURE.md` §11，headless 截圖與比對在 `docs/screenshots/103-soldier/`。合格帶不變，等 Artist 量測後再定（Refs #103）
+- 兵蟻 specimen 截圖構圖（#103 第一步，PR #125）：`shot=specimen`／`specimen-night` 加 `specimenCaste=soldier`（桌面 `--specimen-caste=soldier`），把蟻位上的工蟻換成 colony 0 的第一隻兵蟻（同位置、同朝向、同相機、同步態姿勢，兵蟻自己的 `sizeVar`，不改任何外觀）。不帶參數（或 `worker`）時畫面與 main 逐像素相同。構圖與重跑法寫在 `docs/screenshots/MEASURE.md` §11（含建置／serve、`shot_lock.py` 傳參、每次只拍一張與空白檢查、`cmpfps.py` 呼叫與預期輸出），headless 截圖與比對在 `docs/screenshots/103-soldier/`。`AppSession` 把 `specimenCaste` 接到 `ShotPose` 的路徑有單元測試。合格帶不變，等 Artist 量測後再定（Refs #103）
 
 ### 變更
 - `91-night-rim/night.py` 加印本體帶抬亮像素的逐像素 Δ(B−R) 中位與加上的線性光總和 B/R（N4 新條文）；保留最亮 15% 與抬亮像素的絕對 B−R。`86-copper/verify.sh` §3 加 Black 對 main 同色票 `main_black_specimen.png` 的 cmpfps。#110 Copper 夜圖實跑 Δ(B−R)=+9.0、B/R=1.13（Closes #112）
