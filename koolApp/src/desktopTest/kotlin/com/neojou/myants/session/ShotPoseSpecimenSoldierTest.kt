@@ -1,5 +1,7 @@
 package com.neojou.myants.session
 
+import com.neojou.myants.AppSession
+import com.neojou.myants.LaunchConfig
 import com.neojou.myants.parseLaunch
 import com.neojou.myants.sim.AntKind
 import com.neojou.myants.sim.AntPlace
@@ -7,6 +9,7 @@ import com.neojou.myants.sim.InsectKind
 import com.neojou.myants.sim.Rng
 import com.neojou.myants.sim.SimConfig
 import com.neojou.myants.sim.World
+import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -114,5 +117,34 @@ class ShotPoseSpecimenSoldierTest {
         assertEquals(AntKind.WORKER, parseLaunch(listOf("specimenCaste=worker")).specimenCaste)
         assertNull(parseLaunch(listOf("specimenCaste=queen")).specimenCaste)
         assertNull(parseLaunch(listOf("specimenCaste=")).specimenCaste)
+    }
+
+    /**
+     * `parseLaunch` and `ShotPose.apply` are tested above; this goes through `AppSession`'s constructor
+     * so a missing `specimenCaste` hand-off still fails (QE review 6153894299).
+     */
+    @Test
+    fun appSessionWiresSpecimenCasteOntoTheSpot() {
+        val oldHome = System.getProperty("user.home")
+        val home = Files.createTempDirectory("myants-home").toFile()
+        try {
+            System.setProperty("user.home", home.absolutePath)
+            val fromTokens = AppSession(parseLaunch(listOf("seed=12345", "colonies=1", "shot=specimen", "specimenCaste=soldier")))
+            val soldier = onSpot(fromTokens.world).single()
+            assertEquals(AntKind.SOLDIER, soldier.type)
+            assertEquals(ShotPose.SPECIMEN_X - ShotPose.SPECIMEN_GAP, soldier.x)
+            assertEquals(ShotPose.SPECIMEN_Y, soldier.y)
+            assertTrue(fromTokens.paused)
+
+            val noParam = AppSession(LaunchConfig(seed = 12345, colonies = 1, shot = "specimen"))
+            assertEquals(AntKind.WORKER, onSpot(noParam.world).single().type)
+
+            val night = AppSession(parseLaunch(listOf("--specimen-caste=soldier", "shot=specimen-night", "seed=12345", "colonies=1")))
+            assertEquals(AntKind.SOLDIER, onSpot(night.world).single().type)
+            assertEquals(0.92, night.world.timeOfDay, 0.005)
+        } finally {
+            System.setProperty("user.home", oldHome)
+            home.deleteRecursively()
+        }
     }
 }
