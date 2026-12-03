@@ -23,6 +23,8 @@ data class LaunchConfig(
     val lockQuality: Boolean = false,
     /** `specimenCaste=soldier` (#103): the specimen ant is a soldier. Only read by `shot=specimen*`. */
     val specimenCaste: AntKind? = null,
+    /** `specimenRival=1` (#109): the specimen ant is a colony-1 (rival) worker. Only read by `shot=specimen*`. */
+    val specimenRival: Boolean = false,
 )
 
 fun parseLaunch(tokens: List<String>): LaunchConfig {
@@ -37,6 +39,7 @@ fun parseLaunch(tokens: List<String>): LaunchConfig {
     var specimenCritter: InsectKind? = null
     var lockQuality = false
     var specimenCaste: AntKind? = null
+    var specimenRival = false
     for (raw in tokens) {
         val body = raw.removePrefix("--").removePrefix("-")
         if (body == "no-bloom" || body == "nobloom") {
@@ -58,9 +61,10 @@ fun parseLaunch(tokens: List<String>): LaunchConfig {
             "lock-quality", "lockQuality" -> lockQuality = value == "1" || value.equals("true", ignoreCase = true)
             "specimenCritter", "specimen-critter" -> specimenCritter = parseSpecimenCritter(value)
             "specimenCaste", "specimen-caste" -> specimenCaste = parseSpecimenCaste(value)
+            "specimenRival", "specimen-rival" -> specimenRival = value == "1" || value.equals("true", ignoreCase = true)
         }
     }
-    return LaunchConfig(seed, colonies, quality, renderer, backend, noBloom, shot, shotOut, specimenCritter, lockQuality, specimenCaste)
+    return LaunchConfig(seed, colonies, quality, renderer, backend, noBloom, shot, shotOut, specimenCritter, lockQuality, specimenCaste, specimenRival)
 }
 
 /** Critters that `shot=specimen` can show next to the ant (#81). */
