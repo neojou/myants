@@ -26,6 +26,7 @@ class Ant(
     var health: Double = 0.0
     var location: AntPlace = AntPlace.WORLD
     lateinit var colony: Colony
+    val hasColony: Boolean get() = ::colony.isInitialized
 
     var age: Int = 0
     var maxAge: Double = 0.0
