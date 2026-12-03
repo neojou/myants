@@ -77,11 +77,7 @@ internal object InspectCopy {
         if (id == 0) "1" else MyantsTheme.Data.rivalColonyLabel(lang)
 
     /** [Ant.colony] is lateinit; an ant not yet added to a colony (tests, loose fixtures) gets no colony row. */
-    private fun colonyId(ant: Ant): Int? = try {
-        ant.colony.id
-    } catch (_: UninitializedPropertyAccessException) {
-        null
-    }
+    private fun colonyId(ant: Ant): Int? = if (ant.hasColony) ant.colony.id else null
 
     fun queenPanel(energy: Int, age: Int, lang: UiLanguage = L10n.language.value): InspectPanel = InspectPanel.of(
         label(UiText.INSPECT_QUEEN, lang),
