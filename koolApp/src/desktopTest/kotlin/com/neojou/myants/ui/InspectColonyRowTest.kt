@@ -10,6 +10,7 @@ import com.neojou.myants.sim.Queen
 import com.neojou.myants.sim.Rng
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** #109 R7: the ant card names its colony (non-colour cue, ART_DIRECTION §4), in all four languages. */
@@ -59,6 +60,26 @@ class InspectColonyRowTest {
             val rows = InspectCopy.antPanel(ant(1), lang).rows
             assertTrue(rows.last().wide, "$lang colony row keeps its own width")
             assertTrue(rows.dropLast(1).none { it.wide }, "$lang other rows keep the fixed value column")
+        }
+    }
+
+    @Test
+    fun antWithoutColonyOmitsTheColonyRowAndHasColonyIsFalse() {
+        val saved = Rng.getState()
+        try {
+            val loose = Ant(1.0, 2.0, AntKind.WORKER)
+            assertFalse(loose.hasColony)
+            val rows = InspectCopy.antPanel(loose, UiLanguage.EN).rows
+            assertEquals(listOf("State", "Energy", "Health", "Carrying"), rows.map { it.label })
+
+            loose.colony = Colony(0, Nest(), Queen(), PheromoneGrid(10.0, 10.0), EntranceSide.RIGHT)
+            assertTrue(loose.hasColony)
+            assertEquals(
+                InspectRow(expectedLabel.getValue(UiLanguage.EN), "1", wide = true),
+                InspectCopy.antPanel(loose, UiLanguage.EN).rows.last(),
+            )
+        } finally {
+            Rng.setState(saved)
         }
     }
 }
