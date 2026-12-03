@@ -1,0 +1,12 @@
+# 量測用 k0 build：同一 commit（程式 = e1e4eab，與 merge 後 HEAD cb33316 的 koolApp 相同；#117 只改文件），
+# 只把 OutdoorLighting.kt 的 RIM_DAY、RIM_NIGHT 設 0，不提交。用來拍 k0_rival_specimen.png 與 k0_rival_specimen-night.png。
+--- a/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/OutdoorLighting.kt
++++ b/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/OutdoorLighting.kt
+@@ -92,10 +92,10 @@ internal object OutdoorLighting {
+     /** Day rim strength (linear emission), Artist range 0.06–0.15. */
+-    const val RIM_DAY = 0.10f
++    const val RIM_DAY = 0f
+ 
+     /** Night moon-rim strength (#91 Artist start value; range 0.30–0.60). */
+-    const val RIM_NIGHT = 0.45f
++    const val RIM_NIGHT = 0f

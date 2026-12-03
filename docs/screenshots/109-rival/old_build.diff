@@ -1,0 +1,6 @@
+# 修改前對照 build：同一 commit，只把 WorldPalette.rivalChitin 還原成舊暗褐 (0.20, 0.11, 0.07)，不提交。用來拍 old_rival_specimen*.png。
+--- a/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/WorldPalette.kt
++++ b/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/WorldPalette.kt
+@@
+-    val rivalChitin = Color(0.0857f, 0.0644f, 0.0104f, 1f)
++    val rivalChitin = Color(0.20f, 0.11f, 0.07f, 1f)
