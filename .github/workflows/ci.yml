@@ -50,7 +50,7 @@ jobs:
 
       - name: Compile and test
         if: steps.changes.outputs.code == 'true'
-        run: ./gradlew compileKotlinDesktop compileKotlinJs desktopTest --stacktrace --warning-mode all
+        run: ./gradlew compileCommonMainKotlinMetadata compileKotlinDesktop compileKotlinJs desktopTest --stacktrace --warning-mode all
 
       - name: Build JS distribution
         if: steps.changes.outputs.code == 'true'

@@ -20,7 +20,10 @@ import com.neojou.myants.sim.PerformanceManager
 import com.neojou.myants.sim.QualityLevel
 import com.neojou.myants.AppSession
 import com.neojou.myants.ui.L10n
+import com.neojou.myants.ui.MyantsCheckbox
+import com.neojou.myants.ui.MyantsSlider
 import com.neojou.myants.ui.MyantsTheme
+import com.neojou.myants.ui.checkboxVisual
 import com.neojou.myants.ui.UiText
 import com.neojou.myants.ui.tr
 import de.fabmax.kool.modules.ui2.*
@@ -49,13 +52,11 @@ internal fun UiScope.grafik(session: AppSession) {
     }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.showPheromones) {
-            modifier.onToggle { session.setPheromones(it) }
-        }
+        MyantsCheckbox(session.showPheromones) { session.setPheromones(it) }
         Text(tr(UiText.PHEROMONES)) { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
-    Slider(session.pheromoneStrength.toFloat(), 0f, 1.5f) {
-        modifier.width(Grow.Std).onChange { session.updatePheromoneStrength(it.toDouble()) }
+    MyantsSlider(session.pheromoneStrength.toFloat(), 0f, 1.5f, layout = { modifier.width(Grow.Std) }) {
+        session.updatePheromoneStrength(it.toDouble())
     }
     Text(tr(UiText.ANT_COLOR)) { modifier.margin(top = MyantsTheme.space.s2) }
     Row {
@@ -91,50 +92,46 @@ internal fun UiScope.grafik(session: AppSession) {
     }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.dayNight) { modifier.onToggle { session.updateDayNight(it) } }
+        MyantsCheckbox(session.dayNight) { session.updateDayNight(it) }
         Text(tr(UiText.DAY_NIGHT)) { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
-    Slider(session.dayNightStrength.toFloat(), 0f, 1f) {
-        modifier.width(Grow.Std).onChange { session.updateDayNightStrength(it.toDouble()) }
+    MyantsSlider(session.dayNightStrength.toFloat(), 0f, 1f, layout = { modifier.width(Grow.Std) }) {
+        session.updateDayNightStrength(it.toDouble())
     }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.cinema) { modifier.onToggle { session.updateCinema(it) } }
+        MyantsCheckbox(session.cinema) { session.updateCinema(it) }
         Text(tr(UiText.CINEMA)) { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
     val bloomOk = bloomAllowed(session.renderBridge)
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.bloomUser && bloomOk) {
-            modifier.onToggle { if (bloomOk) session.chooseBloom(it) }
-        }
+        MyantsCheckbox(session.bloomUser && bloomOk, enabled = bloomOk) { session.chooseBloom(it) }
         Text(if (bloomOk) tr(UiText.BLOOM) else tr(UiText.BLOOM_OFF)) {
             modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2)
+            // Enabled label stays the surface default (#122). Only the disabled look is set here (#115 C5).
+            checkboxVisual(on = false, enabled = bloomOk, hovered = false, pressed = false).label?.let { modifier.textColor(it) }
         }
     }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.ssaoUser) { modifier.onToggle { session.chooseSsao(it) } }
+        MyantsCheckbox(session.ssaoUser) { session.chooseSsao(it) }
         Text("SSAO") { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.shadowsUser) { modifier.onToggle { session.chooseShadows(it) } }
+        MyantsCheckbox(session.shadowsUser) { session.chooseShadows(it) }
         Text(tr(UiText.SHADOWS)) { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
-        Checkbox(session.weatherUser) { modifier.onToggle { session.chooseWeather(it) } }
+        MyantsCheckbox(session.weatherUser) { session.chooseWeather(it) }
         Text(tr(UiText.WEATHER)) { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
     Text("${tr(UiText.GRASS)} ${session.grassDensity}") { modifier.margin(top = MyantsTheme.space.s2) }
-    Slider(session.grassDensity, 0f, 1.5f) {
-        modifier.width(Grow.Std).onChange { session.chooseGrassDensity(it) }
-    }
+    MyantsSlider(session.grassDensity, 0f, 1.5f, layout = { modifier.width(Grow.Std) }) { session.chooseGrassDensity(it) }
     Text("${tr(UiText.PITCH)} ${session.cameraPitchDeg.toInt()}") { modifier.margin(top = MyantsTheme.space.s2) }
-    Slider(session.cameraPitchDeg, -90f, -60f) {
-        modifier.width(Grow.Std).onChange { session.choosePitch(it) }
-    }
+    MyantsSlider(session.cameraPitchDeg, -90f, -60f, layout = { modifier.width(Grow.Std) }) { session.choosePitch(it) }
 }
 
 private fun UiScope.qualityName(level: QualityLevel): String = when (level) {

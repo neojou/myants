@@ -72,11 +72,10 @@ internal fun Scene.addToolbar(session: AppSession) = addPanelSurface(
     Row {
         modifier.margin(top = MyantsTheme.space.gapGroup)
         TextButton(tr(UiText.RESTART), danger = true) { session.askRestart() }
-        Checkbox(colonies > 1) {
-            modifier.margin(start = MyantsTheme.space.gapInGroup).alignY(AlignmentY.Center).onToggle {
-                session.setColonies(if (it) 2 else 1)
-            }
-        }
+        MyantsCheckbox(
+            colonies > 1,
+            layout = { modifier.margin(start = MyantsTheme.space.gapInGroup).alignY(AlignmentY.Center) },
+        ) { session.setColonies(if (it) 2 else 1) }
         Text(tr(UiText.RIVAL_COLONY)) { modifier.alignY(AlignmentY.Center).margin(start = MyantsTheme.space.s2) }
     }
     Row {
