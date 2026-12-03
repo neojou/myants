@@ -20,6 +20,7 @@ import com.neojou.myants.ui.L10n
 import com.neojou.myants.ui.UiLanguage
 import com.neojou.myants.session.buildAnalyseLines
 import com.neojou.myants.sim.Ant
+import com.neojou.myants.sim.AntKind
 import com.neojou.myants.sim.AntPlace
 import com.neojou.myants.sim.InsectKind
 import com.neojou.myants.sim.PerformanceManager
@@ -111,6 +112,7 @@ class AppSession(launch: LaunchConfig) {
     val shot: String? = launch.shot
     val shotOut: String? = launch.shotOut
     private val specimenCritter: InsectKind = launch.specimenCritter ?: InsectKind.LADYBUG
+    private val specimenCaste: AntKind = launch.specimenCaste ?: AntKind.WORKER
 
     var classicScene: Scene? = null
     var worldScene: Scene? = null
@@ -166,7 +168,7 @@ class AppSession(launch: LaunchConfig) {
         PerformanceManager.setQuality(quality)
         world = World()
         resetCamera(fromUser = false)
-        if (ShotPose.apply(shot, world, camera, specimenCritter, launch.specimenRival)) {
+        if (ShotPose.apply(shot, world, camera, specimenCritter, specimenCaste, launch.specimenRival)) {
             // #76 specimen: freeze sim and keep the cinematic camera off, in memory only (not saved).
             clock.paused = true
             clock.animFrozen = true

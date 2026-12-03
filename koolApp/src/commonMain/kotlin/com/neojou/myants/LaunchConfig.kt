@@ -4,6 +4,7 @@ import com.neojou.myants.render3d.GpuBackend
 import com.neojou.myants.render3d.RenderMode
 import com.neojou.myants.render3d.parseBackend
 import com.neojou.myants.render3d.parseRenderMode
+import com.neojou.myants.sim.AntKind
 import com.neojou.myants.sim.InsectKind
 import com.neojou.myants.sim.QualityLevel
 
@@ -20,6 +21,8 @@ data class LaunchConfig(
     val specimenCritter: InsectKind? = null,
     /** `lock-quality=1` / `lockQuality=1`, or MYANTS_LOCK_QUALITY=1 on desktop: no auto-downgrade. */
     val lockQuality: Boolean = false,
+    /** `specimenCaste=soldier` (#103): the specimen ant is a soldier. Only read by `shot=specimen*`. */
+    val specimenCaste: AntKind? = null,
     /** `specimenRival=1` (#109): the specimen ant is a colony-1 (rival) worker. Only read by `shot=specimen*`. */
     val specimenRival: Boolean = false,
 )
@@ -35,6 +38,7 @@ fun parseLaunch(tokens: List<String>): LaunchConfig {
     var shotOut: String? = null
     var specimenCritter: InsectKind? = null
     var lockQuality = false
+    var specimenCaste: AntKind? = null
     var specimenRival = false
     for (raw in tokens) {
         val body = raw.removePrefix("--").removePrefix("-")
@@ -56,16 +60,24 @@ fun parseLaunch(tokens: List<String>): LaunchConfig {
             "shot-out" -> shotOut = value
             "lock-quality", "lockQuality" -> lockQuality = value == "1" || value.equals("true", ignoreCase = true)
             "specimenCritter", "specimen-critter" -> specimenCritter = parseSpecimenCritter(value)
+            "specimenCaste", "specimen-caste" -> specimenCaste = parseSpecimenCaste(value)
             "specimenRival", "specimen-rival" -> specimenRival = value == "1" || value.equals("true", ignoreCase = true)
         }
     }
-    return LaunchConfig(seed, colonies, quality, renderer, backend, noBloom, shot, shotOut, specimenCritter, lockQuality, specimenRival)
+    return LaunchConfig(seed, colonies, quality, renderer, backend, noBloom, shot, shotOut, specimenCritter, lockQuality, specimenCaste, specimenRival)
 }
 
 /** Critters that `shot=specimen` can show next to the ant (#81). */
 fun parseSpecimenCritter(raw: String): InsectKind? = when (raw.lowercase()) {
     "beetle" -> InsectKind.BEETLE
     "ladybug" -> InsectKind.LADYBUG
+    else -> null
+}
+
+/** Castes that `shot=specimen*` can put on the ant spot (#103). Anything else is ignored. */
+fun parseSpecimenCaste(raw: String): AntKind? = when (raw.lowercase()) {
+    "soldier" -> AntKind.SOLDIER
+    "worker" -> AntKind.WORKER
     else -> null
 }
 
