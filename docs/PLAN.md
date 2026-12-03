@@ -37,6 +37,7 @@
 - #109 敵群蟻殼 `rivalChitin` 與 Inspect 所屬群（Grok Bot Coder，2026-11-26，分支 `feat/109-rival-chitin`，PR 待 QE／Artist）：敵群室外蟻殼改為 Gold 鉗制字面值 (0.0857, 0.0644, 0.0104)；新增 `specimenRival=1` 構圖；Inspect 蟻卡片加「群」一列（四語）。量測與圖在 `docs/screenshots/109-rival/`；ART_DIRECTION 條文由 PM 另開文件 PR。R9 桌機實拍待 Neo。未合併。
 - #112 `night.py` 加印 N4 的 Δ(B−R) 中位與加上的線性光 B/R（Grok Bot Coder，2026-12-02，分支 `feat/112-night-delta-br`）：本體帶抬亮像素印「IMG − 同 build 夜 k0」逐像素 Δ(B−R) 中位與線性加光 B/R；`86-copper/verify.sh` §3 加 Black 對 main 同色票的 cmpfps。ART_DIRECTION 條文已在 #111，本 PR 不改。#110 Copper 夜圖實跑 Δ(B−R)=+9.0、B/R=1.13。
 - #107 thinGain 改逐像素增益中位數（Grok Bot Coder，2026-12-02，分支 `feat/107-thingain-median`）：`contour.py --body` 與 `night.py` 的 thinGain 改為 L_IMG/L_K0 逐像素中位數，舊值另印 thinGainOld；night.py 依 #119 Artist 建議，加光紅分量為 0 且藍 >0 印 B/R=inf、負加光印 B/R=nan(neg)，行尾加 N4 pass/FAIL。不加 --body 時 contour.py 輸出不變。ART_DIRECTION 不改。91-night-rim 已提交圖正午甲蟲 thinGain 1.000、夜間蟻／甲蟲 1.000。
+- #129 hotfix：`Ant.hasColony` 取代 InspectCopy 對 `UninitializedPropertyAccessException` 的 catch，CI 加入 `compileCommonMainKotlinMetadata`（Grok Bot Coder，2026-12-03，分支 `fix/129-has-colony-metadata`）。未設 colony 時蟻卡片仍不加「群」列；sim 行為不變。ART_DIRECTION 不改。
 - 下一步：#47 依序合併：守門（#60）→ InspectRing 分派移到 session（#63）→ RenderState／RenderHost 介面（PR 已開，疊在 #63 上，允許清單已清空）→ 子渲染器物件（PR 已開，疊在 RenderState／RenderHost PR 上），皆不改行為；#13 與 milestone M5 仍開。巢穴 glTF 沒做。不 push main、不關 issue、不改版號。
 - 工作方式：`handoff.md` 第 0 節，以及 `docs/AI/How-To-Grok-build-one-AI-developing-approach.md`。
 
