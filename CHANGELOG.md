@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### 新增
+- 兵蟻 specimen 截圖構圖（#103 第一步，PR #125）：`shot=specimen`／`specimen-night` 加 `specimenCaste=soldier`（桌面 `--specimen-caste=soldier`），把蟻位上的工蟻換成 colony 0 的第一隻兵蟻（同位置、同朝向、同相機、同步態姿勢，兵蟻自己的 `sizeVar`，不改任何外觀）。不帶參數（或 `worker`）時畫面與 main 逐像素相同。構圖與重跑法寫在 `docs/screenshots/MEASURE.md` §11（含建置／serve、`shot_lock.py` 傳參、每次只拍一張與空白檢查、`cmpfps.py` 呼叫與預期輸出；兵蟻框 x485–599、y420–465 與夜間頭前區 x583–598、y428–458 依 Artist 定案寫入，合格帶見 ART_DIRECTION §6.8），headless 截圖與比對在 `docs/screenshots/103-soldier/`。`AppSession` 把 `specimenCaste` 接到 `ShotPose` 的路徑有單元測試。合格帶不變，等 Artist 量測後再定（Refs #103）
+
 ### 變更
 - Inspect 蟻卡片的 `colonyId()` 不再 catch `UninitializedPropertyAccessException`（commonMain 會以 error 級編譯失敗）；改在 `Ant` 新增唯讀 `hasColony`（`::colony.isInitialized`），未設 colony 時行為不變（不加「群」列）。CI 建置步驟加入 `compileCommonMainKotlinMetadata`，補抓 common 編譯錯誤（Closes #129）
 - 玩家可見變更（#115）：工具列 Rival colony 與 Graphics 面板的 8 個 Checkbox、Graphics 與 Params 面板的 27 條 Slider 改用 MyantsTheme 色票，不再是 kool 預設橙／青。新 `MyantsCheckbox`／`MyantsSlider` 與純函式 `checkboxVisual`／`sliderVisual`（不新增基礎 token，派生色用 `MyantsTheme.over`）：Checkbox on 為 `primary` 底、`onPrimary` 勾、1dp `primaryContainer` 外框，off 為 `surfaceVariant` 底加 `outlineStrong` 框線，hover／pressed 疊 `primaryHover`／`primaryPressed`；Bloom 不可用時以 disabled 外觀（無底、`outline` 框、標籤 `onSurfaceDisabled`）。Slider 已填 `primary`、未填 `outlineStrong` 疊 `surfaceVariant`、拇指 `primaryContainer`，hover 拇指變白、拖曳時已填軌道疊 `primaryHover`。標籤字、ComboBox、捲軸不動（#122、#121）；全域 surface `Colors` 不動。sim 行為不變（Closes #115）

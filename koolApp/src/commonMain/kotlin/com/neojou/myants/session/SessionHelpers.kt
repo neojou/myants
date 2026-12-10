@@ -13,7 +13,7 @@ object ShotPose {
     /**
      * `specimen` (#76): fixed composition for headless measurement. Noon light, zoom 6, one ant and one
      * ladybug at fixed world points around the camera centre. Returns true when the sim must start paused
-     * so the composition stays frozen. `specimenCritter=beetle` (#81) swaps the ladybug for a beetle at the same spot. `specimen-night` (#83) is the same composition at night. `specimenRival=1` (#109) puts a colony-1 worker on the ant spot. Only runs for these shots; normal runs never reach it.
+     * so the composition stays frozen. `specimenCritter=beetle` (#81) swaps the ladybug for a beetle at the same spot. `specimen-night` (#83) is the same composition at night. `specimenCaste=soldier` (#103) puts a soldier on the ant spot. `specimenRival=1` (#109) puts a colony-1 worker on the ant spot. Using both at once is still unsupported (no colony-1 soldier composition; a soldier is always taken from colony 0). Only runs for these shots; normal runs never reach it.
      */
     const val SPECIMEN_X = 420.0
     const val SPECIMEN_Y = 300.0
@@ -28,11 +28,12 @@ object ShotPose {
         world: World,
         camera: CameraState,
         critter: InsectKind = InsectKind.LADYBUG,
+        caste: AntKind = AntKind.WORKER,
         specimenRival: Boolean = false,
     ): Boolean {
         when (shot) {
-            "specimen" -> return specimen(world, camera, critter, SPECIMEN_DAY, specimenRival)
-            "specimen-night" -> return specimen(world, camera, critter, SPECIMEN_NIGHT, specimenRival)
+            "specimen" -> return specimen(world, camera, critter, SPECIMEN_DAY, caste, specimenRival)
+            "specimen-night" -> return specimen(world, camera, critter, SPECIMEN_NIGHT, caste, specimenRival)
         }
         when (shot) {
             "day" -> {
@@ -61,10 +62,14 @@ object ShotPose {
 
     /**
      * Shared specimen composition (#76, #83); only [dayFraction] differs between day and night. Returns true (start paused).
+     * [caste] (#103 `specimenCaste=soldier`): the ant on the spot is colony 0's first soldier instead of its first worker,
+     * same position and facing. It keeps its own sizeVar (the soldier body proportions are not touched) and takes the
+     * worker's forageSeed and last step so the gait pose is the same. [AntKind.WORKER] is the old path, unchanged.
      * [rival] (#109 `specimenRival=1`): the ant on the spot is the first colony-1 worker instead of a colony-0 ant,
      * same position, pose, size and gait, so the 84-rim masks apply unchanged. Needs two colonies (AppSession forces it).
+     * Both at once is still unsupported: there is no colony-1 soldier path; a soldier is always taken from colony 0.
      */
-    private fun specimen(world: World, camera: CameraState, critter: InsectKind, dayFraction: Double, rival: Boolean): Boolean {
+    private fun specimen(world: World, camera: CameraState, critter: InsectKind, dayFraction: Double, caste: AntKind, rival: Boolean): Boolean {
         world.age = (world.dayLength * dayFraction).toInt()
         world.timeOfDay = if (dayFraction == SPECIMEN_DAY) SPECIMEN_DAY
             else (world.age % world.dayLength).toDouble() / world.dayLength.toDouble()
@@ -73,15 +78,25 @@ object ShotPose {
         camera.y = SPECIMEN_Y
         camera.zoom = 6.0
         val own = world.ants.firstOrNull { it.location == AntPlace.WORLD } ?: world.ants.firstOrNull()
-        val pool = if (rival) world.colonies.getOrNull(1)?.ants.orEmpty().filter { it.type == AntKind.WORKER } else world.ants
-        val ant = if (rival) pool.firstOrNull { it.location == AntPlace.WORLD } ?: pool.firstOrNull() else own
+        // Using both parameters at once is still unsupported (no colony-1 soldier). SOLDIER always comes from colony 0.
+        val pool = if (rival && caste != AntKind.SOLDIER) world.colonies.getOrNull(1)?.ants.orEmpty().filter { it.type == AntKind.WORKER } else world.ants
+        val ant = when {
+            caste == AntKind.SOLDIER -> world.ants.firstOrNull { it.type == AntKind.SOLDIER } ?: own
+            rival -> pool.firstOrNull { it.location == AntPlace.WORLD } ?: pool.firstOrNull()
+            else -> own
+        }
+        if (caste == AntKind.SOLDIER && ant != null && own != null && ant !== own) {
+            ant.forageSeed = own.forageSeed
+            ant.lastX = own.lastX
+            ant.lastY = own.lastY
+        }
         if (ant != null) {
             ant.location = AntPlace.WORLD
             ant.x = SPECIMEN_X - SPECIMEN_GAP
             ant.y = SPECIMEN_Y
             ant.angle = 0.0
         }
-        if (rival && ant != null && own != null) {
+        if (rival && caste != AntKind.SOLDIER && ant != null && own != null) {
             // The renderer takes size from sizeVar and the gait pose from forageSeed and the last step; copy them so
             // the rival is the same mesh at the same size and pose as the colony-0 ant (the 84-rim masks then apply).
             ant.sizeVar = own.sizeVar
