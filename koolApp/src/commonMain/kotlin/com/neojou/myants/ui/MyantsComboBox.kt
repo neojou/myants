@@ -1,25 +1,95 @@
 package com.neojou.myants.ui
 
+import de.fabmax.kool.modules.ui2.*
 import de.fabmax.kool.util.Color
 
-/** Resolved look of a [MyantsComboBox] (pure, unit-tested). ART_DIRECTION: ComboBox (#121, Artist #115 §6). */
+/**
+ * Resolved look of a [MyantsComboBox] (pure, unit-tested). ART_DIRECTION: ComboBox (#121, Artist #115 §6).
+ * Every color here replaces a kool 0.19 default (`#286474`, `#219EBC`, ...).
+ */
 data class ComboBoxVisual(
     val textBackground: Color,
     val textBackgroundHover: Color,
     val text: Color,
+    /** Expander (arrow) box. Same as the field so field and arrow read as one control. */
     val expander: Color,
     val expanderHover: Color,
     val expanderArrow: Color,
+    /** Opaque: the popup floats over the world and other panels. */
     val popupBackground: Color,
     val popupText: Color,
+    /** Item under the pointer. */
     val popupHover: Color,
     val popupHoverText: Color,
+    /** Opaque, [MyantsTheme.colors.outlineStrong] over [popupBackground]. */
     val popupBorder: Color,
-    /** 1dp frame around the field. */
+    /** 1dp frame around the field: the field fill alone is about 1.0:1 against the panel. */
     val frame: Color,
 )
 
 fun comboBoxVisual(): ComboBoxVisual {
-    val k = Color("#286474")
-    return ComboBoxVisual(k, k, k, k, k, k, k, k, k, k, k, k)
+    val c = MyantsTheme.colors
+    val field = c.surfaceVariant
+    val fieldHover = MyantsTheme.over(c.primaryHover, field)
+    val popup = c.surfaceRaised.withAlpha(1f)
+    return ComboBoxVisual(
+        textBackground = field,
+        textBackgroundHover = fieldHover,
+        text = c.onSurface,
+        expander = field,
+        expanderHover = fieldHover,
+        expanderArrow = c.onSurface,
+        popupBackground = popup,
+        popupText = c.onSurface,
+        popupHover = c.primary,
+        popupHoverText = c.primaryContainer,
+        popupBorder = MyantsTheme.over(c.outlineStrong, popup),
+        frame = c.outlineStrong,
+    )
+}
+
+/**
+ * ComboBox in [MyantsTheme] colors (#121). Replaces kool's [ComboBox], whose defaults are cyan.
+ * kool already tracks hover for the field and the popup items, so only colors are set; the 1dp [ComboBoxVisual.frame]
+ * is a wrapper box. Corners follow [applyControlRadius].
+ *
+ * @param layout runs on the wrapper box: margins and width, e.g. `modifier.width(Grow.Std)`.
+ */
+fun UiScope.MyantsComboBox(
+    items: List<String>,
+    selectedIndex: Int,
+    layout: UiScope.() -> Unit = {},
+    onItemSelected: (Int) -> Unit,
+) {
+    val v = comboBoxVisual()
+    Box {
+        modifier
+            .width(Grow.Std)
+            .padding(MyantsTheme.stroke.selected)
+            .border(RoundRectBorder(v.frame, MyantsTheme.radius.md, MyantsTheme.stroke.selected))
+        layout()
+        ComboBox {
+            modifier
+                .width(Grow.Std)
+                .items(items)
+                .selectedIndex(selectedIndex)
+                .onItemSelected(onItemSelected)
+                .colors(v)
+        }
+    }
+}
+
+private fun ComboBoxModifier.colors(v: ComboBoxVisual): ComboBoxModifier {
+    textColor = v.text
+    textBackgroundColor = v.textBackground
+    textBackgroundHoverColor = v.textBackgroundHover
+    expanderColor = v.expander
+    expanderHoverColor = v.expanderHover
+    expanderArrowColor = v.expanderArrow
+    popupBackgroundColor = v.popupBackground
+    popupTextColor = v.popupText
+    popupHoverColor = v.popupHover
+    popupHoverTextColor = v.popupHoverText
+    popupBorderColor = v.popupBorder
+    return this
 }
