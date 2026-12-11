@@ -95,7 +95,7 @@ private fun UiScope.comboPopup(v: ComboBoxVisual, combo: ComboBoxModifier, popup
     val r = MyantsTheme.radius.md
     // The popup scope's own node is the popup root, which kool styles directly (not through a child).
     modifier
-        .zLayer(combo.zLayer)
+        .zLayer(UiSurface.LAYER_POPUP)
         .background(RoundRectBackground(v.popupBackground, r))
         .border(RoundRectBorder(v.popupBorder, r, MyantsTheme.stroke.selected))
         .padding(MyantsTheme.space.s1)
