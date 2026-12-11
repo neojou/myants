@@ -86,19 +86,22 @@ fun UiScope.MyantsComboBox(
 /**
  * Popup list in [MyantsTheme] colors. kool's own popup puts a `LazyColumn` on top of [ComboBoxVisual.popupBackground],
  * and that list paints `backgroundVariant` (`#143D52`) over it, so `popupBackgroundColor` never shows.
- * This list has no background of its own. The popup is at least as wide as the field.
+ * This list has no background of its own, and the popup is at least as wide as the field.
+ * The popup root node takes the frame and fill, as kool's own popup does.
  */
 private fun UiScope.comboPopup(v: ComboBoxVisual, combo: ComboBoxModifier, popup: AutoPopup, fieldWidthPx: Float) {
     val hovered = remember { mutableStateOf(-1) }
     val hoveredNow = hovered.use()
     val r = MyantsTheme.radius.md
+    // The popup scope's own node is the popup root, which kool styles directly (not through a child).
+    modifier
+        .zLayer(combo.zLayer)
+        .background(RoundRectBackground(v.popupBackground, r))
+        .border(RoundRectBorder(v.popupBorder, r, MyantsTheme.stroke.selected))
+        .padding(MyantsTheme.space.s1)
+    if (fieldWidthPx > 0f) modifier.width(Dp.fromPx(fieldWidthPx))
     Column {
-        modifier
-            .zLayer(combo.zLayer)
-            .background(RoundRectBackground(v.popupBackground, r))
-            .border(RoundRectBorder(v.popupBorder, r, MyantsTheme.stroke.selected))
-            .padding(MyantsTheme.space.s1)
-        if (fieldWidthPx > 0f) modifier.width(Dp.fromPx(fieldWidthPx))
+        modifier.width(Grow.Std)
         combo.items.forEachIndexed { i, item ->
             Text(item.toString()) {
                 val hot = hoveredNow == i
