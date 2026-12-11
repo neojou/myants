@@ -75,6 +75,46 @@ fun UiScope.MyantsComboBox(
                 .selectedIndex(selectedIndex)
                 .onItemSelected(onItemSelected)
                 .colors(v)
+            val combo = modifier
+            val popup = popupMenu
+            val field = uiNode
+            popup.popupContent = Composable { comboPopup(v, combo, popup, field.widthPx) }
+        }
+    }
+}
+
+/**
+ * Popup list in [MyantsTheme] colors. kool's own popup puts a `LazyColumn` on top of [ComboBoxVisual.popupBackground],
+ * and that list paints `backgroundVariant` (`#143D52`) over it, so `popupBackgroundColor` never shows.
+ * This list has no background of its own. The popup is at least as wide as the field.
+ */
+private fun UiScope.comboPopup(v: ComboBoxVisual, combo: ComboBoxModifier, popup: AutoPopup, fieldWidthPx: Float) {
+    val hovered = remember { mutableStateOf(-1) }
+    val hoveredNow = hovered.use()
+    val r = MyantsTheme.radius.md
+    Column {
+        modifier
+            .zLayer(combo.zLayer)
+            .background(RoundRectBackground(v.popupBackground, r))
+            .border(RoundRectBorder(v.popupBorder, r, MyantsTheme.stroke.selected))
+            .padding(MyantsTheme.space.s1)
+        if (fieldWidthPx > 0f) modifier.width(Dp.fromPx(fieldWidthPx))
+        combo.items.forEachIndexed { i, item ->
+            Text(item.toString()) {
+                val hot = hoveredNow == i
+                modifier
+                    .width(Grow.Std)
+                    .padding(horizontal = sizes.gap, vertical = sizes.smallGap)
+                    .textColor(if (hot) v.popupHoverText else v.popupText)
+                    .background(if (hot) RoundRectBackground(v.popupHover, MyantsTheme.radius.sm) else null)
+                    .onEnter { hovered.set(i) }
+                    .onExit { if (hovered.value == i) hovered.set(-1) }
+                    .onClick {
+                        combo.onItemSelected?.invoke(i)
+                        popup.hide()
+                        hovered.set(-1)
+                    }
+            }
         }
     }
 }
