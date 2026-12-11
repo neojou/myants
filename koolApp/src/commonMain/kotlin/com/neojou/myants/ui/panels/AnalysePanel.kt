@@ -4,6 +4,7 @@ import com.neojou.myants.applyAnalyse
 import com.neojou.myants.AnalyseLine
 import com.neojou.myants.AppSession
 import com.neojou.myants.ui.L10n
+import com.neojou.myants.ui.MyantsScrollArea
 import com.neojou.myants.ui.MyantsTheme
 import com.neojou.myants.ui.TextButton
 import com.neojou.myants.ui.UiText
@@ -11,7 +12,7 @@ import com.neojou.myants.ui.tr
 import de.fabmax.kool.modules.ui2.*
 
 internal fun UiScope.analyse(session: AppSession) {
-    ScrollArea(height = 280.dp, withHorizontalScrollbar = false) {
+    MyantsScrollArea(height = 280.dp) {
         Column {
             if (session.analyseLines.isEmpty()) {
                 Text(tr(UiText.NO_SUGGESTIONS)) { }
