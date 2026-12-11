@@ -36,7 +36,7 @@ SHA 說明：`pr_*.png` 拍自 `1dc5e00`；`1dc5e00` 之後到 `9daf28d`／HEAD 
 | X2 文字對比 | ≥4.5 | 欄位字／箭頭 `#EEEEEE` 對 `#2A2730` 12.65；hover `#413D49` 9.12、下拉項 hover 字 5.00（單元測試 `x1_comboTextContrast`、`x3_popupTextContrast`） |
 | X3 欄位 hover | 底 `#413D49` | `pr_day_hover.png` Renderer 欄位底 `#413D49`（Quality 欄位 rest `#2A2730`） |
 | X3 捲軸 | bar `#78777C`、無 `#219EBC` | Params 面板右側 bar（x356,y520,8×131）為 `#78777C`；main 沒有這個色塊 |
-| X3 下拉打開 | 底不透明 `#1C1822`、框 `#706E74`、蓋在面板上、寬度不小於欄位 | `pr4_day_popup.png`：下拉區（x18–361、y430–585）底 `#1C1822`（51733 像素），面板內容（Renderer 欄位、Pheromone trails 等）被蓋住；框 `#706E74` 對下拉底 3.47；下拉寬 344px，欄位 342px（含外框）。五個項目底皆 `#1C1822`，目前選取的 Medium 沒有特別標示 |
+| X3 下拉打開 | 底不透明 `#1C1822`、框 `#706E74`、蓋在面板上（寬度 §6 沒有規定） | `pr4_day_popup.png`：下拉區（x18–361、y430–585）底 `#1C1822`（51733 像素），面板內容（Renderer 欄位、Pheromone trails 等）被蓋住；框 `#706E74` 對下拉底 3.47；**下拉比欄位窄 2px**：含各自 1px 外框，下拉 x21–362 ＝ 342px，Quality 欄位 x20–363 ＝ 344px，左右各內縮 1px（不含框時下拉 x22–361 ＝ 340px、欄位 x21–362 ＝ 342px）。原因：欄位外框畫在包住 ComboBox 的外層 `Box`，自訂下拉的寬度取自內層 ComboBox 的寬度（比外層窄 2dp）。兩個寬度都含外框，所以 2px 是欄位外框造成的，不是量法不同。#115 §6 沒有規定寬度，視覺上幾乎看不出。量法與重跑：`python3 width121.py`。五個項目底皆 `#1C1822`，目前選取的 Medium 沒有特別標示 |
 | X3 下拉項 hover | 底 `#6750A4`、字 `#EADDFF` | `pr4_day_popup_hover.png`：Medium 項底 `#6750A4`（9647 像素）；字中位 `#EADDFF`，對底 5.00 |
 | X1 Analysis 面板 | 無預設色 | `pr4_day_analysis.png`／`pr4_night_analysis.png`：面板區 `#286474`／`#219EBC`／`#143D52` 皆 0。內容不到一頁，沒有捲軸；ScrollArea 底與 Params 共用 `MyantsScrollArea` |
 | X4 Params 未填軌道對實際背景 | ≥3.0 | main 日夜皆 2.60（背景 `#143D52`）；PR 日：最小 3.19、中位 3.20；夜：最小 3.77、中位 3.78（背景為面板底，最大 4.06 是落在較暗 3D 地面上的滑桿）。Artist 在 #124 估日 3.20／夜 3.86，日一致，夜的中位 3.78 低 0.08 但遠超 3.0 |
