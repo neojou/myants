@@ -5,6 +5,7 @@ import com.neojou.myants.resetTunables
 import com.neojou.myants.sim.SimConfig
 import kotlin.math.roundToInt
 import com.neojou.myants.AppSession
+import com.neojou.myants.ui.MyantsScrollArea
 import com.neojou.myants.ui.MyantsSlider
 import com.neojou.myants.ui.MyantsTheme
 import com.neojou.myants.ui.TextButton
@@ -43,7 +44,7 @@ private val SLIDERS = listOf(
 
 internal fun UiScope.params(session: AppSession) {
     TextButton(tr(UiText.RESET), layout = { modifier.margin(top = MyantsTheme.space.s2) }) { session.resetTunables() }
-    ScrollArea(height = 360.dp, withHorizontalScrollbar = false) {
+    MyantsScrollArea(height = 360.dp) {
         Column {
             for (spec in SLIDERS) {
                 val value = SimConfig.getNumber(spec.path)

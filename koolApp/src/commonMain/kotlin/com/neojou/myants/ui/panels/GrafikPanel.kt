@@ -21,6 +21,7 @@ import com.neojou.myants.sim.QualityLevel
 import com.neojou.myants.AppSession
 import com.neojou.myants.ui.L10n
 import com.neojou.myants.ui.MyantsCheckbox
+import com.neojou.myants.ui.MyantsComboBox
 import com.neojou.myants.ui.MyantsSlider
 import com.neojou.myants.ui.MyantsTheme
 import com.neojou.myants.ui.checkboxVisual
@@ -35,21 +36,15 @@ private val T = MyantsTheme.colors
 internal fun UiScope.grafik(session: AppSession) {
     val lang = L10n.language.use()
     Text(tr(UiText.QUALITY)) { modifier.margin(top = MyantsTheme.space.s2) }
-    ComboBox {
-        modifier
-            .width(Grow.Std)
-            .items(QualityLevel.entries.map { qualityName(it) })
-            .selectedIndex(PerformanceManager.level.ordinal)
-            .onItemSelected { session.setQuality(QualityLevel.entries[it]) }
-    }
+    MyantsComboBox(
+        items = QualityLevel.entries.map { qualityName(it) },
+        selectedIndex = PerformanceManager.level.ordinal,
+    ) { session.setQuality(QualityLevel.entries[it]) }
     Text(tr(UiText.RENDERER)) { modifier.margin(top = MyantsTheme.space.s2) }
-    ComboBox {
-        modifier
-            .width(Grow.Std)
-            .items(listOf("3D", tr(UiText.CLASSIC_2D)))
-            .selectedIndex(if (session.renderer == RenderMode.D3) 0 else 1)
-            .onItemSelected { session.chooseRenderer(if (it == 0) RenderMode.D3 else RenderMode.CLASSIC) }
-    }
+    MyantsComboBox(
+        items = listOf("3D", tr(UiText.CLASSIC_2D)),
+        selectedIndex = if (session.renderer == RenderMode.D3) 0 else 1,
+    ) { session.chooseRenderer(if (it == 0) RenderMode.D3 else RenderMode.CLASSIC) }
     Row {
         modifier.margin(top = MyantsTheme.space.s2)
         MyantsCheckbox(session.showPheromones) { session.setPheromones(it) }
