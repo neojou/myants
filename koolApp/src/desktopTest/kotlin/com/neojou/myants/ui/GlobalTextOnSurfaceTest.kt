@@ -80,14 +80,18 @@ class GlobalTextOnSurfaceTest {
 
     @Test
     fun noSourceHardcodesTheKoolCyanText() {
-        val hits = sourceFiles().filter { Regex("dcf7ff", RegexOption.IGNORE_CASE).containsMatchIn(it.readText()) }
+        // Comments may name the old kool default; only code counts.
+        fun isComment(line: String) = line.trim().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }
+        val main = sourceFiles().filter { "/commonMain/" in it.invariantSeparatorsPath }
+        assertTrue(main.isNotEmpty())
+        val hits = main.filter { f -> f.readLines().any { !isComment(it) && Regex("dcf7ff", RegexOption.IGNORE_CASE).containsMatchIn(it) } }
         assertTrue(hits.isEmpty(), "hardcoded #DCF7FF in ${hits.map { it.name }}")
     }
 
-    /** Text that sets its own color uses theme tokens, never kool's colors.onBackground. */
+    /** Production code only: text that sets its own color uses theme tokens, never kool's colors.onBackground. */
     @Test
     fun noTextReadsKoolOnBackgroundDirectly() {
-        val hits = sourceFiles().flatMap { f ->
+        val hits = sourceFiles().filter { "/commonMain/" in it.invariantSeparatorsPath }.flatMap { f ->
             f.readLines().withIndex()
                 .filter { Regex("""\bonBackground\b""").containsMatchIn(it.value) && f.name != "Theme.kt" }
                 .map { "${f.name}:${it.index + 1}" }

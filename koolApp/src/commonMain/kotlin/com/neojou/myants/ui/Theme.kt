@@ -1,5 +1,6 @@
 package com.neojou.myants.ui
 
+import de.fabmax.kool.modules.ui2.Colors
 import de.fabmax.kool.modules.ui2.Dp
 import de.fabmax.kool.modules.ui2.UiSurface
 import de.fabmax.kool.util.Color
@@ -143,4 +144,12 @@ object MyantsTheme {
  */
 internal fun UiSurface.applyControlRadius() {
     sizes = sizes.copy(smallGap = MyantsTheme.radius.md)
+    colors = myantsSurfaceColors(colors)
 }
+
+/**
+ * Surface colors with default text in [MyantsTheme.colors.onSurface] (#122).
+ * kool's dark default `onBackground` is `#DCF7FF`; every `Text` without its own `textColor`
+ * (and tooltips, text fields) reads it. Only `onBackground` changes.
+ */
+internal fun myantsSurfaceColors(base: Colors): Colors = base.copy(onBackground = MyantsTheme.colors.onSurface)
