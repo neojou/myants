@@ -1,0 +1,75 @@
+== shots/pr_day_popup_sel.png  hover=None
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #1C1822 字 #EEEEEE（核心 #EEEEEE 37／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 44
+      色條 x28–30（寬 3）y500–515（高 16） 左緣距項目左緣 3px 上空隙 7 下空隙 7 差 0 色條色 #EADDFF 對底 13.54 灰階對底 13.54
+  High      底 #1C1822 字 #EEEEEE（核心 #EEEEEE 24／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 468
+== shots/pr_day_popup_sel_hover.png  hover=sel_hover
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #6750A4 字 #EADDFF（核心 #EEEEEE 0／#EADDFF 37）字對底  5.00 文字左緣 x36 左側內距 #EADDFF 像素 44
+      色條 x28–30（寬 3）y500–515（高 16） 左緣距項目左緣 3px 上空隙 7 下空隙 7 差 0 色條色 #EADDFF 對底 5.00 灰階對底 5.00
+  High      底 #1C1822 字 #EEEEEE（核心 #EEEEEE 24／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 462
+== shots/pr_day_popup_other_hover.png  hover=other_hover
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #1C1822 字 #EEEEEE（核心 #EEEEEE 37／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 44
+      色條 x28–30（寬 3）y500–515（高 16） 左緣距項目左緣 3px 上空隙 7 下空隙 7 差 0 色條色 #EADDFF 對底 13.54 灰階對底 13.54
+  High      底 #6750A4 字 #EADDFF（核心 #EEEEEE 0／#EADDFF 31）字對底  5.00 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 468
+== shots/pr_night_popup_sel.png  hover=None
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #1C1822 字 #EEEEEE（核心 #EEEEEE 37／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 44
+      色條 x28–30（寬 3）y500–515（高 16） 左緣距項目左緣 3px 上空隙 7 下空隙 7 差 0 色條色 #EADDFF 對底 13.54 灰階對底 13.54
+  High      底 #1C1822 字 #EEEEEE（核心 #EEEEEE 24／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 471
+== shots/pr_night_popup_sel_hover.png  hover=sel_hover
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #6750A4 字 #EADDFF（核心 #EEEEEE 0／#EADDFF 37）字對底  5.00 文字左緣 x36 左側內距 #EADDFF 像素 44
+      色條 x28–30（寬 3）y500–515（高 16） 左緣距項目左緣 3px 上空隙 7 下空隙 7 差 0 色條色 #EADDFF 對底 5.00 灰階對底 5.00
+  High      底 #1C1822 字 #EEEEEE（核心 #EEEEEE 24／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 463
+== shots/pr_night_popup_other_hover.png  hover=other_hover
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #1C1822 字 #EEEEEE（核心 #EEEEEE 37／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 44
+      色條 x28–30（寬 3）y500–515（高 16） 左緣距項目左緣 3px 上空隙 7 下空隙 7 差 0 色條色 #EADDFF 對底 13.54 灰階對底 13.54
+  High      底 #6750A4 字 #EADDFF（核心 #EEEEEE 0／#EADDFF 31）字對底  5.00 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 464
+== shots/main_day_popup.png  hover=None
+  下拉外框 x21–362 y429–586  342×158px（#132：x21–362 y429–586，342×158）
+  Ultra Low 底 #1C1822 字 #EEEEEE（核心 #EEEEEE 22／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Low       底 #1C1822 字 #EEEEEE（核心 #EEEEEE 11／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Medium    底 #1C1822 字 #EEEEEE（核心 #EEEEEE 37／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  High      底 #1C1822 字 #EEEEEE（核心 #EEEEEE 24／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  Ultra     底 #1C1822 字 #EEEEEE（核心 #EEEEEE 14／#EADDFF 0）字對底 15.04 文字左緣 x36 左側內距 #EADDFF 像素 0
+  下拉區 kool 預設色 #286474／#219EBC／#143D52（±2）像素：0／0／0
+  全畫面 #DCF7FF（±2）像素： 472
+
+== 追加比對（python3，容差見下）
+P9 main_day_popup vs pr_day_popup_sel：下拉外框內（x21–362、y429–586）不同像素 48，全部落在色條 x28–30、y500–515；扣掉色條區後不同像素 0
+P8 sel：日夜下拉內部（外框內縮 1px，x23–360、y431–584）不同像素 0；外框線上 >2 的差異只在圓角外框與日夜背景混色處
+P8 sel_hover：日夜下拉內部（外框內縮 1px，x23–360、y431–584）不同像素 0；外框線上 >2 的差異只在圓角外框與日夜背景混色處
+P8 other_hover：日夜下拉內部（外框內縮 1px，x23–360、y431–584）不同像素 0；外框線上 >2 的差異只在圓角外框與日夜背景混色處
