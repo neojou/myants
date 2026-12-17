@@ -195,7 +195,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 - 瀏覽器：`?shot=specimen&specimenCaste=soldier`。`specimen-night` 同樣加 `specimenCaste=soldier`。URL query 由 `browserLaunch()` 拆開後交給 `parseLaunch`。
 - 桌面：`--specimen-caste=soldier`（也接受 `specimenCaste=soldier`；值大小寫不拘）。
 - 值只有 `soldier`、`worker`；`worker`、空值、不認得的值（如 `queen`）都等於沒帶參數（工蟻，舊構圖）。
-- 只對 `shot=specimen` 與 `shot=specimen-night` 有效；其他 shot 忽略此參數。可和 `specimenCritter=beetle` 同時用；與 `specimenRival=1` 同時用尚未支援（兵蟻只取自 colony 0）。
+- 只對 `shot=specimen` 與 `shot=specimen-night` 有效；其他 shot 忽略此參數。可和 `specimenCritter=beetle` 同時用；與 `specimenRival=1` 同時給時組合使用、不擇一：`shot=specimen`／`specimen-night` 同時給 `specimenCaste=soldier` 與 `specimenRival=1`（桌面 `--specimen-caste=soldier --specimen-rival=1`）時，蟻位放 colony 1 的第一隻兵蟻（#128；caste 決定兵蟻型，rival 決定陣營 colony 1）。
 - 命名：沿用 `specimenCritter`／`specimenRival` 的 camelCase 加 kebab-case 雙寫法，名稱依 issue 建議，沒有調整。
 
 ### 構圖內容

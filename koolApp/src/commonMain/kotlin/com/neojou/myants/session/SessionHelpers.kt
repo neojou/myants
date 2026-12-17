@@ -13,7 +13,7 @@ object ShotPose {
     /**
      * `specimen` (#76): fixed composition for headless measurement. Noon light, zoom 6, one ant and one
      * ladybug at fixed world points around the camera centre. Returns true when the sim must start paused
-     * so the composition stays frozen. `specimenCritter=beetle` (#81) swaps the ladybug for a beetle at the same spot. `specimen-night` (#83) is the same composition at night. `specimenCaste=soldier` (#103) puts a soldier on the ant spot. `specimenRival=1` (#109) puts a colony-1 worker on the ant spot. Using both at once is still unsupported (no colony-1 soldier composition; a soldier is always taken from colony 0). Only runs for these shots; normal runs never reach it.
+     * so the composition stays frozen. `specimenCritter=beetle` (#81) swaps the ladybug for a beetle at the same spot. `specimen-night` (#83) is the same composition at night. `specimenCaste=soldier` (#103) puts a soldier on the ant spot. `specimenRival=1` (#109) puts a colony-1 worker on the ant spot. Both at once (#128) combine: caste picks the soldier body, rival picks colony 1, so the spot gets colony 1's soldier. Only runs for these shots; normal runs never reach it.
      */
     const val SPECIMEN_X = 420.0
     const val SPECIMEN_Y = 300.0
@@ -67,7 +67,9 @@ object ShotPose {
      * worker's forageSeed and last step so the gait pose is the same. [AntKind.WORKER] is the old path, unchanged.
      * [rival] (#109 `specimenRival=1`): the ant on the spot is the first colony-1 worker instead of a colony-0 ant,
      * same position, pose, size and gait, so the 84-rim masks apply unchanged. Needs two colonies (AppSession forces it).
-     * Both at once is still unsupported: there is no colony-1 soldier path; a soldier is always taken from colony 0.
+     * Both at once (#128): a combination, not a choice. [caste] picks the soldier body and [rival] picks colony 1,
+     * so the ant on the spot is colony 1's first soldier. It keeps its own sizeVar and takes the colony-0 specimen
+     * ant's forageSeed and last step, the same gait rule as the colony-0 soldier.
      */
     private fun specimen(world: World, camera: CameraState, critter: InsectKind, dayFraction: Double, caste: AntKind, rival: Boolean): Boolean {
         world.age = (world.dayLength * dayFraction).toInt()
@@ -78,11 +80,13 @@ object ShotPose {
         camera.y = SPECIMEN_Y
         camera.zoom = 6.0
         val own = world.ants.firstOrNull { it.location == AntPlace.WORLD } ?: world.ants.firstOrNull()
-        // Using both parameters at once is still unsupported (no colony-1 soldier). SOLDIER always comes from colony 0.
-        val pool = if (rival && caste != AntKind.SOLDIER) world.colonies.getOrNull(1)?.ants.orEmpty().filter { it.type == AntKind.WORKER } else world.ants
+        // #128: both parameters combine. Rival chooses the colony; caste chooses worker vs soldier inside that colony.
+        val colonyAnts = if (rival) world.colonies.getOrNull(1)?.ants.orEmpty() else world.ants
+        val pool = if (caste == AntKind.SOLDIER) colonyAnts.filter { it.type == AntKind.SOLDIER } else if (rival) colonyAnts.filter { it.type == AntKind.WORKER } else colonyAnts
+        val picked = pool.firstOrNull { it.location == AntPlace.WORLD } ?: pool.firstOrNull()
         val ant = when {
-            caste == AntKind.SOLDIER -> world.ants.firstOrNull { it.type == AntKind.SOLDIER } ?: own
-            rival -> pool.firstOrNull { it.location == AntPlace.WORLD } ?: pool.firstOrNull()
+            rival -> picked
+            caste == AntKind.SOLDIER -> picked ?: own
             else -> own
         }
         if (caste == AntKind.SOLDIER && ant != null && own != null && ant !== own) {
