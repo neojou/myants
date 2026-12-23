@@ -62,6 +62,6 @@ class HudLayoutTest {
     fun hudUsesAMeasuredLabelColumnAndTheGroupGap() {
         assertTrue("HudLayout.labelColumnWidth" in hud, "label column width is not measured")
         assertTrue("gapGroup" in hud, "no 6dp gap between label and value columns")
-        assertTrue("HudLayout.queenSeconds" in hud, "seconds are not padded to two digits")
+        assertTrue("HudLayout.queenPieces(" in hud && "queenSeconds(seconds)" in File(uiDir, "HudLayout.kt").readText(), "seconds are not padded to two digits")
     }
 }

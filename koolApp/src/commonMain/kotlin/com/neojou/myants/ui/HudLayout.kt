@@ -26,6 +26,27 @@ internal object HudLayout {
     fun queenText(minutes: String, seconds: String, lang: UiLanguage): String =
         "$minutes${L10n.string(UiText.UNIT_MIN, lang)} ${queenSeconds(seconds)}${L10n.string(UiText.UNIT_SEC, lang)}"
 
+    /** One drawn piece of a packed row: [digits] pieces use the HUD digit font, the others the label font. */
+    data class Piece(val text: String, val digits: Boolean)
+
+    /** Pieces of [popSplitText], in drawing order. HudPanel draws exactly these. */
+    fun popSplitPieces(total: String, a: String, b: String, lang: UiLanguage): List<Piece> = listOf(
+        Piece(total, true), Piece(" (", false), Piece(a, true),
+        Piece(" ${L10n.string(UiText.VERSUS, lang)} ", false), Piece(b, true), Piece(")", false),
+    )
+
+    /** Pieces of [popSingleText], in drawing order. */
+    fun popSinglePieces(total: String, workers: String, soldiers: String, lang: UiLanguage): List<Piece> = listOf(
+        Piece(total, true), Piece(" (${L10n.string(UiText.WORKERS, lang)}:", false), Piece(workers, true),
+        Piece(" ${L10n.string(UiText.SOLDIERS, lang)}:", false), Piece(soldiers, true), Piece(")", false),
+    )
+
+    /** Pieces of [queenText], in drawing order. */
+    fun queenPieces(minutes: String, seconds: String, lang: UiLanguage): List<Piece> = listOf(
+        Piece(minutes, true), Piece(L10n.string(UiText.UNIT_MIN, lang), false), Piece(" ", false),
+        Piece(queenSeconds(seconds), true), Piece(L10n.string(UiText.UNIT_SEC, lang), false),
+    )
+
     private fun slots(n: Int, digits: Int, digitSlotPx: Float) = n * digits * digitSlotPx
 
     /** Old split row width: 3 × POP slots + " (" + " vs " + ")". */

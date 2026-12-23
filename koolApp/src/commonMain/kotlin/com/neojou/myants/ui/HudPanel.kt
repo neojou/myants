@@ -39,23 +39,13 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
         hudRow(UiText.POPULATION, labelWidth) {
             // #136 A: packed text inside a container as wide as the old reserved slots.
             hudTight(HudLayout.popSplitContainerWidth(lang, digitSlotPx, textWidth)) {
-                hudPackedDigits(hud.popDigits.use())
-                Text(" (") { }
-                hudPackedDigits(hud.colonyA.use())
-                Text(" ${tr(UiText.VERSUS)} ") { }
-                hudPackedDigits(hud.colonyB.use())
-                Text(")") { }
+                hudPackedPieces(HudLayout.popSplitPieces(hud.popDigits.use(), hud.colonyA.use(), hud.colonyB.use(), lang))
             }
         }
     } else {
         hudRow(UiText.POPULATION, labelWidth) {
             hudTight(HudLayout.popSingleContainerWidth(lang, digitSlotPx, textWidth)) {
-                hudPackedDigits(hud.popDigits.use())
-                Text(" (${tr(UiText.WORKERS)}:") { }
-                hudPackedDigits(hud.workers.use())
-                Text(" ${tr(UiText.SOLDIERS)}:") { }
-                hudPackedDigits(hud.soldiers.use())
-                Text(")") { }
+                hudPackedPieces(HudLayout.popSinglePieces(hud.popDigits.use(), hud.workers.use(), hud.soldiers.use(), lang))
             }
         }
     }
@@ -67,11 +57,7 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
     }
     hudRow(UiText.QUEEN_AGE, labelWidth) {
         hudTight(HudLayout.queenContainerWidth(lang, digitSlotPx, textWidth)) {
-            hudPackedDigits(hud.queenMin.use())
-            Text(tr(UiText.UNIT_MIN)) { }
-            Text(" ") { }
-            hudPackedDigits(HudLayout.queenSeconds(hud.queenSec.use()))
-            Text(tr(UiText.UNIT_SEC)) { }
+            hudPackedPieces(HudLayout.queenPieces(hud.queenMin.use(), hud.queenSec.use(), lang))
         }
     }
 }.also { it.applyControlRadius() }
@@ -101,6 +87,17 @@ private fun UiScope.hudTight(widthPx: Float, content: UiScope.() -> Unit) {
 private fun UiScope.hudPackedDigits(value: String) {
     Text(value) {
         modifier.font(UiFonts.firaDigits()).alignY(AlignmentY.Center)
+    }
+}
+
+/** Draws packed pieces in order: digit pieces in the HUD digit font, the rest in the label font, all at natural width. */
+private fun UiScope.hudPackedPieces(pieces: List<HudLayout.Piece>) {
+    for (piece in pieces) {
+        if (piece.digits) {
+            hudPackedDigits(piece.text)
+        } else {
+            Text(piece.text) { }
+        }
     }
 }
 
