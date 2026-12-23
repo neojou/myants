@@ -99,4 +99,43 @@ class HudTightLayoutTest {
             assertEquals(HudLayout.queenText("0", "9", lang), queen.joinToString("") { it.text })
         }
     }
+
+    /** Bodies of the three hudTight containers in HudPanel, whitespace-normalised. */
+    private fun tightBodies(): List<String> {
+        val out = mutableListOf<String>()
+        var i = hud.indexOf("hudTight(HudLayout")
+        while (i >= 0) {
+            val open = hud.indexOf('{', i)
+            var depth = 0
+            var j = open
+            while (true) {
+                if (hud[j] == '{') depth++
+                if (hud[j] == '}') depth--
+                if (depth == 0) break
+                j++
+            }
+            out += hud.substring(open + 1, j).replace(Regex("\\s+"), " ").trim()
+            i = hud.indexOf("hudTight(HudLayout", j)
+        }
+        return out
+    }
+
+    @Test
+    fun eachTightContainerDrawsOnlyItsHudLayoutPieces() {
+        // Panel-side insertions (extra Text(" ") or a fixed digit slot next to the pieces) change the body.
+        val bodies = tightBodies()
+        assertEquals(3, bodies.size, "expected split, single and queen containers")
+        assertTrue(bodies[0].startsWith("hudPackedPieces(HudLayout.popSplitPieces(") , "split container: " + bodies[0])
+        assertTrue(bodies[1].startsWith("hudPackedPieces(HudLayout.popSinglePieces("), "single container: " + bodies[1])
+        assertTrue(bodies[2].startsWith("hudPackedPieces(HudLayout.queenPieces("), "queen container: " + bodies[2])
+        for (b in bodies) {
+            assertTrue(b.endsWith(")") && b.count { it == '(' } == b.count { it == ')' }, "extra drawing in container: " + b)
+            assertFalse("Text(" in b || "hudDigits(" in b || "hudPackedDigits(" in b, "container draws something besides its pieces: " + b)
+        }
+        val drawer = hud.substring(hud.indexOf("private fun UiScope.hudPackedPieces"))
+            .let { it.substring(0, it.indexOf("\n" + "\n")) }.replace(Regex("\\s+"), " ")
+        assertTrue("if (piece.digits) {" in drawer && "hudPackedDigits(piece.text)" in drawer && "Text(piece.text) { }" in drawer,
+            "hudPackedPieces must draw each piece text unchanged: " + drawer)
+        assertFalse('"' in drawer, "hudPackedPieces adds literal text: " + drawer)
+    }
 }
