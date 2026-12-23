@@ -1,0 +1,71 @@
+package com.neojou.myants.ui
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** #136 A revision: population and queen-age rows pack symbols right after the digits, inside a fixed-width container. */
+class HudTightLayoutTest {
+    private val uiDir = listOf(
+        File("src/commonMain/kotlin/com/neojou/myants/ui"),
+        File("koolApp/src/commonMain/kotlin/com/neojou/myants/ui"),
+    ).first { it.isDirectory }
+
+    private val hud = File(uiDir, "HudPanel.kt").readText()
+
+    @Test
+    fun packedTextsFollowTheDigitsDirectly() {
+        for (lang in UiLanguage.entries) {
+            val vs = L10n.string(UiText.VERSUS, lang)
+            assertEquals("36 (18 $vs 18)", HudLayout.popSplitText("36", "18", "18", lang), "$lang split")
+            val w = L10n.string(UiText.WORKERS, lang)
+            val s = L10n.string(UiText.SOLDIERS, lang)
+            assertEquals("18 ($w:17 $s:1)", HudLayout.popSingleText("18", "17", "1", lang), "$lang single")
+            val m = L10n.string(UiText.UNIT_MIN, lang)
+            val sec = L10n.string(UiText.UNIT_SEC, lang)
+            assertEquals("0$m 09$sec", HudLayout.queenText("0", "9", lang), "$lang queen")
+            assertEquals("12$m 33$sec", HudLayout.queenText("12", "33", lang), "$lang queen")
+        }
+        assertEquals("36 (18 對 18)", HudLayout.popSplitText("36", "18", "18", UiLanguage.ZH_TW))
+        assertEquals("18 (工:17 兵:1)", HudLayout.popSingleText("18", "17", "1", UiLanguage.ZH_TW))
+        assertEquals("0分 09秒", HudLayout.queenText("0", "9", UiLanguage.ZH_TW))
+    }
+
+    @Test
+    fun containerWidthIsTheOldReservedWidthOfThatRow() {
+        // digit slot 11 px; text width = 1 px per character, so the sums are easy to check
+        val digit = 11f
+        val text: (String) -> Float = { it.length.toFloat() }
+        for (lang in UiLanguage.entries) {
+            val vs = L10n.string(UiText.VERSUS, lang)
+            // old split row: 3 × POP(5) slots + " (" + " vs " + ")"
+            assertEquals(3 * 5 * digit + " (".length + " $vs ".length + ")".length,
+                HudLayout.popSplitContainerWidth(lang, digit, text), "$lang split")
+            val w = L10n.string(UiText.WORKERS, lang)
+            val s = L10n.string(UiText.SOLDIERS, lang)
+            assertEquals(3 * 5 * digit + " ($w:".length + " $s:".length + ")".length,
+                HudLayout.popSingleContainerWidth(lang, digit, text), "$lang single")
+            val m = L10n.string(UiText.UNIT_MIN, lang)
+            val sec = L10n.string(UiText.UNIT_SEC, lang)
+            // old queen row: QUEEN_MIN(4) + "m " + QUEEN_SEC(2) + "s"
+            assertEquals(4 * digit + "$m ".length + 2 * digit + sec.length,
+                HudLayout.queenContainerWidth(lang, digit, text), "$lang queen")
+        }
+    }
+
+    @Test
+    fun populationAndQueenRowsUseTheFixedContainerAndNoFixedDigitSlots() {
+        assertTrue("hudTight(" in hud, "no fixed-width tight container")
+        assertTrue("HudLayout.popSplitText" in hud && "HudLayout.popSingleText" in hud && "HudLayout.queenText" in hud)
+        assertFalse("hudDigits(hud.colonyA" in hud || "hudDigits(hud.workers" in hud || "hudDigits(hud.queenMin" in hud,
+            "population/queen rows still put inner numbers in fixed digit slots")
+        // fps, protein, sugar keep their fixed left-aligned slots
+        assertTrue("hudDigits(hud.fpsDigits.use(), HudSlots.FPS)" in hud)
+        assertTrue("hudDigits(hud.proteinDigits.use(), HudSlots.STOCK)" in hud)
+        assertTrue("hudDigits(hud.sugarDigits.use(), HudSlots.STOCK)" in hud)
+        // value column left edge: every row still goes through hudRow with the measured label column
+        assertEquals(5, Regex("hudRow\\(UiText\\.").findAll(hud).count())
+    }
+}
