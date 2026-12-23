@@ -37,6 +37,17 @@ object HudIcons {
         }
     }
 
+    /** Test seam for #92: same fire-and-forget behaviour as [loadAll], with an injectable loader. */
+    suspend fun <T> loadAll(
+        loader: suspend (String) -> Result<T>,
+        onLoaded: (String, T) -> Unit,
+        warn: (String) -> Unit = { MyLog.add(TAG, it, LogLevel.WARN) },
+    ) {
+        for (path in HudIcon.allAssetPaths()) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { loadIcon(path, loader, onLoaded, warn) }
+        }
+    }
+
     /**
      * Loads one icon; on failure writes a WARN via [warn] and never throws, so the button keeps its text fallback.
      * @return true when the icon was loaded.
