@@ -43,9 +43,18 @@ suspend fun KoolApplication.myantsApp(launch: LaunchConfig = LaunchConfig()) {
     addWorldScene(session.renderBridge, session.renderBridge)
     addNestPresent(session.renderBridge, session.renderBridge)
     addLegacyNestOverlay(session)
-    HudIcons.loadAll()
-    addAntSimUi(session)
-    addAntSimInput(session)
+    var inputScene: Scene? = null
+    startHudAndInput(
+        addInput = { inputScene = addAntSimInput(session) },
+        loadIcons = { HudIcons.loadAll() },
+        addUi = { addAntSimUi(session) },
+        placeInputAfterUi = {
+            inputScene?.let {
+                ctx.removeScene(it)
+                ctx.addScene(it)
+            }
+        },
+    )
     session.applyRendererVisibility()
 }
 
