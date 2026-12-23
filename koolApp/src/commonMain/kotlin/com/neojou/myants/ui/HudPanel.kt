@@ -21,17 +21,20 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
         .border(RoundRectBorder(T.outline, MyantsTheme.radius.lg, MyantsTheme.stroke.selected))
         .onPointer { it.pointer.consume() }
     val hud = session.hud
-    Row {
-        Text("${tr(UiText.HUD_FPS)}: ") { }
+    // #136: label column = widest "label:" of the current language, measured with the label font.
+    val lang = L10n.language.use()
+    val labelFont = sizes.normalText
+    val labelWidth = Dp.fromPx(HudLayout.labelColumnWidth(lang) { labelFont.textDimensions(it).width })
+
+    hudRow(UiText.HUD_FPS, labelWidth) {
         hudDigits(hud.fpsDigits.use(), HudSlots.FPS)
     }
     if (hud.popMany.use()) {
         Text(hud.pop.use()) {
-            modifier.width(hudNumberWidth(HudSlots.MANY)).textAlignX(AlignmentX.End)
+            modifier.width(hudNumberWidth(HudSlots.MANY)).textAlignX(AlignmentX.Start)
         }
     } else if (hud.popSplit.use()) {
-        Row {
-            Text("${tr(UiText.POPULATION)}: ") { }
+        hudRow(UiText.POPULATION, labelWidth) {
             hudDigits(hud.popDigits.use(), HudSlots.POP)
             Text(" (") { }
             hudDigits(hud.colonyA.use(), HudSlots.POP)
@@ -40,8 +43,7 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
             Text(")") { }
         }
     } else {
-        Row {
-            Text("${tr(UiText.POPULATION)}: ") { }
+        hudRow(UiText.POPULATION, labelWidth) {
             hudDigits(hud.popDigits.use(), HudSlots.POP)
             Text(" (${tr(UiText.WORKERS)}:") { }
             hudDigits(hud.workers.use(), HudSlots.POP)
@@ -50,20 +52,32 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
             Text(")") { }
         }
     }
-    Row {
-        Text("${tr(UiText.PROTEIN)}: ") { }
+    hudRow(UiText.PROTEIN, labelWidth) {
         hudDigits(hud.proteinDigits.use(), HudSlots.STOCK)
-        Text(" | ${tr(UiText.SUGAR)}: ") { }
+    }
+    hudRow(UiText.SUGAR, labelWidth) {
         hudDigits(hud.sugarDigits.use(), HudSlots.STOCK)
     }
-    Row {
-        Text("${tr(UiText.QUEEN_AGE)}: ") { }
+    hudRow(UiText.QUEEN_AGE, labelWidth) {
         hudDigits(hud.queenMin.use(), HudSlots.QUEEN_MIN)
         Text("${tr(UiText.UNIT_MIN)} ") { }
-        hudDigits(hud.queenSec.use(), HudSlots.QUEEN_SEC)
+        hudDigits(HudLayout.queenSeconds(hud.queenSec.use()), HudSlots.QUEEN_SEC)
         Text(tr(UiText.UNIT_SEC)) { }
     }
 }.also { it.applyControlRadius() }
+
+/** #136: one HUD row = label cell (fixed [labelWidth], left-aligned) + 6dp gap + value cells (numbers left-aligned). */
+private fun UiScope.hudRow(key: UiText, labelWidth: Dp, values: UiScope.() -> Unit) {
+    Row {
+        Text(HudLayout.label(key, L10n.language.use())) {
+            modifier.width(labelWidth).textAlignX(AlignmentX.Start)
+        }
+        Row {
+            modifier.margin(start = MyantsTheme.space.gapGroup)
+            values()
+        }
+    }
+}
 
 /** How many digits each HUD slot reserves. The font is unchanged. */
 internal object HudSlots {
@@ -82,7 +96,7 @@ private fun UiScope.hudDigits(value: String, digits: Int) {
         modifier
             .font(UiFonts.firaDigits())
             .width(hudNumberWidth(digits))
-            .textAlignX(AlignmentX.End)
+            .textAlignX(AlignmentX.Start)
             .alignY(AlignmentY.Center)
     }
 }
