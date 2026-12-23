@@ -16,7 +16,7 @@
 |---|---|
 | 構圖 | 世界視窗不被 UI 切斷；HUD 離螢幕邊 12dp；面板可以收合；同一時間最多開一個側面板。 |
 | 色彩與對比 | UI 只用 Theme token，程式裡不出現新的 `Color(...)` 寫死值；`primary` 系列只用於 hover、pressed、selected、focus、開關 on（方框底 `primary`、勾 `onPrimary`、外框 1dp `primaryContainer`）；文字按鈕與圖示按鈕同一套 hover／pressed／selected 規則，不使用 kool 預設青色與點擊擴散圈；Checkbox 與 Slider 區域無 kool 預設橙色或青色（見 §3）；文字對比度見 §4。 |
-| 字體排版 | 用 kool 內建 Fira Sans MSDF，不改 `classloaderAssetPath`；字級只用 10／12／14／18sp；HUD 數字欄位固定寬（`size.hudDigit`），不隨數值跳動。 |
+| 字體排版 | 用 kool 內建 Fira Sans MSDF，不改 `classloaderAssetPath`；字級只用 10／12／14／18sp；HUD 數字欄位固定寬（`size.hudDigit`），不隨數值跳動：幀率、蛋白質、糖仍用固定寬數字欄；族群列和蟻后年齡列整段放在固定寬容器內靠左，數值欄左緣和 HUD 卡片寬度不隨位數跳動，列內的括號、分隔詞與單位字可隨位數移動（#136 A 修訂）。HUD 為標籤欄＋數值欄兩欄，數值欄內數字靠左。 |
 | 間距與層級 | 群組內 2dp、群組間 6dp、面板內距 8dp；層級只有兩層：`surface`（HUD）和 `surfaceRaised`（面板、tooltip），不疊第三層。 |
 | 動效 | hover 120ms；按下縮到 0.96、120ms、不回彈；面板開關 160ms；tooltip 延遲 0.45s。沒有循環動畫，也沒有閃爍（時鐘石冒號屬於世界物件，不算 UI）。 |
 | 光影與材質 | 世界物件的光影由 3D 管線負責（見 `3d_visual_overhaul_overview.md`）；蟲體可讀性見 §6.8，不以全域後處理取代可讀性層；UI 不吃 bloom、不受場景光照影響；發光只保留給世界裡本來就會發光的東西（例如屍體球），不用在 UI。 |

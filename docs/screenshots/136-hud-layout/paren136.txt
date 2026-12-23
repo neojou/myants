@@ -1,0 +1,68 @@
+== pr_de_day_2col.png: card w 361; total 140-154; '(' 198-201; ')' 363-365
+   '(' -> next glyph: 3 px; last glyph -> ')': 40 px
+   grouped inside: 205-218 262-301 309-322
+   A (np.int64(205), np.int64(218)); sep 262-301; B (np.int64(309), np.int64(322)); sep 前空白 43 px, 後空白 7 px, 差 36
+   digit advance check: '(' width 4
+   queen value segments: 140-145 184-194 197-198 201-207 215-218 222-228 236-241
+== pr_de_night_2col.png: card w 361; total 140-154; '(' 198-201; ')' 363-365
+   '(' -> next glyph: 3 px; last glyph -> ')': 40 px
+   grouped inside: 205-218 262-301 309-322
+   A (np.int64(205), np.int64(218)); sep 262-301; B (np.int64(309), np.int64(322)); sep 前空白 43 px, 後空白 7 px, 差 36
+   digit advance check: '(' width 4
+   queen value segments: 140-145 184-194 197-198 201-207 215-218 223-226 236-241
+== pr_en_day_2col.png: card w 299; total 105-119; '(' 163-166; ')' 301-303
+   '(' -> next glyph: 3 px; last glyph -> ')': 40 px
+   grouped inside: 170-183 227-240 247-260
+   A (np.int64(170), np.int64(183)); sep 227-240; B (np.int64(247), np.int64(260)); sep 前空白 43 px, 後空白 6 px, 差 37
+   digit advance check: '(' width 4
+   queen value segments: 105-110 149-159 166-171 174-180 188-193
+== pr_en_night_2col.png: card w 299; total 105-119; '(' 163-166; ')' 301-303
+   '(' -> next glyph: 3 px; last glyph -> ')': 40 px
+   grouped inside: 170-183 227-240 247-260
+   A (np.int64(170), np.int64(183)); sep 227-240; B (np.int64(247), np.int64(260)); sep 前空白 43 px, 後空白 6 px, 差 37
+   digit advance check: '(' width 4
+   queen value segments: 105-110 149-159 166-171 174-180 188-193
+== pr_ja_day_2col.png: card w 329; total 136-150; '(' 195-197; ')' 331-333
+   '(' -> next glyph: 2 px; last glyph -> ')': 40 px
+   grouped inside: 200-213 257-270 277-290
+   A (np.int64(200), np.int64(213)); sep 257-270; B (np.int64(277), np.int64(290)); sep 前空白 43 px, 後空白 6 px, 差 37
+   digit advance check: '(' width 3
+   queen value segments: 136-141 180-192 198-203 206-212 220-232
+== pr_ja_night_2col.png: card w 329; total 136-150; '(' 195-197; ')' 331-333
+   '(' -> next glyph: 2 px; last glyph -> ')': 40 px
+   grouped inside: 200-213 257-270 277-290
+   A (np.int64(200), np.int64(213)); sep 257-270; B (np.int64(277), np.int64(290)); sep 前空白 43 px, 後空白 6 px, 差 37
+   digit advance check: '(' width 3
+   queen value segments: 136-141 180-192 198-203 206-212 220-232
+== pr_zh_day_1col.png: card w 305; total 92-105; '(' 150-152; ')' 307-309
+   '(' -> next glyph: 1 px; last glyph -> ')': 50 px
+   inside: 154-167 169-171 175-178 183-188 232-245 247-248 253-256
+   queen value segments: 91-96 135-147 153-158 161-167 175-187
+== pr_zh_day_2col.png: card w 284; total 91-105; '(' 150-152; ')' 286-288
+   '(' -> next glyph: 2 px; last glyph -> ')': 40 px
+   grouped inside: 155-168 212-225 232-245
+   A (np.int64(155), np.int64(168)); sep 212-225; B (np.int64(232), np.int64(245)); sep 前空白 43 px, 後空白 6 px, 差 37
+   digit advance check: '(' width 3
+   queen value segments: 91-96 135-147 153-158 161-167 175-187
+== pr_zh_day_h4_few.png: card w 284; total 92-105; '(' 150-152; ')' 286-288
+   '(' -> next glyph: 1 px; last glyph -> ')': 49 px
+   grouped inside: 154-159 212-225 231-236
+   A (np.int64(154), np.int64(159)); sep 212-225; B (np.int64(231), np.int64(236)); sep 前空白 52 px, 後空白 5 px, 差 47
+   digit advance check: '(' width 3
+   queen value segments: 91-96 135-147 153-158 161-167 175-187
+== pr_zh_day_h4_many.png: card w 284; total 92-114; '(' 150-152; ')' 286-288
+   '(' -> next glyph: 1 px; last glyph -> ')': 41 px
+   grouped inside: 154-168 212-225 231-244
+   A (np.int64(154), np.int64(168)); sep 212-225; B (np.int64(231), np.int64(244)); sep 前空白 43 px, 後空白 5 px, 差 38
+   digit advance check: '(' width 3
+   queen value segments: 91-96 135-147 153-158 161-167 175-187
+== pr_zh_night_1col.png: card w 305; total 92-105; '(' 150-152; ')' 307-309
+   '(' -> next glyph: 1 px; last glyph -> ')': 50 px
+   inside: 154-167 169-171 175-178 183-188 232-245 247-248 253-256
+   queen value segments: 91-96 135-147 153-158 161-167 175-187
+== pr_zh_night_2col.png: card w 284; total 91-105; '(' 150-152; ')' 286-288
+   '(' -> next glyph: 2 px; last glyph -> ')': 40 px
+   grouped inside: 155-168 212-225 232-245
+   A (np.int64(155), np.int64(168)); sep 212-225; B (np.int64(232), np.int64(245)); sep 前空白 43 px, 後空白 6 px, 差 37
+   digit advance check: '(' width 3
+   queen value segments: 91-96 135-147 153-158 161-167 175-187

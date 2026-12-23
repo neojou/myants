@@ -1,0 +1,71 @@
+半形空格寬 3.98dp；H5 緊排門檻 <= 5.97dp
+== prA_de_day_2col.png
+card x 13-372 (w 360); lines 5; value left per line [140, 140, 140, 140, 140]
+  pop: total ends 154; '(' 160-163; ')' 249-251; 總數->'(' 空白 5
+  pop split: A ends 180; sep 186-225; B starts 233; '('->A 3; A->分隔詞 5; 分隔詞->B 7; 前後差 2; B->')' 2
+  queen: 140-145 148-158 161-162 165-171 179-182 187-190 195-200; 分鐘->分單位 空白 2; 秒->秒單位 空白 4
+== prA_de_night_2col.png
+card x 13-372 (w 360); lines 5; value left per line [140, 140, 140, 140, 140]
+  pop: total ends 154; '(' 160-163; ')' 249-251; 總數->'(' 空白 5
+  pop split: A ends 180; sep 186-225; B starts 233; '('->A 3; A->分隔詞 5; 分隔詞->B 7; 前後差 2; B->')' 2
+  queen: 140-145 148-158 161-162 165-171 179-182 187-190 195-200; 分鐘->分單位 空白 2; 秒->秒單位 空白 4
+== prA_en_day_2col.png
+card x 13-311 (w 299); lines 5; value left per line [105, 105, 105, 105, 105]
+  pop: total ends 119; '(' 125-128; ')' 187-189; 總數->'(' 空白 5
+  pop split: A ends 145; sep 151-164; B starts 171; '('->A 3; A->分隔詞 5; 分隔詞->B 6; 前後差 1; B->')' 2
+  queen: 105-110 113-123 131-134 138-144 147-152; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_en_night_2col.png
+card x 13-311 (w 299); lines 5; value left per line [105, 105, 105, 105, 105]
+  pop: total ends 119; '(' 125-128; ')' 187-189; 總數->'(' 空白 5
+  pop split: A ends 145; sep 151-164; B starts 171; '('->A 3; A->分隔詞 5; 分隔詞->B 6; 前後差 1; B->')' 2
+  queen: 105-110 113-123 130-135 138-144 147-152; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_ja_day_2col.png
+card x 13-341 (w 329); lines 5; value left per line [136, 136, 136, 136, 136]
+  pop: total ends 150; '(' 157-159; ')' 217-219; 總數->'(' 空白 6
+  pop split: A ends 175; sep 181-194; B starts 201; '('->A 2; A->分隔詞 5; 分隔詞->B 6; 前後差 1; B->')' 2
+  queen: 136-141 144-156 162-167 170-176 179-191; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_ja_night_2col.png
+card x 13-341 (w 329); lines 5; value left per line [136, 136, 136, 136, 136]
+  pop: total ends 150; '(' 157-159; ')' 217-219; 總數->'(' 空白 6
+  pop split: A ends 175; sep 181-194; B starts 201; '('->A 2; A->分隔詞 5; 分隔詞->B 6; 前後差 1; B->')' 2
+  queen: 136-141 144-156 162-167 170-176 179-191; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_zh_day_1col.png
+card x 13-316 (w 304); lines 5; value left per line [91, 92, 91, 91, 91]
+  pop: total ends 105; '(' 112-114; ')' 184-186; 總數->'(' 空白 6
+  pop single: inside 116-129 131-133 137-140 144-150 156-169 171-172 177-180; 最後數字->')' 空白 3; '('->下一字形 1
+  queen: 91-96 99-111 118-121 126-129 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 4
+== prA_zh_day_1col_h4_one.png
+card x 13-316 (w 304); lines 5; value left per line [91, 92, 91, 91, 91]
+  pop: total ends 95; '(' 103-105; ')' 166-168; 總數->'(' 空白 7
+  pop single: inside 107-120 122-124 127-132 138-151 153-154 159-162; 最後數字->')' 空白 3; '('->下一字形 1
+  queen: 91-96 99-111 117-122 126-129 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 4
+== prA_zh_day_2col.png
+card x 13-296 (w 284); lines 5; value left per line [91, 91, 91, 91, 91]
+  pop: total ends 105; '(' 112-114; ')' 172-174; 總數->'(' 空白 6
+  pop split: A ends 130; sep 136-149; B starts 156; '('->A 2; A->分隔詞 5; 分隔詞->B 6; 前後差 1; B->')' 2
+  queen: 91-96 99-111 118-121 126-129 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 4
+== prA_zh_day_h4_many.png
+card x 13-296 (w 284); lines 5; value left per line [91, 92, 91, 91, 91]
+  pop: total ends 114; '(' 120-122; ')' 180-182; 總數->'(' 空白 5
+  pop split: A ends 138; sep 144-157; B starts 163; '('->A 1; A->分隔詞 5; 分隔詞->B 5; 前後差 0; B->')' 3
+  queen: 91-96 99-111 117-122 125-131 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_zh_day_h4_one.png
+card x 13-296 (w 284); lines 5; value left per line [91, 91, 91, 91, 91]
+  pop: total ends 97; '(' 103-105; ')' 145-147; 總數->'(' 空白 5
+  pop split: A ends 112; sep 118-131; B starts 137; '('->A 1; A->分隔詞 5; 分隔詞->B 5; 前後差 0; B->')' 2
+  queen: 91-96 99-111 117-122 126-129 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 4
+== prA_zh_day_h4_two.png
+card x 13-296 (w 284); lines 5; value left per line [91, 92, 91, 91, 91]
+  pop: total ends 105; '(' 112-114; ')' 154-156; 總數->'(' 空白 6
+  pop split: A ends 121; sep 127-140; B starts 146; '('->A 1; A->分隔詞 5; 分隔詞->B 5; 前後差 0; B->')' 2
+  queen: 91-96 99-111 117-122 125-131 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_zh_night_1col.png
+card x 13-316 (w 304); lines 5; value left per line [91, 92, 91, 91, 91]
+  pop: total ends 105; '(' 112-114; ')' 184-186; 總數->'(' 空白 6
+  pop single: inside 116-129 131-133 137-140 145-150 156-169 171-172 177-180; 最後數字->')' 空白 3; '('->下一字形 1
+  queen: 91-96 99-111 118-121 125-131 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
+== prA_zh_night_2col.png
+card x 13-296 (w 284); lines 5; value left per line [91, 91, 91, 91, 91]
+  pop: total ends 105; '(' 112-114; ')' 172-174; 總數->'(' 空白 6
+  pop split: A ends 130; sep 136-149; B starts 156; '('->A 2; A->分隔詞 5; 分隔詞->B 6; 前後差 1; B->')' 2
+  queen: 91-96 99-111 117-122 125-131 134-146; 分鐘->分單位 空白 2; 秒->秒單位 空白 2
