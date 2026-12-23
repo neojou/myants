@@ -48,6 +48,34 @@ fun comboBoxVisual(): ComboBoxVisual {
     )
 }
 
+/** Look of one popup item (#133, Artist issuecomment-7797187248). [background] null = the popup background shows. */
+data class ComboItemVisual(
+    val background: Color?,
+    val text: Color,
+    val showBar: Boolean,
+    val bar: Color,
+)
+
+/**
+ * Selected item: left bar `primaryContainer`, background and text as a normal item.
+ * Hover keeps the #121 hover look; selected + hover keeps the bar, so selection and hover stay separate.
+ */
+fun comboItemVisual(selected: Boolean, hovered: Boolean): ComboItemVisual {
+    val v = comboBoxVisual()
+    return ComboItemVisual(
+        background = if (hovered) v.popupHover else null,
+        text = if (hovered) v.popupHoverText else v.popupText,
+        showBar = selected,
+        bar = MyantsTheme.colors.primaryContainer,
+    )
+}
+
+/** Selected-item bar: 3x16dp, 3dp from the item's left edge, vertically centered, 1.5dp rounded ends. */
+val COMBO_SELECTED_BAR_WIDTH: Dp = Dp(3f)
+val COMBO_SELECTED_BAR_HEIGHT: Dp = Dp(16f)
+val COMBO_SELECTED_BAR_INSET: Dp = Dp(3f)
+val COMBO_SELECTED_BAR_RADIUS: Dp = Dp(1.5f)
+
 /**
  * ComboBox in [MyantsTheme] colors (#121). Replaces kool's [ComboBox], whose defaults are cyan.
  * kool already tracks hover for the field and the popup items, so only colors are set; the 1dp [ComboBoxVisual.frame]
@@ -103,13 +131,13 @@ private fun UiScope.comboPopup(v: ComboBoxVisual, combo: ComboBoxModifier, popup
     Column {
         modifier.width(Grow.Std)
         combo.items.forEachIndexed { i, item ->
-            Text(item.toString()) {
-                val hot = hoveredNow == i
+            val hot = hoveredNow == i
+            val iv = comboItemVisual(selected = i == combo.selectedIndex, hovered = hot)
+            // Item container: hover look, hover tracking and click live here, so the bar inside cannot swallow a click.
+            Box {
                 modifier
                     .width(Grow.Std)
-                    .padding(horizontal = sizes.gap, vertical = sizes.smallGap)
-                    .textColor(if (hot) v.popupHoverText else v.popupText)
-                    .background(if (hot) RoundRectBackground(v.popupHover, MyantsTheme.radius.sm) else null)
+                    .background(iv.background?.let { RoundRectBackground(it, MyantsTheme.radius.sm) })
                     .onEnter { hovered.set(i) }
                     .onExit { if (hovered.value == i) hovered.set(-1) }
                     .onClick {
@@ -117,8 +145,29 @@ private fun UiScope.comboPopup(v: ComboBoxVisual, combo: ComboBoxModifier, popup
                         popup.hide()
                         hovered.set(-1)
                     }
+                Text(item.toString()) {
+                    modifier
+                        .width(Grow.Std)
+                        .padding(horizontal = sizes.gap, vertical = sizes.smallGap)
+                        .textColor(iv.text)
+                }
+                if (iv.showBar) comboSelectedBar(iv.bar)
             }
         }
+    }
+}
+
+/**
+ * Left bar of the selected popup item (#133). Drawn in the item's left padding, so text positions do not move.
+ * No pointer callbacks, so a click on the bar reaches the item container and selects the item (P10).
+ */
+private fun UiScope.comboSelectedBar(color: Color) {
+    Box {
+        modifier
+            .size(COMBO_SELECTED_BAR_WIDTH, COMBO_SELECTED_BAR_HEIGHT)
+            .align(AlignmentX.Start, AlignmentY.Center)
+            .margin(start = COMBO_SELECTED_BAR_INSET)
+            .background(RoundRectBackground(color, COMBO_SELECTED_BAR_RADIUS))
     }
 }
 
