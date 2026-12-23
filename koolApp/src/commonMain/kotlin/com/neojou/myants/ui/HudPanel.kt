@@ -25,6 +25,8 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
     val lang = L10n.language.use()
     val labelFont = sizes.normalText
     val labelWidth = Dp.fromPx(HudLayout.labelColumnWidth(lang) { labelFont.textDimensions(it).width })
+    val textWidth: (String) -> Float = { labelFont.textDimensions(it).width }
+    val digitSlotPx = hudNumberWidth(1).px
 
     hudRow(UiText.HUD_FPS, labelWidth) {
         hudDigits(hud.fpsDigits.use(), HudSlots.FPS)
@@ -35,21 +37,26 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
         }
     } else if (hud.popSplit.use()) {
         hudRow(UiText.POPULATION, labelWidth) {
-            hudDigits(hud.popDigits.use(), HudSlots.POP)
-            Text(" (") { }
-            hudDigits(hud.colonyA.use(), HudSlots.POP)
-            Text(" ${tr(UiText.VERSUS)} ") { }
-            hudDigits(hud.colonyB.use(), HudSlots.POP)
-            Text(")") { }
+            // #136 A: packed text inside a container as wide as the old reserved slots.
+            hudTight(HudLayout.popSplitContainerWidth(lang, digitSlotPx, textWidth)) {
+                hudPackedDigits(hud.popDigits.use())
+                Text(" (") { }
+                hudPackedDigits(hud.colonyA.use())
+                Text(" ${tr(UiText.VERSUS)} ") { }
+                hudPackedDigits(hud.colonyB.use())
+                Text(")") { }
+            }
         }
     } else {
         hudRow(UiText.POPULATION, labelWidth) {
-            hudDigits(hud.popDigits.use(), HudSlots.POP)
-            Text(" (${tr(UiText.WORKERS)}:") { }
-            hudDigits(hud.workers.use(), HudSlots.POP)
-            Text(" ${tr(UiText.SOLDIERS)}:") { }
-            hudDigits(hud.soldiers.use(), HudSlots.POP)
-            Text(")") { }
+            hudTight(HudLayout.popSingleContainerWidth(lang, digitSlotPx, textWidth)) {
+                hudPackedDigits(hud.popDigits.use())
+                Text(" (${tr(UiText.WORKERS)}:") { }
+                hudPackedDigits(hud.workers.use())
+                Text(" ${tr(UiText.SOLDIERS)}:") { }
+                hudPackedDigits(hud.soldiers.use())
+                Text(")") { }
+            }
         }
     }
     hudRow(UiText.PROTEIN, labelWidth) {
@@ -59,10 +66,13 @@ internal fun Scene.addHudPanel(session: AppSession) = addPanelSurface(
         hudDigits(hud.sugarDigits.use(), HudSlots.STOCK)
     }
     hudRow(UiText.QUEEN_AGE, labelWidth) {
-        hudDigits(hud.queenMin.use(), HudSlots.QUEEN_MIN)
-        Text("${tr(UiText.UNIT_MIN)} ") { }
-        hudDigits(HudLayout.queenSeconds(hud.queenSec.use()), HudSlots.QUEEN_SEC)
-        Text(tr(UiText.UNIT_SEC)) { }
+        hudTight(HudLayout.queenContainerWidth(lang, digitSlotPx, textWidth)) {
+            hudPackedDigits(hud.queenMin.use())
+            Text(tr(UiText.UNIT_MIN)) { }
+            Text(" ") { }
+            hudPackedDigits(HudLayout.queenSeconds(hud.queenSec.use()))
+            Text(tr(UiText.UNIT_SEC)) { }
+        }
     }
 }.also { it.applyControlRadius() }
 
@@ -76,6 +86,21 @@ private fun UiScope.hudRow(key: UiText, labelWidth: Dp, values: UiScope.() -> Un
             modifier.margin(start = MyantsTheme.space.gapGroup)
             values()
         }
+    }
+}
+
+/** #136 A: fixed-width container; its packed content sits at the left, spare space falls after the last glyph. */
+private fun UiScope.hudTight(widthPx: Float, content: UiScope.() -> Unit) {
+    Row {
+        modifier.width(Dp.fromPx(widthPx))
+        content()
+    }
+}
+
+/** Digits in the HUD digit font at their natural width (no reserved slots). */
+private fun UiScope.hudPackedDigits(value: String) {
+    Text(value) {
+        modifier.font(UiFonts.firaDigits()).alignY(AlignmentY.Center)
     }
 }
 

@@ -58,7 +58,9 @@ class HudTightLayoutTest {
     @Test
     fun populationAndQueenRowsUseTheFixedContainerAndNoFixedDigitSlots() {
         assertTrue("hudTight(" in hud, "no fixed-width tight container")
-        assertTrue("HudLayout.popSplitText" in hud && "HudLayout.popSingleText" in hud && "HudLayout.queenText" in hud)
+        assertTrue("HudLayout.popSplitContainerWidth" in hud && "HudLayout.popSingleContainerWidth" in hud &&
+            "HudLayout.queenContainerWidth" in hud, "container width is not the old reserved width")
+        assertTrue("hudPackedDigits(" in hud, "inner numbers are not drawn at natural width")
         assertFalse("hudDigits(hud.colonyA" in hud || "hudDigits(hud.workers" in hud || "hudDigits(hud.queenMin" in hud,
             "population/queen rows still put inner numbers in fixed digit slots")
         // fps, protein, sugar keep their fixed left-aligned slots
@@ -66,6 +68,6 @@ class HudTightLayoutTest {
         assertTrue("hudDigits(hud.proteinDigits.use(), HudSlots.STOCK)" in hud)
         assertTrue("hudDigits(hud.sugarDigits.use(), HudSlots.STOCK)" in hud)
         // value column left edge: every row still goes through hudRow with the measured label column
-        assertEquals(5, Regex("hudRow\\(UiText\\.").findAll(hud).count())
+        assertEquals(6, Regex("hudRow\\(UiText\\.").findAll(hud).count())
     }
 }
