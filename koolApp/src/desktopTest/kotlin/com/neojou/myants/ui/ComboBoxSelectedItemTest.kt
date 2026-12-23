@@ -70,8 +70,8 @@ class ComboBoxSelectedItemTest {
         assertTrue(MyantsTheme.contrast(selHover.text, selHover.background!!) >= 4.5, "selected+hover text 5.00")
         assertTrue(MyantsTheme.contrast(sel.bar, popup) >= 3.0, "bar on popup 13.54")
         assertEquals(13.54, MyantsTheme.contrast(sel.bar, popup), 0.01, "contrast")
-        assertTrue(MyantsTheme.contrast(selHover.bar, selHover.background!!) >= 3.0, "bar on hover 5.00")
-        assertEquals(5.00, MyantsTheme.contrast(selHover.bar, selHover.background!!), 0.01, "contrast")
+        assertTrue(MyantsTheme.contrast(selHover.bar, selHover.background) >= 3.0, "bar on hover 5.00")
+        assertEquals(5.00, MyantsTheme.contrast(selHover.bar, selHover.background), 0.01, "contrast")
     }
 
     @Test
