@@ -8,6 +8,9 @@
 - `specimenCaste=soldier` 與 `specimenRival=1` 同時指定時組合使用（#128）：蟻位放 colony 1 的第一隻兵蟻（caste 決定兵蟻型、rival 決定陣營），兵蟻保留自己的 sizeVar，步態取自 colony 0 的 specimen 蟻。只帶其中一個參數、或不帶參數時行為不變。瀏覽器 query 與桌面 CLI 兩條路徑各有測試（Closes #128）
 - 兵蟻 specimen 截圖構圖（#103 第一步，PR #125）：`shot=specimen`／`specimen-night` 加 `specimenCaste=soldier`（桌面 `--specimen-caste=soldier`），把蟻位上的工蟻換成 colony 0 的第一隻兵蟻（同位置、同朝向、同相機、同步態姿勢，兵蟻自己的 `sizeVar`，不改任何外觀）。不帶參數（或 `worker`）時畫面與 main 逐像素相同。構圖與重跑法寫在 `docs/screenshots/MEASURE.md` §11（含建置／serve、`shot_lock.py` 傳參、每次只拍一張與空白檢查、`cmpfps.py` 呼叫與預期輸出；兵蟻框 x485–599、y420–465 與夜間頭前區 x583–598、y428–458 依 Artist 定案寫入，合格帶見 ART_DIRECTION §6.8），headless 截圖與比對在 `docs/screenshots/103-soldier/`。`AppSession` 把 `specimenCaste` 接到 `ShotPose` 的路徑有單元測試。合格帶不變，等 Artist 量測後再定（Refs #103）
 
+### 修正
+- HUD SVG 圖示偶發退回文字（#92）：`HudIcons.loadAll` 原本對每個 SVG 各開一個非同步載入就返回，HUD 先畫出來，還沒載完的圖示（載入佇列最後的敵人、下雨、語言鈕）會先畫文字 fallback，畫面若在此時被截就看到「Aa」「E」「Rain」。現在 `loadAll` 會等所有圖示載入或失敗後才返回，`myantsApp` 等它完成後才建立 UI，因此 HUD 第一次出現時圖示已就緒；載入失敗的圖示仍畫文字並寫一行 WARN，行為不變。sim 行為不變（Closes #92）
+
 ### 變更
 - 玩家可見變更（#67）：Inspect 卡片的鍬形蟲繁中名稱由「甲蟲」改為「鍬形蟲」；日文「甲虫」、德文「Käfer」、英文「Beetle」不變。CJK 介面字型子集（`noto-sans-cjk.json`／`.png`，Noto Sans CJK TC）以追加方式補上「鍬」（U+936C）：新字貼在 PNG 頂端空白處，原 656 個 glyph 的 `adv`、`pB`、`aB` 與像素不變，圖集仍是 2048×415。重產與補字步驟寫在 `docs/programming/cjk_font_subset.md`，截圖在 `docs/screenshots/67-kuwagata/`（Closes #67）
 - 玩家可見變更（#133）：Graphics 的 ComboBox 下拉清單中，目前選取的項目左側加一條 3×16dp `primaryContainer`（`#EADDFF`）色條（距項目左緣 3dp、垂直置中），選取項的底色與文字同一般項；hover 外觀不變，選取項被 hover 時色條保留。所有項目的文字位置與下拉尺寸不變。新純函式 `comboItemVisual(selected, hovered)`。sim 行為不變（Closes #133）

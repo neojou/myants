@@ -21,7 +21,6 @@ import de.fabmax.kool.addUiScene
 /** Assembles the 2D UI scene; each piece lives in `ui/` and `ui/panels/`. */
 fun KoolApplication.addAntSimUi(session: AppSession) = addUiScene {
     session.uiScene = this
-    HudIcons.loadAll(coroutineScope)
     UiFonts.load(coroutineScope)
     val hud = addHudPanel(session)
     addInspectCard(session, hud)

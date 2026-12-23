@@ -2,6 +2,7 @@ package com.neojou.myants
 
 import com.neojou.myants.classic2d.addAntSimScene
 import com.neojou.myants.input.installShortcuts
+import com.neojou.myants.ui.HudIcons
 import com.neojou.myants.classic2d.addLegacyNestOverlay
 import com.neojou.myants.render3d.RenderMode
 import com.neojou.myants.render3d.addWorldScene
@@ -33,7 +34,7 @@ import kotlinx.coroutines.launch
 private const val TAG = "APP"
 
 /** Shared app body. Desktop and the browser both call this. */
-fun KoolApplication.myantsApp(launch: LaunchConfig = LaunchConfig()) {
+suspend fun KoolApplication.myantsApp(launch: LaunchConfig = LaunchConfig()) {
     SystemSettings.initOnce()
     MyLog.add(TAG, "System Ready", LogLevel.DEBUG)
     val session = AppSession(launch)
@@ -42,6 +43,7 @@ fun KoolApplication.myantsApp(launch: LaunchConfig = LaunchConfig()) {
     addWorldScene(session.renderBridge, session.renderBridge)
     addNestPresent(session.renderBridge, session.renderBridge)
     addLegacyNestOverlay(session)
+    HudIcons.loadAll()
     addAntSimUi(session)
     addAntSimInput(session)
     session.applyRendererVisibility()
