@@ -151,3 +151,116 @@ web，`shot_lock.py`，`shot=specimen`，正午，1600×900，seed 12345，quali
 | fix r1 vs fix r2 | 0 | 0 | 0 |
 
 `docs/screenshots/79-chitin/measure.py`：四張都是 D1=3.84、D2=3.31（門檻 D1 ≥3.0、D2 ≥3.3），沒有退步。
+
+---
+
+# 補修正（PM 留言 8002905587，`907ddf3`）
+
+紅燈 `f156a2c`，綠燈 `907ddf3`。
+
+## 變更
+
+- 啟動順序抽成 `startHudAndInput`（`HudStartup.kt`），`myantsApp` 實際呼叫它：`addAntSimInput` → `HudIcons.loadAll()` → `addAntSimUi` → 把輸入場景移回 UI 場景之後。
+- 為什麼要移回：kool 0.19.0 的場景依加入順序更新，`AntSimScene.kt` 註明輸入場景要在 UI 場景之後更新，HUD 按鈕用掉的指標事件才不會又被當成世界點擊。輸入場景提早加入後排在 UI 場景之前，所以 UI 建立後把它移到最後，恢復和 main 相同的順序。
+- `loadAll` 最多等 20 秒。載入在不是呼叫端子項的 scope（`coroutineContext.minusKey(Job) + SupervisorJob()`，保留呼叫端的 dispatcher）中執行，逾時只停止等待，不取消載入；逾時後完成的載入仍寫入 `textures` 並更新 `loadedCount`，失敗仍寫一行 WARN。
+- 20 秒的理由：正常載入 headless web 約在 goto 後 7–8 秒完成，desktop 約 1.3–1.5 秒。20 秒約為 web 正常時間的 2.5 倍，正常啟動不會碰到逾時；某個 SVG 卡住時 HUD 最多等 20 秒就出現。
+
+## 啟動初期取樣
+
+web，真實時間，每次重新開頁；goto 後 0.5 秒截第一張，之後連續截圖，HUD 出現後再截數張。截圖本身要數秒，所以第二張約在 8–10 秒開始。
+
+### web 啟動初期取樣：main `54744cd`
+
+| 次 | 各張結果（依序） | 各張開始時間 | 第一次出現的 HUD | WARN | Loaded |
+|---|---|---|---|---|---|
+| r01 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.95s, 11.58s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r02 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.73s, 11.77s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r03 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 10.40s, 13.13s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r04 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.75s, 11.49s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r05 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.80s, 11.59s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r06 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.80s, 11.60s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r07 | HUD-not-yet → FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 1.38s, 8.43s, 11.16s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r08 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 9.42s, 12.29s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r09 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.94s, 11.72s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r10 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.51s, 8.72s, 11.50s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r11 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.89s, 11.79s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r12 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.74s, 11.61s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r13 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.90s, 11.64s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r14 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.83s, 11.66s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r15 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.73s, 11.56s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r16 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 9.40s, 12.17s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r17 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.80s, 11.65s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r18 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.82s, 11.46s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r19 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.75s, 11.56s | FALLBACK:language,enemy,rain | 0 | 20 |
+| r20 | FALLBACK:language,enemy,rain → all-icons → all-icons | 0.50s, 8.88s, 11.61s | FALLBACK:language,enemy,rain | 0 | 20 |
+
+共 20 次：第一次出現的 HUD 為全圖示 0 次，為文字 20 次。
+
+### web 啟動初期取樣：補修正 `907ddf3`
+
+| 次 | 各張結果（依序） | 各張開始時間 | 第一次出現的 HUD | WARN | Loaded |
+|---|---|---|---|---|---|
+| r01 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 9.96s, 13.13s, 16.35s | all-icons | 0 | 20 |
+| r02 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.34s, 10.89s, 13.69s | all-icons | 0 | 20 |
+| r03 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 9.31s, 12.22s, 15.75s | all-icons | 0 | 20 |
+| r04 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.91s, 11.74s, 14.98s | all-icons | 0 | 20 |
+| r05 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.68s, 12.10s, 16.55s | all-icons | 0 | 20 |
+| r06 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 9.10s, 11.94s, 15.22s | all-icons | 0 | 20 |
+| r07 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.69s, 11.41s, 14.30s | all-icons | 0 | 20 |
+| r08 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.45s, 11.21s, 13.86s | all-icons | 0 | 20 |
+| r09 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.58s, 11.26s, 13.99s | all-icons | 0 | 20 |
+| r10 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.21s, 10.69s, 13.09s | all-icons | 0 | 20 |
+| r11 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.52s, 11.34s, 14.19s | all-icons | 0 | 20 |
+| r12 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.51s, 11.36s, 14.28s | all-icons | 0 | 20 |
+| r13 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.66s, 11.47s, 14.73s | all-icons | 0 | 20 |
+| r14 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.62s, 11.50s, 14.29s | all-icons | 0 | 20 |
+| r15 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.58s, 11.47s, 14.30s | all-icons | 0 | 20 |
+| r16 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.69s, 11.44s, 14.33s | all-icons | 0 | 20 |
+| r17 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.70s, 11.59s, 15.13s | all-icons | 0 | 20 |
+| r18 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.69s, 11.59s, 14.60s | all-icons | 0 | 20 |
+| r19 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 9.43s, 12.46s, 15.55s | all-icons | 0 | 20 |
+| r20 | HUD-not-yet → all-icons → all-icons → all-icons | 0.50s, 8.97s, 12.44s, 16.04s | all-icons | 0 | 20 |
+
+共 20 次：第一次出現的 HUD 為全圖示 20 次，為文字 0 次。
+
+## 等待期間的滑鼠輸入
+
+web，用 route 把所有 `icons/*.svg` 延遲 16 秒回應，拉長 HUD 出現前的空窗（圖示約在 22–24 秒才 `Loaded`）。每個動作各用一次新載入，在 goto 後 4 秒送出，約 6 秒開始截圖。比較 main `54744cd`、`a0ef2ce`（補修正前）與 `907ddf3`。
+
+| 動作（goto 後 4 秒） | main | a0ef2ce | 907ddf3 |
+|---|---|---|---|
+| 不動作 | HUD 已出現（文字） | 無 HUD | 無 HUD |
+| 世界滾輪放大 | 畫面放大 | 沒有放大 | 畫面放大，和 main 相同 |
+| 世界拖曳平移 | 鏡頭平移 | 沒有平移（畫面變亮是時間經過） | 鏡頭平移，和 main 相同 |
+| 世界點擊 | 出現 Inspect 標記 | 沒有標記 | 出現 Inspect 標記，和 main 相同 |
+| 點在之後會被暫停鈕蓋住的位置 (1362,36) | HUD 已在，暫停並顯示 Pause/Resume tooltip | 無 HUD；巢穴畫面沒有可見變化 | 無 HUD；巢穴畫面沒有可見變化，之後 HUD 出現時仍是暫停前的狀態 |
+
+右側 HUD 位於 x≥1184，屬於巢穴區而不是世界（世界是左側 74%）。在 3D 模式下點巢穴區會做巢穴檢視；這次點的位置沒有看到可見變化，三個版本都沒有因此暫停以外的差異：main 因為 HUD 已出現而暫停，`a0ef2ce` 與 `907ddf3` 都沒有反應。
+
+## 扣住一個 SVG
+
+用 route 扣住 `icons/language.svg` 不回應，約 51.4 秒後放行。
+
+| 版本 | HUD 出現 | 語言鈕 | 放行後 |
+|---|---|---|---|
+| `907ddf3` | 約 21 秒開始的那張首次看到 HUD（逾時 20 秒） | 文字「Aa」，其他按鈕都是圖示 | 語言鈕換成圖示（`language.svg` 在 51.68 秒 Loaded） |
+| `a0ef2ce` | 放行前一直沒有 HUD | — | 放行後 HUD 出現，全圖示 |
+
+## desktop 與 specimen
+
+- desktop `--shot=day`，`907ddf3`，3 次：3/3 all-icons。圖示在 1.6 秒（第 2 frame）載完，截圖在 28.5 秒，仍在圖示就緒之後。
+- web specimen 正午，main 與 `907ddf3` 各 2 次：main r1 vs fix2 r1、main r2 vs fix2 r2 排除 FPS 區皆 0 px。四張 D1=3.84、D2=3.31，皆 all-icons。
+
+## 補修正新增的圖
+
+| 檔名 | 說明 |
+|---|---|
+| `early_main_r01_0.5s.png` | main，goto 後 0.5 秒：文字 HUD |
+| `early_fix2_r01_0.5s.png` | `907ddf3`，goto 後 0.5 秒：HUD 尚未出現 |
+| `early_fix2_r01_first_hud.png` | `907ddf3`，第一次看到 HUD：全圖示 |
+| `held_fix2_timeout_hud_text.png` | 扣住 language.svg，逾時後 HUD 出現，語言鈕是「Aa」 |
+| `held_fix2_after_release_icon.png` | 放行後語言鈕換成圖示 |
+| `held_a0ef2ce_no_hud.png` | `a0ef2ce` 扣住 language.svg，約 42 秒仍無 HUD |
+| `input_*_wheel.png`、`input_*_drag.png`、`input_*_click.png`、`input_*_hudpos.png` | 等待期間輸入實測 |
+| `desktop_fix2_day_run1.png` | desktop `--shot=day` |
+| `web_main_specimen2_r1.png`、`web_fix2_specimen_r1.png` | 重拍的 specimen |
