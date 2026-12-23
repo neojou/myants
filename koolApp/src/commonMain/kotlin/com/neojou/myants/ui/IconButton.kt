@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 object HudIcons {
     private const val TAG = "HudIcons"
     private const val RASTER_PX = 54 // 18dp x 3
+    const val LOAD_TIMEOUT_MS = 20_000L
     private val textures = mutableMapOf<String, Texture2d>()
     /** Bumped whenever a texture finishes loading, so UI recomposes. */
     val loadedCount = mutableStateOf(0)
@@ -32,6 +33,7 @@ object HudIcons {
         loader: suspend (String) -> Result<T>,
         onLoaded: (String, T) -> Unit,
         warn: (String) -> Unit = { MyLog.add(TAG, it, LogLevel.WARN) },
+        timeoutMs: Long = LOAD_TIMEOUT_MS,
     ) {
         coroutineScope {
             for (path in HudIcon.allAssetPaths()) {

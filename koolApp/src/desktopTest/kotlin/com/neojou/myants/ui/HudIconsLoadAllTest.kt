@@ -2,6 +2,7 @@ package com.neojou.myants.ui
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,5 +62,58 @@ class HudIconsLoadAllTest {
         )
         assertEquals(HudIcon.allAssetPaths(), requested.toSet())
         assertEquals(HudIcon.allAssetPaths().size, requested.size)
+    }
+}
+
+/** #92 follow-up: loadAll gives up waiting after a timeout, without cancelling the loads still running. */
+class HudIconsTimeoutTest {
+    @Test
+    fun loadAllReturnsAfterTimeoutWhenLoadsNeverFinish() = runBlocking {
+        val never = CompletableDeferred<Unit>()
+        val returned = CompletableDeferred<Unit>()
+        val job = launch {
+            HudIcons.loadAll(
+                loader = { never.await(); Result.success(it) },
+                onLoaded = { _, _ -> },
+                warn = { },
+                timeoutMs = 100,
+            )
+            returned.complete(Unit)
+        }
+        val ok = kotlinx.coroutines.withTimeoutOrNull(3_000) { returned.await() }
+        assertTrue(ok != null, "loadAll did not return after its timeout")
+        never.complete(Unit)
+        job.join()
+    }
+
+    @Test
+    fun loadsFinishingAfterTimeoutAreStillAppliedAndLateFailuresStillWarn() = runBlocking {
+        val paths = HudIcon.allAssetPaths().toList()
+        val slow = paths.last()
+        val slowFail = paths[paths.size - 2]
+        val gates = mapOf(slow to CompletableDeferred<Unit>(), slowFail to CompletableDeferred<Unit>())
+        val loaded = mutableMapOf<String, String>()
+        val warnings = mutableListOf<String>()
+        kotlinx.coroutines.withTimeout(3_000) {
+            HudIcons.loadAll(
+                loader = { p ->
+                    gates[p]?.await()
+                    if (p == slowFail) Result.failure(IllegalStateException("late boom")) else Result.success("tex:$p")
+                },
+                onLoaded = { p, t -> loaded[p] = t },
+                warn = { warnings += it },
+                timeoutMs = 100,
+            )
+        }
+        assertEquals(paths.toSet() - gates.keys, loaded.keys, "icons finished before the timeout should be applied")
+        gates.getValue(slow).complete(Unit)
+        gates.getValue(slowFail).complete(Unit)
+        kotlinx.coroutines.withTimeout(3_000) {
+            while (slow !in loaded || warnings.isEmpty()) kotlinx.coroutines.delay(10)
+        }
+        assertEquals("tex:$slow", loaded[slow], "a load finishing after the timeout must still be applied")
+        assertTrue(slowFail !in loaded)
+        assertEquals(1, warnings.size)
+        assertTrue(warnings[0].contains(slowFail) && warnings[0].contains("text label"))
     }
 }
