@@ -25,7 +25,7 @@
 |---|---|
 | `web_main_early_0.5s.png` | main `54744cd` web，goto 後 0.5 秒：HUD 全部按鈕是文字 fallback |
 | `web_fix_early_0.5s.png` | 修正 `ecafcd0` web，goto 後 0.5 秒：HUD 尚未出現（等圖示載完才建立 UI） |
-| `web_main_20s.png` / `web_fix_20s.png` | 同一輪 goto 後 20 秒：兩者都全是圖示 |
+| `web_main_20s.png` / `web_fix_20s.png` | 同一輪序列拍攝的最後一張（原定 goto 後 20 秒，因同一輪前面的截圖很慢，實際開始於 main 約 28.2 秒、fix 約 25.2 秒）：兩者都全是圖示 |
 | `qe_p89_def_r1.png` | QE 原始發現（#89 程式碼）：只有 Aa、E、Rain 是文字 |
 | `hud_crop2x_early_main_fix_qe.png` | 上、中、下依序為 main 0.5 秒、fix 0.5 秒（無 HUD）、QE p89_def_r1 的右側 HUD 2× 放大 |
 | `desktop_main_day_run01.png` / `desktop_fix_day_run01.png` | desktop `--shot=day`，app 在第 90 frame 存的截圖，全是圖示 |
