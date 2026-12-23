@@ -17,7 +17,7 @@ internal fun Scene.addLanguageScrim(session: AppSession) = addPanelSurface(
     backgroundColor = { Color.BLACK.withAlpha(0f) },
 ) {
     modifier.onClick { session.closeLanguageMenu() }
-}
+}.also { it.applyControlRadius() }
 
 /**
  * Endonyms under the globe. The panel's right edge lines up with the toolbar.
