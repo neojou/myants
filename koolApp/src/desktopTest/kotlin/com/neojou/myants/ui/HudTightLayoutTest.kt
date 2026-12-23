@@ -70,4 +70,33 @@ class HudTightLayoutTest {
         // value column left edge: every row still goes through hudRow with the measured label column
         assertEquals(6, Regex("hudRow\\(UiText\\.").findAll(hud).count())
     }
+
+    @Test
+    fun hudPanelDrawsThePackedPiecesFromHudLayout() {
+        // QE mutations E (extra space before the separator), F (population total back in a 5-digit slot),
+        // H (space between minutes and the minute unit) must fail here.
+        assertTrue("HudLayout.popSplitPieces(" in hud, "split population row is not built from HudLayout.popSplitPieces")
+        assertTrue("HudLayout.popSinglePieces(" in hud, "single population row is not built from HudLayout.popSinglePieces")
+        assertTrue("HudLayout.queenPieces(" in hud, "queen row is not built from HudLayout.queenPieces")
+        assertTrue("hudPackedPieces(" in hud, "pieces are not drawn by hudPackedPieces")
+        assertFalse("hudDigits(hud.popDigits" in hud, "population total is back in a fixed digit slot")
+        for (lang in UiLanguage.entries) {
+            val vs = L10n.string(UiText.VERSUS, lang)
+            val split = HudLayout.popSplitPieces("36", "18", "18", lang)
+            assertEquals(listOf("36", " (", "18", " $vs ", "18", ")"), split.map { it.text }, "$lang split pieces")
+            assertEquals(listOf(true, false, true, false, true, false), split.map { it.digits }, "$lang split digit flags")
+            assertEquals(HudLayout.popSplitText("36", "18", "18", lang), split.joinToString("") { it.text })
+            val w = L10n.string(UiText.WORKERS, lang)
+            val so = L10n.string(UiText.SOLDIERS, lang)
+            val single = HudLayout.popSinglePieces("18", "17", "1", lang)
+            assertEquals(listOf("18", " ($w:", "17", " $so:", "1", ")"), single.map { it.text }, "$lang single pieces")
+            assertEquals(HudLayout.popSingleText("18", "17", "1", lang), single.joinToString("") { it.text })
+            val m = L10n.string(UiText.UNIT_MIN, lang)
+            val sec = L10n.string(UiText.UNIT_SEC, lang)
+            val queen = HudLayout.queenPieces("0", "9", lang)
+            assertEquals(listOf("0", m, " ", "09", sec), queen.map { it.text }, "$lang queen pieces")
+            assertEquals(listOf(true, false, false, true, false), queen.map { it.digits }, "$lang queen digit flags")
+            assertEquals(HudLayout.queenText("0", "9", lang), queen.joinToString("") { it.text })
+        }
+    }
 }
