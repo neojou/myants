@@ -310,7 +310,7 @@ internal object InspectCopy {
         "PREDATOR" to Triple("掠食者", "捕食者", "Räuber"),
         "APHID" to Triple("蚜蟲", "アブラムシ", "Blattlaus"),
         "SPIDER" to Triple("蜘蛛", "クモ", "Spinne"),
-        "BEETLE" to Triple("甲蟲", "甲虫", "Käfer"),
+        "BEETLE" to Triple("鍬形蟲", "甲虫", "Käfer"),
         "LADYBUG" to Triple("瓢蟲", "テントウムシ", "Marienkäfer"),
     )
 
