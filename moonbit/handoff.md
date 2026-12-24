@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M0 完成。下一單元是 M1a（`math` 的向量、矩陣、投影）。
+- 狀態：M1 完成。下一單元是 M2a（場景圖：Node、世界矩陣、更新回呼）。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -32,13 +32,18 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 
 無。
 
+- M1 驗收（2026-12-24）：`moon -C moonlight test --target all` 為 11 個測試、四個目標全過。`.mbti` 新增 `math` 的 Vec2/3/4、Mat4、Quat、Ray、Aabb。投影是深度 0..1、NDC Y 由上到下。
+- 新陷阱：P-001（未標註的 `1.0` 是 Double）、P-002（`assert_eq` 的輔助函式要 `raise`）。
+
 ## 下一步
 
-M1a：新增 `moonlight/math`，涵蓋 Vec2/3/4、Mat4、角度、乘法、TRS、look_at、透視與正交投影。容差 1e-5。
+M2a：`scene` 的 Node 樹、TRS、世界矩陣、`on_update`。
 
 ## 本次 commit 列表
 
 起點 `97582b5`。
 
 - `291fb77` Add MoonBit baseline docs and empty package interfaces
-- M0b 的 CI workflow 與此 handoff 更新在同一個 commit。
+- `d2639a7` Add MoonBit CI workflow for moonlight
+- `4bd9d84` Add column-major vectors, matrices, and projections
+- M1b 的四元數、射線、AABB 與此 handoff 更新在同一個 commit。

@@ -11,6 +11,14 @@ pub fn rad(Float) -> Float
 // Errors
 
 // Types and methods
+pub(all) struct Aabb {
+  min : Vec3
+  max : Vec3
+}
+pub fn Aabb::contains_point(Self, Vec3) -> Bool
+pub fn Aabb::new(Vec3, Vec3) -> Self
+pub fn Aabb::union(Self, Self) -> Self
+
 pub(all) struct Mat4 {
   m00 : Float
   m01 : Float
@@ -44,6 +52,31 @@ pub fn Mat4::transform_vec4(Self, Vec4) -> Vec4
 pub fn Mat4::translation(Float, Float, Float) -> Self
 pub fn Mat4::trs(Vec3, Self, Vec3) -> Self
 pub impl Mul for Mat4
+
+pub(all) struct Quat {
+  x : Float
+  y : Float
+  z : Float
+  w : Float
+}
+pub fn Quat::approx_eq(Self, Self, eps? : Float) -> Bool
+pub fn Quat::conjugate(Self) -> Self
+pub fn Quat::from_axis_angle(Vec3, Float) -> Self
+pub fn Quat::identity() -> Self
+pub fn Quat::mul(Self, Self) -> Self
+pub fn Quat::new(Float, Float, Float, Float) -> Self
+pub fn Quat::normalize(Self) -> Self
+pub fn Quat::rotate(Self, Vec3) -> Vec3
+pub fn Quat::to_mat4(Self) -> Mat4
+pub impl Mul for Quat
+
+pub(all) struct Ray {
+  origin : Vec3
+  direction : Vec3
+}
+pub fn Ray::at(Self, Float) -> Vec3
+pub fn Ray::intersect_aabb(Self, Aabb) -> Float?
+pub fn Ray::new(Vec3, Vec3) -> Self
 
 pub(all) struct Vec2 {
   x : Float
