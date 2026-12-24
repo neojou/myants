@@ -37,3 +37,6 @@ About 目前顯示 0.14.0，但 M1、M2 的工作已合併進 main，版號沒�
 ## 後果
 - 每個 PR 多一個小步驟（更新 CHANGELOG）。
 - 0.15.0 的 release PR 在本提案通過後另開，不在本 PR 中。
+
+## 路徑變更（#143）
+#143 目錄重組後，本 ADR 原文中的 `./configure.sh`、`koolApp/...` 等路徑改為 `kotlin/configure.sh`、`kotlin/koolApp/...`，指令在 `kotlin/` 下執行（例如 `cd kotlin && ./configure.sh version x.y.z`）。`gradle.properties` 現在位於 `kotlin/gradle.properties`。根目錄 `CHANGELOG.md` 不變。目錄邊界見 [ADR 0004](0004-repo-layout.md)。

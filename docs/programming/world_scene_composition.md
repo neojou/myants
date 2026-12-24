@@ -1,6 +1,6 @@
 # 世界場景構成（sim 2D → 3D）
 
-sim 型別在 `koolApp/src/commonMain/kotlin/com/neojou/myants/sim/`（下稱 `S/`）。尺寸：世界 1400×840（`SimConfig.width/height`），巢穴 392×840，費洛蒙格 420×252（`myants_antsim_deviations.md`）。
+sim 型別在 `kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/sim/`（下稱 `S/`）。尺寸：世界 1400×840（`SimConfig.width/height`），巢穴 392×840，費洛蒙格 420×252（`myants_antsim_deviations.md`）。
 
 ## 1. 座標與尺度
 

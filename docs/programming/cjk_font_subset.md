@@ -1,6 +1,6 @@
 # CJK 介面字型子集：重產與補字步驟
 
-繁體中文與日文介面用的 MSDF 圖集是 `koolApp/src/commonMain/resources/fonts/noto-sans-cjk.json` 與 `noto-sans-cjk.png`，只收介面實際會畫的字（授權見 `THIRD_PARTY_NOTICES.md`）。完整字型檔不放進 repo。
+繁體中文與日文介面用的 MSDF 圖集是 `kotlin/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.json` 與 `noto-sans-cjk.png`，只收介面實際會畫的字（授權見 `THIRD_PARTY_NOTICES.md`）。完整字型檔不放進 repo。
 
 #67 補上「鍬」（U+936C）時採用**追加**：只把新字貼到圖集的空白處，既有 glyph 的 `adv`、`pB`、`aB` 與像素都不變。下面兩種做法都可以照著重跑；除非確定要換掉整份圖集，否則補字請用追加。
 
@@ -31,10 +31,10 @@ PY
 
 ## 2. 準備產生器
 
-先在 repo 根目錄建置一次 desktop，讓 Gradle 下載 kool 0.19.0 與相依 jar：
+先在 `kotlin/` 下建置一次 desktop，讓 Gradle 下載 kool 0.19.0 與相依 jar：
 
 ```bash
-JAVA_HOME=/path/to/jdk25 ./gradlew :koolApp:compileKotlinDesktop
+(cd kotlin && JAVA_HOME=/path/to/jdk25 ./gradlew :koolApp:compileKotlinDesktop)
 ```
 
 在 `/tmp/cjkfont` 寫 `Gen.kt`：
@@ -86,13 +86,13 @@ gen() { java -cp "out:$CP" GenKt NotoSansCJKtc-Regular.otf "$1" "$2"; }   # gen 
 
 ## 3. 取得字集
 
-- 介面會畫的字由 `koolApp/src/commonMain/kotlin/com/neojou/myants/ui/UiFonts.kt` 的 `interfaceGlyphs()` 決定（四語 `UiText`、`InspectCopy.glyphChars()`、蟻色名稱、語言自稱、ASCII 等）。`CjkFontTest.atlasCoversEveryInterfaceGlyph` 會檢查這些字都在圖集裡。
+- 介面會畫的字由 `kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/ui/UiFonts.kt` 的 `interfaceGlyphs()` 決定（四語 `UiText`、`InspectCopy.glyphChars()`、蟻色名稱、語言自稱、ASCII 等）。`CjkFontTest.atlasCoversEveryInterfaceGlyph` 會檢查這些字都在圖集裡。
 - 補字時最簡單的字集是「現有圖集的所有 `cd`」再加上新字：
 
 ```bash
 python3 - <<'PY'
 import json
-g = json.load(open("<repo>/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.json"))["compactGlyphs"]
+g = json.load(open("<repo>/kotlin/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.json"))["compactGlyphs"]
 s = "".join(chr(e["cd"]) for e in g)
 open("chars_current.txt", "w").write(s)
 open("chars_new.txt", "w").write("鍬")      # 要補的字
@@ -112,7 +112,7 @@ kool 0.19.0 產生器寫出的像素，和 repo 內圖集的編碼相反：同�
 python3 - <<'PY'
 import numpy as np
 from PIL import Image
-a = np.array(Image.open("<repo>/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.png").convert("RGBA"))
+a = np.array(Image.open("<repo>/kotlin/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.png").convert("RGBA"))
 print("top rows 0..35, columns whose pixels are all zero:", np.where(~(a[0:36] != 0).any(axis=(0, 2)))[0][:10], "...")
 PY
 ```
@@ -147,9 +147,9 @@ print("added", hex(g["cd"]), g)
 ```
 
 ```bash
-mkdir -p base && cp <repo>/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.* base/
+mkdir -p base && cp <repo>/kotlin/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.* base/
 python3 append.py base glyph appended 395 0
-cp appended/noto-sans-cjk.* <repo>/koolApp/src/commonMain/resources/fonts/
+cp appended/noto-sans-cjk.* <repo>/kotlin/koolApp/src/commonMain/resources/fonts/
 ```
 
    輸出的 JSON 沿用原本的緊湊格式，既有項目的文字原樣保留，新項目接在最後。PNG 重新編碼後檔案大小會變，但既有像素不變。
@@ -159,7 +159,7 @@ cp appended/noto-sans-cjk.* <repo>/koolApp/src/commonMain/resources/fonts/
 ```bash
 python3 -c "
 import json
-g = json.load(open('<repo>/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.json'))['compactGlyphs']
+g = json.load(open('<repo>/kotlin/koolApp/src/commonMain/resources/fonts/noto-sans-cjk.json'))['compactGlyphs']
 open('chars_all.txt', 'w').write(''.join(chr(e['cd']) for e in g))"
 mkdir -p full && gen full/noto-sans-cjk chars_all.txt
 ```
@@ -170,7 +170,7 @@ mkdir -p full && gen full/noto-sans-cjk chars_all.txt
 
 ```bash
 cd <repo>
-JAVA_HOME=/path/to/jdk25 ./gradlew compileCommonMainKotlinMetadata compileKotlinDesktop compileKotlinJs desktopTest --warning-mode all
+(cd kotlin && JAVA_HOME=/path/to/jdk25 ./gradlew compileCommonMainKotlinMetadata compileKotlinDesktop compileKotlinJs desktopTest --warning-mode all)
 ```
 
 - `CjkFontTest.atlasCoversEveryInterfaceGlyph`：介面用到的字都在圖集裡。

@@ -20,7 +20,7 @@
 | `perf_and_quality_presets.md` | 品質檔位與效能預算。預算數字尚未在這台 Mac 上量過。 |
 | `3d_refs/shots/REVIEW.md` | 現有截圖對 HUD 清單的自評。 |
 | `THIRD_PARTY_NOTICES.md` | 第三方授權。 |
-| `How-To-Change_Project_Name.md`、`How-To-Change_Version_number.md` | 改名與改版。版本只走 `./configure.sh version`。 |
+| `How-To-Change_Project_Name.md`、`How-To-Change_Version_number.md` | 改名與改版。版本只走在 `kotlin/` 下執行的 `./configure.sh version`。 |
 
 ## 開發筆記（docs/AI）
 

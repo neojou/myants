@@ -74,7 +74,7 @@ dependencyResolutionManagement {
 include(":koolApp")
 ```
 
-### koolApp/build.gradle.kts
+### kotlin/koolApp/build.gradle.kts
 
 ```kotlin
 // KMP : Desktop (JVM) + JS (browser), rendered by kool engine.
@@ -180,11 +180,11 @@ tasks.named<ProcessResources>("jsProcessResources") {
 
 | 目的 | 指令 | 狀態 |
 | --- | --- | --- |
-| 編 desktop | `./gradlew :koolApp:compileKotlinDesktop` | 已驗證 |
-| 跑 desktop | `./gradlew :koolApp:runDesktop` | task 存在且會帶正確 JVM 參數啟動（已驗證）。測試機因為缺 GPU/桌面環境而沒開出 GLFW 視窗，見第 6 節。macOS 推測可跑 |
-| 打包 desktop | `./gradlew :koolApp:installDesktopDist`，執行 `koolApp/build/install/koolApp-desktop/bin/koolApp` | 已驗證可產出 |
-| JS 發佈檔 | `./gradlew :koolApp:jsBrowserDistribution`，輸出在 `koolApp/build/dist/js/productionExecutable/` | 已驗證，並在 Chrome 畫出立方體 |
-| JS 開發伺服器 | `./gradlew :koolApp:jsBrowserDevelopmentRun` | 推測（task 存在） |
+| 編 desktop | 在 `kotlin/` 下執行 `./gradlew :koolApp:compileKotlinDesktop` | 已驗證 |
+| 跑 desktop | 在 `kotlin/` 下執行 `./gradlew :koolApp:runDesktop` | task 存在且會帶正確 JVM 參數啟動（已驗證）。測試機因為缺 GPU/桌面環境而沒開出 GLFW 視窗，見第 6 節。macOS 推測可跑 |
+| 打包 desktop | 在 `kotlin/` 下執行 `./gradlew :koolApp:installDesktopDist`，執行 `kotlin/koolApp/build/install/koolApp-desktop/bin/koolApp` | 已驗證可產出 |
+| JS 發佈檔 | 在 `kotlin/` 下執行 `./gradlew :koolApp:jsBrowserDistribution`，輸出在 `kotlin/koolApp/build/dist/js/productionExecutable/` | 已驗證，並在 Chrome 畫出立方體 |
+| JS 開發伺服器 | 在 `kotlin/` 下執行 `./gradlew :koolApp:jsBrowserDevelopmentRun` | 推測（task 存在） |
 
 注意：task 名稱是 `runDesktop`，不是 Compose 時代的 `run`。
 

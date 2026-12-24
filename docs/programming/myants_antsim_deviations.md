@@ -29,7 +29,7 @@
 - Classic 2D 的日夜仍是左窗一張半透明黑四邊形（`BLEND_MULTIPLY_ALPHA`）。3D 世界改由方向光與天空亮度表現，不疊那張黑片。
 - 時鐘是系統牆鐘 `HH:MM` 的七段顯示，畫在世界座標，會跟著平移縮放。來源 `drawClockStone` 也用 `new Date()`。左側 3D 的七段平貼在時鐘石頂面，俯視才讀得到；冒號在本地偶數秒亮、奇數秒暗；時與分跟本地時間改。Classic 2D 的冒號不閃，數字仍是直立的。
 - Desktop 截圖把畫面複製進一張持久的 `OffscreenPass2d`（`shot-grab`），再用 `Texture2d.download` 與 `ImageIO` 寫 PNG，檔名 `antsim_seed{seed}_t{age}.png`。`--shot-out=` 可改路徑。Pass 層級的 single-shot 會在同一個 `update` 裡被清掉。畫面複製貼圖沒有 `TRANSFER_SRC`，不能直接 `download`。讀回必須排在 `BackendScope`：`FrontendScope` 碰上 `asyncSceneUpdate` 時，`mapReadbacks` 會在對應完成前清掉佇列，`await` 永不返回。kool 會開 AWT headless，這台機器上 `ImageIO` 仍寫得出 PNG。HUD 文字是正的，寫檔不翻 Y。JS 仍只寫 log：`PNG encoder is not available in this build`。
-- `classloaderAssetPath` 留空。設成 `assets` 會讓內建 Fira 字型路徑變成 `assets/fonts/...`，桌面 UI 沒有字。選用的模型放在 `koolApp/assets/`。
+- `classloaderAssetPath` 留空。設成 `assets` 會讓內建 Fira 字型路徑變成 `assets/fonts/...`，桌面 UI 沒有字。選用的模型放在 `kotlin/koolApp/assets/`。
 - 設定與調參覆寫共用一個儲存。Desktop 是 `~/.myants/antsim.ui.v1.txt`，JS 是 `localStorage` key `antsim.ui.v1`。覆寫行是 `ov:path=value`。來源把覆寫放在另一個 `antsim.overrides.v1`。`applyTunerAction` 只改記憶體中的 `SimConfig`；存檔由 `AppSession.save()` 負責。
 - 啟動參數 `--seed=`、`--colonies=`、`--quality=`（JS 用網址 query）覆蓋已存的族群數與品質。
 - 按鈕用 ASCII（`||`、`>|`、`?`、`S`、`P`、`E`）。Fira MSDF 沒有 emoji，德文變音符號有。WebGL 與 Bloom 核取方塊顯示但鎖定。滑桿沒有 step，量化做在 `onChange`。

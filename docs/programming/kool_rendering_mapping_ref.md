@@ -4,7 +4,7 @@ kool 原始碼根：`/workspace/kool-0.19.0/kool-core/src/commonMain/kotlin/de/f
 
 ## 1. 架構
 ```
-koolApp/src/commonMain/kotlin/com/neojou/myants/
+kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/
   sim/            純 Kotlin，無 kool 相依（可 headless 測）
     Rng.kt  SimConfig.kt  PheromoneGrid.kt  World.kt  Colony.kt  Ant.kt  AntStates.kt
     Queen.kt  Brood.kt  Nest.kt  Terrain.kt  Food.kt  Insect.kt  SpatialGrid.kt  SimObserver.kt
@@ -13,7 +13,7 @@ koolApp/src/commonMain/kotlin/com/neojou/myants/
   ui/             kool ui2
     HudPanel.kt  ControlsPanel.kt  GraphicsPanel.kt  ParamsPanel.kt  StatsGraphPanel.kt  InspectorPanel.kt  TunerPanel.kt
   AppUi.kt / AppVersion.kt（保留 About）
-koolApp/src/commonTest/kotlin/...  RngTest, PheromoneGridTest, HeadlessTest（golden）
+kotlin/koolApp/src/commonTest/kotlin/...  RngTest, PheromoneGridTest, HeadlessTest（golden）
 ```
 - sim 用 **SoA 不強制**：AntSim 是 OOP，為了逐行對照移植與 RNG 呼叫順序一致，**先用 class Ant（同欄位）**；效能目標 300–600 蟻 OOP 足夠。費洛蒙格用 `FloatArray`（已查證可對應 Float32Array 語意：存 float、運算 double→float 轉換要逐步一致）。
 - 注意 JS 中 `Float32Array[i] *= decay` 是 double 乘法後 round 到 float32；Kotlin `arr[i] = (arr[i].toDouble() * decay).toFloat()` 才一致（`arr[i] *= decay.toFloat()` 會不同！）。

@@ -2,7 +2,7 @@
 
 這份是 Artist 審查的唯一依據。細節規格以下列文件為準，這裡只寫判斷原則和已定案的數值：
 `docs/programming/ui_hud_aesthetics.md`（HUD 版面與色票）、`3d_visual_overhaul_overview.md`（3D 目標）、`world_scene_composition.md`（場景構圖）、`antsim_ui_ux_ref.md`（上游 UI）。
-這份與程式衝突時，以 `koolApp/src/commonMain/kotlin/com/neojou/myants/ui/Theme.kt` 為準，並回頭修正這份文件。
+這份與程式衝突時，以 `kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/ui/Theme.kt` 為準，並回頭修正這份文件。
 
 ## 1. 核心理念
 - 版位照 AntSim_V2：左邊是世界，右邊是巢穴；HUD 在左上，工具列在右上，面板放在左下。不另行發明版面。
@@ -123,7 +123,7 @@
 4. 每個數字都要標明是**計算值**還是**實測值**。
 5. 用 headless Chrome 渲染 SVG 或 mock 只算**預覽**，不等於 kool 的實機畫面；留言中不能把預覽寫成截圖。
 6. 結論寫 `[Artist] PASS` 或 `[Artist] FAIL`。PASS 時要註明還沒做的確認項目。
-7. 桌面版日、夜實機畫面的最終驗收由 Neo 在 macOS 執行 `./gradlew :koolApp:runDesktop` 並截圖；Artist 看過截圖後才算完成視覺驗收。
+7. 桌面版日、夜實機畫面的最終驗收由 Neo 在 macOS 的 `kotlin/` 下執行 `./gradlew :koolApp:runDesktop` 並截圖；Artist 看過截圖後才算完成視覺驗收。
 
 ## 6.7 室外蟻殼（正確法線下的 albedo，#94／#95）
 
@@ -233,7 +233,7 @@ deutan 下 home 對 danger 的 ΔE 為 5–10，接受現況（與舊色相當�
 - 3D 參考與比較圖：`docs/programming/3d_refs/references/`（說明見該目錄的 README）
 - 現況截圖與自評：`docs/programming/3d_refs/shots/REVIEW.md`、`docs/screenshots/`
 - 角色可讀性量測：`docs/screenshots/MEASURE.md`；研究：`docs/research/character-readability.md`（#96）
-- 圖示資產：`koolApp/assets/icons/`
+- 圖示資產：`kotlin/koolApp/assets/icons/`
 
 ## 8. 待決事項與修訂紀錄
 **待決**

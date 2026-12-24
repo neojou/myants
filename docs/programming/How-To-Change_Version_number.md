@@ -2,14 +2,14 @@
 
 產品版號是使用者在 About 裡看到的版本。它和 Kotlin、kool、Gradle wrapper 的版號無關。
 
-改產品版號請用 `./configure.sh version`。不要只改其中一個檔案，否則 About 與 Gradle 版號會不一致。
+改產品版號請在 `kotlin/` 下用 `./configure.sh version`。不要只改其中一個檔案，否則 About 與 Gradle 版號會不一致。
 
 ## 兩個寫入點
 
 兩處必須是同一個字串。目前產品版號以 `gradle.properties` 的 `app.version` 為準。
 
 1. `gradle.properties` 的 `app.version`
-2. `koolApp/src/commonMain/kotlin/com/neojou/myants/AppVersion.kt` 的 `NAME`
+2. `kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/AppVersion.kt` 的 `NAME`
 
 ```kotlin
 const val NAME: String = "0.2.0" // configure:app.version
@@ -23,13 +23,14 @@ const val NAME: String = "0.2.0" // configure:app.version
 
 - About 第二行。`AntSimUi.kt` 顯示 `Version ` 加上 `AppVersion.NAME`，例如 `Version 0.7.0`。這是 app 內的面板。macOS 系統選單的 About 是系統標準面板，版號同樣是 `AppVersion.NAME`，不再顯示 JDK 版號。
 - 視窗與分頁標題。`appTitle` 是 `APP_NAME` 後面空一格再接 `NAME`，例如 `myants 0.2.0`。
-- Gradle 專案版本。`koolApp/build.gradle.kts` 的 `version` 讀 `app.version`。jar 與 `desktopDistZip` 的檔名會帶這個版號。
+- Gradle 專案版本。`kotlin/koolApp/build.gradle.kts` 的 `version` 讀 `app.version`。jar 與 `desktopDistZip` 的檔名會帶這個版號。
 
 目前沒有 dmg。以後若用 jpackage 打包，沿用同一個 `app.version`。
 
 ## 用指令改版號
 
 ```bash
+cd kotlin
 ./configure.sh version 0.2
 ./configure.sh version 0.2.0
 ```

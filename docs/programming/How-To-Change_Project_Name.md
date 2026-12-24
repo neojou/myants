@@ -1,6 +1,6 @@
 # 如何更改專案名稱
 
-這個專案把「給人看的名稱」、「Gradle 專案名」和「Kotlin 套件名」分開存放。視窗標題、網頁標題、About，以及 macOS 左上角的應用程式選單，讀的是顯示名稱。改名請用 `./configure.sh proj_name`，不要只改其中一個檔案。
+這個專案把「給人看的名稱」、「Gradle 專案名」和「Kotlin 套件名」分開存放。視窗標題、網頁標題、About，以及 macOS 左上角的應用程式選單，讀的是顯示名稱。改名請在 `kotlin/` 下用 `./configure.sh proj_name`，不要只改其中一個檔案。
 
 ## 三種名稱
 
@@ -14,7 +14,7 @@
 
 顯示名稱與程式裡的常數必須相同。常數在：
 
-`koolApp/src/commonMain/kotlin/com/neojou/myants/AppVersion.kt`
+`kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/AppVersion.kt`
 
 ```kotlin
 const val APP_NAME: String = "myants" // configure:app.displayName
@@ -26,23 +26,23 @@ const val APP_NAME: String = "myants" // configure:app.displayName
 
 這些地方都讀 `AppVersion.APP_NAME`，不各自寫死名稱。視窗與分頁標題用的是 `appTitle`，也就是 `APP_NAME` 後面空一格再接版號。
 
-- Desktop 視窗標題：`koolApp/src/desktopMain/kotlin/com/neojou/myants/Main.kt` 的 `KoolConfigJvm(windowTitle = appTitle)`
+- Desktop 視窗標題：`kotlin/koolApp/src/desktopMain/kotlin/com/neojou/myants/Main.kt` 的 `KoolConfigJvm(windowTitle = appTitle)`
 - macOS 應用程式選單：同一個 `Main.kt` 呼叫 `applyMacOsApplicationName(AppVersion.APP_NAME)`，只放顯示名稱，不加版號
-- About 第一行：`koolApp/src/commonMain/kotlin/com/neojou/myants/AntSimUi.kt` 的 About 面板
-- JS 分頁標題：`koolApp/src/jsMain/kotlin/com/neojou/myants/JsMain.kt` 在啟動時設定 `document.title = appTitle`
-- 靜態網頁標題：`koolApp/src/jsMain/resources/index.html` 的 `<title>`。這一行不是 Kotlin，所以 `proj_name` 會另外改它。
+- About 第一行：`kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/AntSimUi.kt` 的 About 面板
+- JS 分頁標題：`kotlin/koolApp/src/jsMain/kotlin/com/neojou/myants/JsMain.kt` 在啟動時設定 `document.title = appTitle`
+- 靜態網頁標題：`kotlin/koolApp/src/jsMain/resources/index.html` 的 `<title>`。這一行不是 Kotlin，所以 `proj_name` 會另外改它。
 
 ## macOS 選單
 
-用 `./gradlew :koolApp:runDesktop` 啟動時，程式還沒包成 `.app`。視窗由 GLFW（Cocoa）建立，不是 AWT 視窗。視窗標題是 `appTitle`（顯示名稱加版號）。左上角的應用程式選單是另一個名字，只顯示 `AppVersion.APP_NAME`。
+在 `kotlin/` 下用 `./gradlew :koolApp:runDesktop` 啟動時，程式還沒包成 `.app`。視窗由 GLFW（Cocoa）建立，不是 AWT 視窗。視窗標題是 `appTitle`（顯示名稱加版號）。左上角的應用程式選單是另一個名字，只顯示 `AppVersion.APP_NAME`。
 
 GLFW 在 `glfwInit()` 建立選單時，會讀 main bundle 的 `CFBundleDisplayName`、`CFBundleName`、`CFBundleExecutable`，都沒有才用執行檔名稱。Gradle 啟動的是 JDK 的 `java`，所以選單原本會是 `java`，項目則是 `About java`、`Hide java`、`Quit java`。
 
-`koolApp/src/desktopMain/kotlin/com/neojou/myants/MacOsApplicationName.kt` 在視窗起來之後改這個選單，以及 `NSProcessInfo` 的行程名稱。名稱來源是 `AppVersion.APP_NAME`，所以 `./configure.sh proj_name` 會一併換掉選單。
+`kotlin/koolApp/src/desktopMain/kotlin/com/neojou/myants/MacOsApplicationName.kt` 在視窗起來之後改這個選單，以及 `NSProcessInfo` 的行程名稱。名稱來源是 `AppVersion.APP_NAME`，所以在 `kotlin/` 下執行 `./configure.sh proj_name` 會一併換掉選單。
 
 kool 在 macOS 上會把 AWT 設成 headless，所以沒有 `java.awt.Desktop.setAboutHandler`。系統選單的 About 仍是 macOS 標準面板，不是 app 裡的那個面板。它的名稱是 `AppVersion.APP_NAME`，版號是 `AppVersion.NAME`（例如 `0.2.0`），與 app 內 About 的版號相同。app 內的 About 在視窗左上角，第一行是專案名稱，第二行是 `Version` 加上版號。
 
-`koolApp/build.gradle.kts` 在 macOS 上為 desktop executable 加上這三個 JVM 參數：
+`kotlin/koolApp/build.gradle.kts` 在 macOS 上為 desktop executable 加上這三個 JVM 參數：
 
 - `-XstartOnFirstThread`。GLFW 必須跑在 macOS 主執行緒。
 - `-Dapple.awt.application.name`
@@ -55,6 +55,7 @@ kool 在 macOS 上會把 AWT 設成 headless，所以沒有 `java.awt.Desktop.se
 ## 用指令改名稱
 
 ```bash
+cd kotlin
 ./configure.sh proj_name "Stock Viewer"
 ./configure.sh proj_name MyApp
 ```
