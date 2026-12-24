@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### 新增
+- MoonBit 研究報告（#143 PR 3，PR #145）：把 MoonBit 研究報告原樣放入 `moonbit/docs/MoonBit月兔程式語言研究報告.md`，保留原中文檔名與 frontmatter，內容一字不改；根 `README.md` 的 MoonBit 項目與 `moonbit/README.md` 各加一個連到報告的連結（Refs #143）
 - GitHub Pages 部署自動化與 web 煙霧檢查（#51）：新增 `.github/workflows/pages.yml`，只在推 tag `v*.*.*` 或手動 `workflow_dispatch` 時執行（PR 與分支 push 不觸發）。流程為建置 `jsBrowserDistribution`、用 `scripts/pages-stamp-version.sh` 在產物 `index.html` 加 `<meta name="myants-version">` 與 `<meta name="myants-commit">` 並在產物根目錄寫 `version.json`（version、commit、ref、builtAt）、上傳並以 `actions/deploy-pages` 部署，最後用 `scripts/pages-smoke.sh` 檢查線上首頁、`koolApp.js`、`worker_black.glb`、`noto-sans-cjk.png` 與 `version.json` 的 commit，最多重試約 5 分鐘，仍不符則 job 失敗。tag 去掉 `v` 後與 `app.version` 不同時建置失敗。不改 `ci.yml`、repo 內 `index.html` 與任何版本；本 PR 不部署、不推 tag（Closes #51）
 - 量測腳本兵蟻選項（#127）：`docs/screenshots/84-rim/contour.py`、`91-night-rim/night.py`、`84-rim/rim.py`、`91-night-rim/rim.py`、`79-chitin/measure.py` 加 `--soldier`（兵蟻框 x485–599、y420–465；`night.py` 寬框 x480–600、y418–465、夜間頭前區 x583–598、y428–458；`measure.py` D1 換兵蟻框、D2 換 x605–680），`contour.py`、`night.py`、`rim.py` 另加獨立旗標 `--redhead`（遮罩併入紅色頭殼，R>1.8G 且 R>120）。`--soldier` 與 `--beetle` 同時出現時報錯（離開碼 2）。不帶選項時輸出與 main 相同。Artist 兵蟻 k0 圖提交在 `docs/screenshots/103-soldier/`，測試 `103-soldier/test_soldier.py`（Closes #127）
 - `specimenCaste=soldier` 與 `specimenRival=1` 同時指定時組合使用（#128）：蟻位放 colony 1 的第一隻兵蟻（caste 決定兵蟻型、rival 決定陣營），兵蟻保留自己的 sizeVar，步態取自 colony 0 的 specimen 蟻。只帶其中一個參數、或不帶參數時行為不變。瀏覽器 query 與桌面 CLI 兩條路徑各有測試（Closes #128）
