@@ -26,6 +26,9 @@ pub struct SurfaceSession {
   mut width : UInt32
   mut height : UInt32
   ns_view : UInt64
+  mut format : @wgpu.TextureFormat?
+  mut shader : @wgpu.ShaderModule?
+  mut pipeline : @wgpu.RenderPipeline?
 }
 
 ///|
@@ -53,6 +56,9 @@ pub fn SurfaceSession::attach(
       width: 0U,
       height: 0U,
       ns_view,
+      format: None,
+      shader: None,
+      pipeline: None,
     }
   } catch {
     err => raise explain("\{err}")
@@ -92,6 +98,7 @@ fn SurfaceSession::ensure(
         }
         self.width = w
         self.height = h
+        self.format = Some(format)
       }
       true
     }
@@ -136,6 +143,14 @@ fn SurfaceSession::draw_clear(
     color.b,
     color.a,
   )
+  self.ensure_pipeline()
+  match self.pipeline {
+    Some(pipeline) => {
+      pass.set_pipeline(pipeline)
+      pass.draw(3U, 1U, 0U, 0U)
+    }
+    None => ()
+  }
   pass.end()
   pass.release()
   let command = encoder.finish()
@@ -149,7 +164,30 @@ fn SurfaceSession::draw_clear(
 }
 
 ///|
+fn SurfaceSession::ensure_pipeline(self : SurfaceSession) -> Unit {
+  match (self.format, self.pipeline) {
+    (Some(format), None) => {
+      let shader = self.device.create_shader_module_wgsl(triangle_shader())
+      let pipeline = self.device.create_render_pipeline_color_format(
+        shader, format,
+      )
+      self.shader = Some(shader)
+      self.pipeline = Some(pipeline)
+    }
+    _ => ()
+  }
+}
+
+///|
 pub fn SurfaceSession::release(self : SurfaceSession) -> Unit {
+  match self.pipeline {
+    Some(pipeline) => pipeline.release()
+    None => ()
+  }
+  match self.shader {
+    Some(shader) => shader.release()
+    None => ()
+  }
   self.queue.release()
   self.device.release()
   self.adapter.release()

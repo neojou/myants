@@ -69,3 +69,12 @@
 - 正確寫法：提供 `NativeError::message`，呼叫 `err.message()`。依賴套件丟出的錯誤若已實作 `Show`，`"\{err}"` 仍然可以用。
 - 驗證方式：改 `moonlight/cmd/triangle/main.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
 - 是否已升級為規則：否
+
+### P-005 多行字串不能直接當函式的回傳值
+- 日期：2026-12-24
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：native
+- 症狀或錯誤訊息：`Using a multiline string directly, except in let bindings, FFI, or parentheses, is deprecated`（警告 0027）。`--deny-warn` 把這則警告當成錯誤。
+- 原本寫錯的地方：`pub fn triangle_shader() -> String { #|... }`，`#|` 直接當函式本體。
+- 正確寫法：先 `let source = #|...`，再 `source`。
+- 驗證方式：改 `moonlight/gpu/native/triangle.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
+- 是否已升級為規則：否

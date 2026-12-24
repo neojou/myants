@@ -21,4 +21,8 @@ test "native backend reports webgpu coordinates without a device" {
   assert_eq(color.g, green)
   assert_eq(color.b, blue)
   assert_eq(color.a, alpha)
+  let shader = @native.triangle_shader()
+  assert_eq(shader.contains("fn vs_main"), true)
+  assert_eq(shader.contains("0.0, -0.55"), true)
+  assert_eq(shader.contains("1.0, 0.55, 0.15"), true)
 }

@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M4a 完成。下一單元是 M4b（同一個視窗畫三角形，然後立方體）。
+- 狀態：M4b 的三角形已建置。下一個是 `cmd/cube`。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -33,6 +33,8 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - 視窗有建立：程序 `triangle.exe` 留在畫面上，視窗約 800×632。失敗路徑會在 60 次重畫後自己結束；這個程序一直停在事件迴圈，符合清畫面成功後等待關閉的路徑。標準輸出被管線緩衝，沒有看到 `present returned` 那一行。
   - **沒有核對像素。** 畫面是不是海綠色，要 Neo 看。
 
+- M4b 三角形（2026-12-24，這台 Mac）：`cmd/triangle` 在清畫面之後用 WGSL 畫一個 clip space 三角形。頂點在著色器裡，沒有 vertex buffer。尖端是 NDC Y `-0.55`（視窗上方），底邊 Y `0.45`，顏色 RGB(1, 0.55, 0.15)。`moon build --target native` 成功。測試仍不建立 device；多檢查著色器字串含 `vs_main` 與那兩個座標／顏色。像素仍等 Neo 看。
+
 ## 決策與理由
 
 - D1–D10 照 `docs/NOTES.md` §6 與已核准計畫。`preferred_target` 維持 `wasm`。
@@ -49,19 +51,19 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 已知問題
 
 - 清畫面程式的標準輸出在非終端機下會緩衝，背景執行時看不到 log。在終端機用下面的指令執行才看得到。
-- 新陷阱：P-003（`Int32::to_uint` 在 `--deny-warn` 下要改成 `reinterpret_as_uint`）、P-004（自己的 `suberror` 沒有 `Show`，不能寫進 `"\{err}"`）。
+- 新陷阱：P-003（`Int32::to_uint` 在 `--deny-warn` 下要改成 `reinterpret_as_uint`）、P-004（自己的 `suberror` 沒有 `Show`，不能寫進 `"\{err}"`）、P-005（多行字串要先綁到 `let`，不能直接當函式本體）。
 
 ## 下一步
 
-M4b：同一個 native 視窗先畫三角形，再畫立方體。啟動方式仍是下面這條。畫面由 Neo 看。
+M4b 剩下立方體：`cmd/cube`，用 `math` 的透視矩陣與一個帶深度的 pipeline。畫面由 Neo 看。
 
-啟動清畫面（在 `moonbit/`）：
+啟動三角形（在 `moonbit/`）：
 
 ```bash
 moon -C moonlight run cmd/triangle --target native
 ```
 
-預期：標題 moonlight、約 800×600 的視窗，清成海綠色 RGB(0.18, 0.62, 0.45)，alpha 1。關掉視窗就結束。終端機成功時會印 `present returned`。這份手記不把顏色當成已驗收。
+預期：標題 moonlight、約 800×600。背景海綠色 RGB(0.18, 0.62, 0.45)，中間一個橘色三角形 RGB(1, 0.55, 0.15)，尖端朝視窗上方。關掉視窗就結束。終端機成功時會印 `present returned`。這份手記不把顏色或幾何當成已驗收。
 
 ## 本次 commit 列表
 
@@ -75,4 +77,5 @@ moon -C moonlight run cmd/triangle --target native
 - `f96f388` Add cameras, lights, and instanced meshes
 - `f75e0e9` Add a GPU backend trait and a recording backend
 - `2532ac3` Collect sorted draw commands from a scene
-- M4a 的 native 清畫面、CI 的 Node.js 步驟，與此 handoff 更新在同一個 commit。
+- `1e748d5` Add a native clear-color window
+- 三角形繪製與此 handoff 更新在同一個 commit。

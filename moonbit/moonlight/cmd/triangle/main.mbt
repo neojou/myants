@@ -15,11 +15,11 @@ fn ClearApp::retry(
 ) -> Unit {
   self.retries = self.retries + 1
   if self.retries == 1 {
-    println("moonlight clear: waiting (\{reason})")
+    println("moonlight triangle: waiting (\{reason})")
   }
   if self.retries > 60 {
     println(
-      "moonlight clear: stopped after \{self.retries} attempts (\{reason})",
+      "moonlight triangle: stopped after \{self.retries} attempts (\{reason})",
     )
     event_loop.exit()
   } else {
@@ -48,7 +48,7 @@ fn ClearApp::draw(self : ClearApp, event_loop : @macos.ActiveEventLoop) -> Unit 
             if presented {
               if !self.presented {
                 println(
-                  "moonlight clear: present returned. Expected sea green RGB(0.18, 0.62, 0.45). Neo checks the pixels.",
+                  "moonlight triangle: present returned. Sea green RGB(0.18, 0.62, 0.45), orange triangle RGB(1, 0.55, 0.15), tip toward the top. Neo checks the pixels.",
                 )
                 self.presented = true
               }
@@ -78,7 +78,7 @@ pub impl @macos.ApplicationHandler for ClearApp with fn can_create_surfaces(
     .with_inner_size(@dpi.Size::from_logical(size))
   let window : @macos.Window? = Some(event_loop.try_create_window(attributes)) catch {
     err => {
-      println("moonlight clear: window: \{err}")
+      println("moonlight triangle: window: \{err}")
       event_loop.exit()
       None
     }
@@ -88,14 +88,14 @@ pub impl @macos.ApplicationHandler for ClearApp with fn can_create_surfaces(
     Some(created) => {
       let view = created.content_view_handle() catch {
         err => {
-          println("moonlight clear: view: \{err}")
+          println("moonlight triangle: view: \{err}")
           event_loop.exit()
           return
         }
       }
       let session = @native.SurfaceSession::attach(view) catch {
         err => {
-          println("moonlight clear: device: \{err.message()}")
+          println("moonlight triangle: device: \{err.message()}")
           event_loop.exit()
           return
         }
@@ -103,7 +103,7 @@ pub impl @macos.ApplicationHandler for ClearApp with fn can_create_surfaces(
       self.window = Some(created)
       self.session = Some(session)
       println(
-        "moonlight clear: window is open. Expected sea green RGB(0.18, 0.62, 0.45). Close the window to quit.",
+        "moonlight triangle: window is open. Sea green background, orange triangle with the tip toward the top. Close the window to quit.",
       )
       created.request_redraw()
     }
@@ -124,7 +124,7 @@ pub impl @macos.ApplicationHandler for ClearApp with fn window_event(
         None => ()
       }
       self.session = None
-      println("moonlight clear: closed")
+      println("moonlight triangle: closed")
       event_loop.exit()
     }
     SurfaceResized(_) =>
