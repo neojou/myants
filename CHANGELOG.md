@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### 新增
+- 量測腳本兵蟻選項（#127）：`docs/screenshots/84-rim/contour.py`、`91-night-rim/night.py`、`84-rim/rim.py`、`91-night-rim/rim.py`、`79-chitin/measure.py` 加 `--soldier`（兵蟻框 x485–599、y420–465；`night.py` 寬框 x480–600、y418–465、夜間頭前區 x583–598、y428–458；`measure.py` D1 換兵蟻框、D2 換 x605–680），`contour.py`、`night.py`、`rim.py` 另加獨立旗標 `--redhead`（遮罩併入紅色頭殼，R>1.8G 且 R>120）。`--soldier` 與 `--beetle` 同時出現時報錯（離開碼 2）。不帶選項時輸出與 main 相同。Artist 兵蟻 k0 圖提交在 `docs/screenshots/103-soldier/`，測試 `103-soldier/test_soldier.py`（Closes #127）
 - `specimenCaste=soldier` 與 `specimenRival=1` 同時指定時組合使用（#128）：蟻位放 colony 1 的第一隻兵蟻（caste 決定兵蟻型、rival 決定陣營），兵蟻保留自己的 sizeVar，步態取自 colony 0 的 specimen 蟻。只帶其中一個參數、或不帶參數時行為不變。瀏覽器 query 與桌面 CLI 兩條路徑各有測試（Closes #128）
 - 兵蟻 specimen 截圖構圖（#103 第一步，PR #125）：`shot=specimen`／`specimen-night` 加 `specimenCaste=soldier`（桌面 `--specimen-caste=soldier`），把蟻位上的工蟻換成 colony 0 的第一隻兵蟻（同位置、同朝向、同相機、同步態姿勢，兵蟻自己的 `sizeVar`，不改任何外觀）。不帶參數（或 `worker`）時畫面與 main 逐像素相同。構圖與重跑法寫在 `docs/screenshots/MEASURE.md` §11（含建置／serve、`shot_lock.py` 傳參、每次只拍一張與空白檢查、`cmpfps.py` 呼叫與預期輸出；兵蟻框 x485–599、y420–465 與夜間頭前區 x583–598、y428–458 依 Artist 定案寫入，合格帶見 ART_DIRECTION §6.8），headless 截圖與比對在 `docs/screenshots/103-soldier/`。`AppSession` 把 `specimenCaste` 接到 `ShotPose` 的路徑有單元測試。合格帶不變，等 Artist 量測後再定（Refs #103）
 
