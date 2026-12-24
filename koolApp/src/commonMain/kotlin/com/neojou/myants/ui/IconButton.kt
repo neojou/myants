@@ -9,33 +9,66 @@ import de.fabmax.kool.math.Vec2i
 import de.fabmax.kool.modules.ui2.*
 import de.fabmax.kool.pipeline.Texture2d
 import de.fabmax.kool.util.Color
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.coroutineContext
 
-/** Async-loaded HUD icon textures. Missing/failed assets stay absent and the button falls back to text. */
+/** HUD icon textures, loaded before the HUD is built (#92). Missing/failed assets stay absent and the button falls back to text. */
 object HudIcons {
     private const val TAG = "HudIcons"
     private const val RASTER_PX = 54 // 18dp x 3
+    /**
+     * How long [loadAll] waits at most. Normal loads finish well before this: headless web about 7-8 s after
+     * page open, desktop about 1.3-1.5 s. 20 s leaves margin for slow devices, while a hung SVG still lets the
+     * HUD appear (pending icons as text, swapped to icons when they finish).
+     */
+    const val LOAD_TIMEOUT_MS = 20_000L
     private val textures = mutableMapOf<String, Texture2d>()
     /** Bumped whenever a texture finishes loading, so UI recomposes. */
     val loadedCount = mutableStateOf(0)
 
     fun texture(path: String): Texture2d? = textures[path]
 
-    fun loadAll(scope: CoroutineScope) {
-        for (path in HudIcon.allAssetPaths()) {
-            scope.launch {
-                loadIcon(
-                    path,
-                    loader = { Assets.defaultLoader.loadTexture2d(it, resolveSize = Vec2i(RASTER_PX, RASTER_PX)) },
-                    onLoaded = { p, tex ->
-                        textures[p] = tex
-                        loadedCount.set(loadedCount.value + 1)
-                    },
-                )
-            }
+    /**
+     * Loads every HUD icon and returns after each one has loaded or failed, or after [timeoutMs] (#92).
+     * The HUD is built after this returns, so a button never draws its text fallback just because its
+     * icon is still loading. Loads run concurrently; kool's AssetLoader still limits parallel IO.
+     * A failed icon keeps the text fallback and writes one WARN, as before.
+     */
+    suspend fun <T> loadAll(
+        loader: suspend (String) -> Result<T>,
+        onLoaded: (String, T) -> Unit,
+        warn: (String) -> Unit = { MyLog.add(TAG, it, LogLevel.WARN) },
+        timeoutMs: Long = LOAD_TIMEOUT_MS,
+    ) {
+        // Loads run in a scope that is not a child of the caller, so the caller neither waits for them nor
+        // cancels them when it finishes: the timeout below only stops waiting. Pending loads keep running and
+        // still apply (or WARN) when they finish later. The caller's dispatcher is kept.
+        val loads = CoroutineScope(coroutineContext.minusKey(Job) + SupervisorJob())
+        val settled = CompletableDeferred<Unit>()
+        val jobs = HudIcon.allAssetPaths().map { path ->
+            loads.launch { loadIcon(path, loader, onLoaded, warn) }
         }
+        loads.launch {
+            jobs.joinAll()
+            settled.complete(Unit)
+        }
+        withTimeoutOrNull(timeoutMs) { settled.await() }
     }
+
+    /** Production entry: loads every HUD SVG through kool's asset loader (rasterized at 54 px). */
+    suspend fun loadAll() = loadAll(
+        loader = { Assets.defaultLoader.loadTexture2d(it, resolveSize = Vec2i(RASTER_PX, RASTER_PX)) },
+        onLoaded = { p, tex ->
+            textures[p] = tex
+            loadedCount.set(loadedCount.value + 1)
+        },
+    )
 
     /**
      * Loads one icon; on failure writes a WARN via [warn] and never throws, so the button keeps its text fallback.

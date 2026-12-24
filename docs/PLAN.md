@@ -43,6 +43,7 @@
 - #122 全域 UI 文字改 `onSurface`（Grok Bot Coder，2026-12-17，分支 `feat/122-onsurface-text`，PR 待 QE／Artist）：`applyControlRadius()` 把每個 `UiSurface` 的 kool `onBackground`（預設 `#DCF7FF`）換成 MyantsTheme `onSurface`（`#EEEEEE`），Analysis 內文、HUD、工具列標籤、面板標題、對話框與 tooltip 一起改；畫面中 `#DCF7FF` 為 0，文字對工具列底 12.21、面板底日 12.26／夜 14.41。量測與前後截圖在 `docs/screenshots/122-onsurface/`；ART_DIRECTION 不動。接著 #133（ComboBox 選取項，依 Artist 規格）。未合併。
 - #136 左上角 HUD 排版（Grok Bot Coder，2026-12-23，分支 `feat/136-hud-layout`，PR 待 QE／Artist）：依 Neo 決定改為標籤欄＋數值欄（左欄寬各語言執行期量）、每列第一個數字靠左（幀率、蛋白質、糖維持固定寬欄位靠左），族群列與蟻后年齡列後面的括號、分隔詞和單位字緊排，整段放在等於原保留位數總寬的固定寬容器內靠左（Neo 決定方案 A，依 Artist 緊排修法）、蛋白質與糖拆成兩列（HUD 5 行）、蟻后年齡秒數固定兩位，四種語言一起改；ART_DIRECTION §2 補一句「HUD 為標籤欄＋數值欄兩欄，數值欄內數字靠左」。量測與截圖在 `docs/screenshots/136-hud-layout/`。未合併。
 - #67 CJK 字型子集補「鍬」、Inspect 繁中改「鍬形蟲」（Grok Bot Coder，2026-12-23，分支 `feat/67-cjk-kuwagata`，PR 待 QE／Artist）：只在圖集空白處追加 U+936C，原 656 個 glyph 不變；日文、德文、英文名稱不變；重產步驟見 `docs/programming/cjk_font_subset.md`，截圖在 `docs/screenshots/67-kuwagata/`。
+- #92 HUD SVG 圖示偶發退回文字（Grok Bot Coder，2026-12-23，分支 `feat/92-hud-icon-load`，PR 待 QE）：根因是 HUD 在圖示非同步載入完成前就畫出，不是載入失敗；改為等所有圖示載入或失敗後才建立 UI。
 - 下一步：#47 依序合併：守門（#60）→ InspectRing 分派移到 session（#63）→ RenderState／RenderHost 介面（PR 已開，疊在 #63 上，允許清單已清空）→ 子渲染器物件（PR 已開，疊在 RenderState／RenderHost PR 上），皆不改行為；#13 與 milestone M5 仍開。巢穴 glTF 沒做。不 push main、不關 issue、不改版號。
 - 工作方式：`handoff.md` 第 0 節，以及 `docs/AI/How-To-Grok-build-one-AI-developing-approach.md`。
 
