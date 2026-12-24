@@ -1,0 +1,37 @@
+# PITFALLS：MoonBit 開發陷阱紀錄
+
+> 開工前先讀。只記已經用編譯或測試確認過的內容；推測要標「推測」。每條寫：症狀、原本寫錯的地方、正確寫法、驗證方式（附工具鏈版本）。
+> 同一個錯出現第二次時，把規則寫進 `moonbit/AGENTS.md` 或改成測試。工具鏈升級後重新檢查本檔。
+
+## 條目格式
+
+```markdown
+### P-00N 簡短標題
+- 日期：YYYY-MM-DD
+- 工具鏈：moonc vX.Y.Z（moon version --all 的輸出）／目標後端：wasm | wasm-gc | js | native
+- 症狀或錯誤訊息：（原文照貼）
+- 原本寫錯的地方：（AI 寫的程式片段或做法）
+- 正確寫法：
+- 驗證方式：（執行的指令與結果，或 .mbtx 腳本）
+- 是否已升級為規則：（否／已寫入 moonbit/AGENTS.md／已加測試：檔名）
+```
+
+## 已知、開工前要注意的事項（來自調查，非實際踩坑）
+
+### K-001 舊版 derive 與 Int 寫法
+- 症狀：編譯錯誤或棄用警告，提到 `derive` 或 `Int`。
+- 說明：2026-11-05 的 v0.10.19 把 `derive(...)` 改成屬性 `#derive(...)`，`Int`／`UInt` 改名 `Int32`／`UInt32`（[Updates 2026-11-05](https://www.moonbitlang.com/updates)）。
+- 正確寫法：以本機編譯器訊息為準；可先試 `moon fmt`。
+
+### K-002 `extern "C"` 不能用在 wasm 後端
+- 症狀（本機實測，moonc v1.0.0-rc3，Linux）：`extern "C" is unsupported in wasm backend.`
+- 說明：`Milky2018/wgpu_mbt` 的原始碼限定 native，在 `moon test --target wasm` 會出現上述錯誤。
+- 影響：依賴 C FFI 的繪圖套件只能在 native 使用；跨目標的核心層不能直接依賴它們。
+
+### K-003 `moon info` 會產生新檔
+- 症狀：在乾淨的 moonlight 範本執行 `moon info` 後，`git status` 出現未追蹤的 `pkg.generated.mbti`、`cmd/main/pkg.generated.mbti`（本機實測）。
+- 做法：確認差異後把它們納入 commit。
+
+## 實際踩坑紀錄
+
+（從 P-001 開始新增）
