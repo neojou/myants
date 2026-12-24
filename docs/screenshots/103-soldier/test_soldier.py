@@ -60,13 +60,13 @@ class SoldierContourTests(unittest.TestCase):
     def test_night_soldier_body_standard_mask(self):
         out = ok(self, CONTOUR, K0N, "--soldier", "--mask", K0, "--body", NIGHTIMG)
         self.assertEqual(
-            nums(r"thinGain=([\d.]+).*edgeGain=([\d.]+) interiorGain=([\d.]+).*interiorMeanGain=([\d.]+)", out),
+            nums(r"thinGainOld=([\d.]+).*edgeGain=([\d.]+) interiorGain=([\d.]+).*interiorMeanGain=([\d.]+)", out),
             ("1.003", "2.554", "1.145", "1.375"), msg=out)
 
     def test_night_soldier_body_redhead(self):
         out = ok(self, CONTOUR, K0N, "--soldier", "--mask", K0, "--body", "--redhead", NIGHTIMG)
         self.assertEqual(
-            nums(r"thinGain=([\d.]+).*edgeGain=([\d.]+) interiorGain=([\d.]+).*interiorMeanGain=([\d.]+)", out),
+            nums(r"thinGainOld=([\d.]+).*edgeGain=([\d.]+) interiorGain=([\d.]+).*interiorMeanGain=([\d.]+)", out),
             ("1.009", "3.257", "1.419", "1.209"), msg=out)
 
     def test_redhead_flag_order_does_not_matter(self):
@@ -78,8 +78,9 @@ class SoldierContourTests(unittest.TestCase):
 class SoldierNightTests(unittest.TestCase):
     def test_night_soldier_box_zone_and_n4(self):
         out = ok(self, NIGHT, K0, K0N, "--soldier", NIGHTIMG)
-        self.assertRegex(out, r"thinGain\(box\)=1\.003 \[n=211\]", msg=out)
-        self.assertRegex(out, r"thinGain\(wide\)=1\.003 \[n=211\]", msg=out)
+        # Artist 的 night_soldier.py 是 #107 之前的版本，印的是「中位數比值」；現行 night.py 把它印在 thinGainOld。
+        self.assertRegex(out, r"thinGain\(box\)=[\d.]+ \[n=211\] thinGainOld\(box\)=1\.003", msg=out)
+        self.assertRegex(out, r"thinGain\(wide\)=[\d.]+ \[n=211\] thinGainOld\(wide\)=1\.003", msg=out)
         self.assertRegex(out, r"zone>=3:1 0 \(k0 0\)", msg=out)
         self.assertRegex(out, r"Δ\(B-R\)=\+12\.5 B/R=1\.13", msg=out)
         self.assertRegex(out, r"bandTop15 .*B-R=-2\.0", msg=out)
@@ -133,7 +134,7 @@ class SoldierNightTests(unittest.TestCase):
 
     def test_night_soldier_redhead_merges_red_head(self):
         out = ok(self, NIGHT, K0, K0N, "--soldier", "--redhead", NIGHTIMG)
-        self.assertRegex(out, r"thinGain\(box\)=1\.009 \[n=180\]", msg=out)
+        self.assertRegex(out, r"thinGain\(box\)=[\d.]+ \[n=180\] thinGainOld\(box\)=1\.009", msg=out)
 
 
 class SoldierRimTests(unittest.TestCase):
