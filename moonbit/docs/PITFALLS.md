@@ -51,3 +51,21 @@
 - 正確寫法：`fn expect_vec3(...) -> Unit raise { assert_eq(...) }`
 - 驗證方式：改 `moonlight/math/math_test.mbt` 後，`moon -C moonlight test --target all` 通過（9 個測試 × 4 個目標）。
 - 是否已升級為規則：否
+
+### P-003 `Int32::to_uint` 在 `--deny-warn` 下會失敗
+- 日期：2026-12-24
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：native
+- 症狀或錯誤訊息：`Error Warning (deprecated): Use reinterpret_as_uint instead`（警告 0020）。`--deny-warn` 把這則警告當成錯誤。
+- 原本寫錯的地方：正數 `Int32` 用 `value.to_uint()` 轉成 `UInt`。
+- 正確寫法：先排除 `<= 0`，再寫 `value.reinterpret_as_uint()`。`moon fmt` 會把欄位上的 `UInt` 改成 `UInt32`。
+- 驗證方式：改 `moonlight/gpu/native/session.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
+- 是否已升級為規則：否
+
+### P-004 自己的 `suberror` 不能直接插進字串
+- 日期：2026-12-24
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：native
+- 症狀或錯誤訊息：`Type ...NativeError does not implement trait Show: no impl is defined`（錯誤 4018），出現在 `"\{err}"`。
+- 原本寫錯的地方：`println("... \{err}")`，`err` 是自己宣告的 `suberror NativeError`。
+- 正確寫法：提供 `NativeError::message`，呼叫 `err.message()`。依賴套件丟出的錯誤若已實作 `Show`，`"\{err}"` 仍然可以用。
+- 驗證方式：改 `moonlight/cmd/triangle/main.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
+- 是否已升級為規則：否

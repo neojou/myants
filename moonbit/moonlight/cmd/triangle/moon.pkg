@@ -1,0 +1,14 @@
+import {
+  "neojou/moonlight/gpu/native",
+  "Milky2018/window/core",
+  "Milky2018/window/dpi",
+  "Milky2018/window/macos",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")
+
+options(
+  targets: { "main.mbt": [ "native" ] },
+)

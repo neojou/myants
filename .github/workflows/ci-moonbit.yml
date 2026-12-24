@@ -35,6 +35,14 @@ jobs:
           grep -q "moonc v1.0.0-rc3" /tmp/moon-version.txt
           grep -q "moon 0.1.20261218" /tmp/moon-version.txt
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch MoonBit dependencies
+        run: moon -C moonbit/moonlight update
+
       - name: Check
         run: moon -C moonbit/moonlight check --target all --deny-warn
 

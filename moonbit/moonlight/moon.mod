@@ -24,3 +24,8 @@ keywords = [ ]
 preferred_target = "wasm"
 
 description = ""
+
+import {
+  "Milky2018/wgpu_mbt@0.16.2",
+  "Milky2018/window@0.6.2",
+}
