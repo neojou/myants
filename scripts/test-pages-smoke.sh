@@ -86,5 +86,27 @@ check "首頁不含 koolApp.js"              fail "http://127.0.0.1:$((P+7))/" "
 check "伺服器不存在"                     fail "http://127.0.0.1:$((P+8))/" "$SHA"
 check "沒給預期 commit"                  fail "http://127.0.0.1:$P/"
 
+# 重試：伺服器前幾次對 version.json 回 404（模擬 Pages 尚未更新），之後才正常
+cat > "$WORK/flaky.py" <<'PY'
+import http.server, functools, sys
+root, port = sys.argv[1], int(sys.argv[2])
+state = {"n": 0}
+class H(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split("?")[0] == "/version.json":
+            state["n"] += 1
+            if state["n"] <= 2:
+                self.send_error(404)
+                return
+        super().do_GET()
+    def log_message(self, *a):
+        pass
+http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(H, directory=root)).serve_forever()
+PY
+python3 "$WORK/flaky.py" "$SITE" $((P+9)) > /dev/null 2>&1 &
+PIDS+=($!)
+for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$((P+9))/" && break; sleep 0.1; done
+ATT=5 check "先失敗後成功（重試）"              ok   "http://127.0.0.1:$((P+9))/" "$SHA"
+
 echo "結果：PASS=$pass FAIL=$fail"
 [ $fail -eq 0 ]
