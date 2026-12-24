@@ -18,6 +18,7 @@ pub struct Mesh {
   indices : Array[Int32]
   instances : Array[Instance]
   cast_shadow : Bool
+  transparent : Bool
 }
 
 ///|
@@ -26,11 +27,17 @@ pub fn Mesh::new(
   indices : Array[Int32],
   instances : Array[Instance],
   cast_shadow : Bool,
+  transparent : Bool,
 ) -> Mesh {
-  { vertices, indices, instances, cast_shadow, }
+  { vertices, indices, instances, cast_shadow, transparent, }
 }
 
 ///|
 pub fn Mesh::instance_count(self : Mesh) -> Int32 {
   self.instances.length()
+}
+
+///|
+pub fn Mesh::is_transparent(self : Mesh) -> Bool {
+  self.transparent
 }

@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M2 完成。下一單元是 M3a（`gpu` 介面與記錄後端）。
+- 狀態：M3 完成。下一單元是 M4a（評估 `wgpu_mbt` 與 `window`，清畫面）。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -37,9 +37,24 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 
 - M2 驗收：`moon test --target all` 為 15 個測試、四個目標全過。場景圖用整數 id。正交相機可關掉 keep-aspect，投影與 `math` 的正交矩陣一致。
 
+- M3 驗收：`moon test --target all` 為 17 個測試、四個目標全過。記錄後端的座標是 Y 由上到下、深度 0..1。`collect` 略過隱藏節點、保留它的可見子節點，透明物體依世界 Z 由遠到近。
+
 ## 下一步
 
-M3a：`gpu` 的 Backend 介面與記錄後端。不開視窗、不連 GPU。
+M4a：在這台 Mac 上評估 `Milky2018/wgpu_mbt@0.16.2` 與 `Milky2018/window@0.6.2`。目標是 `moon build --target native` 能做出視窗、surface、清畫面。失敗則不提交相依，停下來報告。
+
+## 本次 commit 列表
+
+起點 `97582b5`。
+
+- `291fb77` Add MoonBit baseline docs and empty package interfaces
+- `d2639a7` Add MoonBit CI workflow for moonlight
+- `4bd9d84` Add column-major vectors, matrices, and projections
+- `42bbb70` Add quaternions, rays, and axis-aligned bounds
+- `3ebd2e3` Add a scene graph with parent-child world matrices
+- `f96f388` Add cameras, lights, and instanced meshes
+- `f75e0e9` Add a GPU backend trait and a recording backend
+- M3b 的繪製命令收集與此 handoff 更新在同一個 commit。
 
 ## 本次 commit 列表
 

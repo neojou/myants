@@ -1,0 +1,9 @@
+import {
+  "neojou/moonlight/gpu",
+  "neojou/moonlight/scene",
+}
+
+import {
+  "neojou/moonlight/math",
+  "neojou/moonlight/scene",
+} for "test"

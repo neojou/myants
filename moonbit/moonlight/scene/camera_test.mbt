@@ -69,6 +69,7 @@ test "scene stores a camera, lights, and mesh instances" {
       },
     ],
     true,
+    false,
   )
   let id = scene.add(scene.root(), "ants")
   scene.set_mesh(id, mesh)

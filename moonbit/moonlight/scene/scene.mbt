@@ -102,6 +102,16 @@ pub fn Scene::name(self : Scene, id : Int32) -> String {
 }
 
 ///|
+pub fn Scene::child_count(self : Scene, id : Int32) -> Int32 {
+  self.nodes[id].children.length()
+}
+
+///|
+pub fn Scene::child(self : Scene, id : Int32, index : Int32) -> Int32 {
+  self.nodes[id].children[index]
+}
+
+///|
 /// `None` for the root.
 pub fn Scene::parent(self : Scene, id : Int32) -> Int32? {
   let parent = self.nodes[id].parent

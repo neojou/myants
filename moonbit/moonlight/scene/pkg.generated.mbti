@@ -48,9 +48,11 @@ pub struct Mesh {
   indices : Array[Int32]
   instances : Array[Instance]
   cast_shadow : Bool
+  transparent : Bool
 }
 pub fn Mesh::instance_count(Self) -> Int32
-pub fn Mesh::new(Array[Vertex], Array[Int32], Array[Instance], Bool) -> Self
+pub fn Mesh::is_transparent(Self) -> Bool
+pub fn Mesh::new(Array[Vertex], Array[Int32], Array[Instance], Bool, Bool) -> Self
 
 type NodeRec
 
@@ -89,6 +91,8 @@ pub struct Scene {
 pub fn Scene::add(Self, Int32, String) -> Int32
 pub fn Scene::add_light(Self, Light) -> Unit
 pub fn Scene::camera(Self) -> Camera
+pub fn Scene::child(Self, Int32, Int32) -> Int32
+pub fn Scene::child_count(Self, Int32) -> Int32
 pub fn Scene::clear_color(Self) -> @math.Vec4
 pub fn Scene::light(Self, Int32) -> Light
 pub fn Scene::light_count(Self) -> Int32
