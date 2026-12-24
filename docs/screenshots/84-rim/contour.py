@@ -1,5 +1,5 @@
 # contour.py — #84 輪廓對比（MEASURE.md §4）：同構圖、同 seed 的 k=0 圖與開啟可讀性層的圖逐框比較。
-# 用法：python3 contour.py K0.png [--beetle] [--r N] [--mask MASK.png] [--body] IMG.png ...
+# 用法：python3 contour.py K0.png [--beetle | --soldier] [--redhead] [--r N] [--mask MASK.png] [--body] IMG.png ...
 #   --mask（#91 夜間用）：遮罩與輪廓帶改由 MASK.png（同構圖的正午 k=0 圖）決定，亮度仍比 K0 與 IMG。
 #   夜間地面太暗（L≈0.012），「L < 0.5×地面」在夜圖上選不到蟲體像素（遮罩為空），所以夜間要借正午 k=0 的幾何。
 #   構圖凍結（#83：specimen 與 specimen-night 相機、蟲位、姿勢相同），兩張的剪影像素位置一致。不加 --mask 時行為不變。
@@ -7,6 +7,10 @@
 #   輪廓帶＝本體 − 本體侵蝕 r px，內部＝本體侵蝕 r px（同 Artist nband.py）。另印細結構（遮罩 − 本體）的逐像素增益中位數 thinGain（L_IMG/L_K0 的中位）、舊的「中位數比值」thinGainOld，以及 thinLifted>1.05=N/n（逐像素增益 >1.05 的像素數／總數；中位數對少於一半被抬亮不敏感，#107 Artist）。
 #   不加 --body 時行為不變。
 #   specimen 圖量蟻（框 x505–600、y420–470）；--beetle 圖量甲蟲（框 x615–695、y422–462）。
+#   --soldier（#127 兵蟻）：框換兵蟻框 x485–599、y420–465（numpy [420:466, 485:600]），其餘算法不變；標籤印 soldier。
+#   --redhead（#127，獨立旗標）：遮罩另外併入紅色頭殼（同 rim.py 瓢蟲殼判法：遮罩圖框內 R>1.8G 且 R>120），
+#   之後的 opening／侵蝕照舊。--soldier 不自動併入紅頭（Artist #125 的 night.py、rim.py 數字是標準遮罩）。
+#   --soldier 與 --beetle 同時出現時報錯（stderr，離開碼 2）。不加這些選項時行為不變。
 # 遮罩：k=0 圖固定框內 L < 0.5 × k=0 地面中位 L（地面框 x700–740、y470–500）。只由 k=0 圖決定，兩張圖用同一組像素。
 # 輪廓帶 edge = 遮罩 − 遮罩侵蝕 r px（預設 r=2；框邊視為遮罩內，不算輪廓）；本體內部 interior = 侵蝕後的遮罩。
 # L = WCAG 相對亮度（sRGB→線性，0.2126R+0.7152G+0.0722B），與 79-chitin/measure.py 相同。
@@ -20,6 +24,7 @@ from scipy.ndimage import binary_erosion, binary_opening
 
 ANT = (slice(420, 470), slice(505, 600))
 BEETLE = (slice(422, 462), slice(615, 695))
+SOLDIER = (slice(420, 466), slice(485, 600))
 GROUND = (slice(470, 500), slice(700, 740))
 
 
@@ -51,10 +56,17 @@ def load(f):
     return np.asarray(Image.open(f).convert('RGB')).astype(float)
 
 
-def bands(k0, box, r, ref=None, body=False):
+def red_head(rgb):
+    # 紅色頭殼（同 rim.py 瓢蟲殼判法）。
+    return (rgb[..., 0] > 1.8 * rgb[..., 1]) & (rgb[..., 0] > 120)
+
+
+def bands(k0, box, r, ref=None, body=False, redhead=False):
     lb = lum(k0[box])
     ref = k0 if ref is None else ref
     mask = lum(ref[box]) < 0.5 * np.median(lum(ref[GROUND]))
+    if redhead:
+        mask = mask | red_head(ref[box])
     if not body:
         inner = binary_erosion(mask, iterations=r, border_value=1)
         return lb, mask & ~inner, inner, None
@@ -63,8 +75,8 @@ def bands(k0, box, r, ref=None, body=False):
     return lb, core & ~inner, inner, mask & ~core
 
 
-def gains(k0, img, box, r, ref=None, body=False):
-    lb, edge, inner, thin = bands(k0, box, r, ref, body)
+def gains(k0, img, box, r, ref=None, body=False, redhead=False):
+    lb, edge, inner, thin = bands(k0, box, r, ref, body, redhead)
     li = lum(img[box])
     changed = np.abs(li - lb) > 0.002
     extra = {}
@@ -84,7 +96,12 @@ def gains(k0, img, box, r, ref=None, body=False):
 
 def main(argv):
     beetle = '--beetle' in argv
-    argv = [a for a in argv if a != '--beetle']
+    soldier = '--soldier' in argv
+    redhead = '--redhead' in argv
+    if soldier and beetle:
+        print('contour.py: --soldier 與 --beetle 不能同時使用', file=sys.stderr)
+        sys.exit(2)
+    argv = [a for a in argv if a not in ('--beetle', '--soldier', '--redhead')]
     r = 2
     if '--r' in argv:
         i = argv.index('--r')
@@ -98,12 +115,13 @@ def main(argv):
     body = '--body' in argv
     argv = [a for a in argv if a != '--body']
     k0 = load(argv[0])
-    box = BEETLE if beetle else ANT
+    box = SOLDIER if soldier else (BEETLE if beetle else ANT)
+    label = 'soldier' if soldier else ('beetle' if beetle else 'ant')
     for f in argv[1:]:
-        g = gains(k0, load(f), box, r, ref, body)
+        g = gains(k0, load(f), box, r, ref, body, redhead)
         tag = (f" body thinPx={g['thinPx']} thinGain={g['thinGain']:.3f} thinGainOld={g['thinGainOld']:.3f} "
                f"thinLifted>1.05={g['thinLifted']}/{g['thinN']}") if body else ''
-        print(f"{f}: {'beetle' if beetle else 'ant'} r={r}{tag} edgePx={g['edgePx']} innerPx={g['innerPx']} "
+        print(f"{f}: {label} r={r}{tag} edgePx={g['edgePx']} innerPx={g['innerPx']} "
               f"edgeGain={g['edgeGain']:.3f} interiorGain={g['interiorGain']:.3f} "
               f"edgeMeanGain={g['edgeMeanGain']:.3f} interiorMeanGain={g['interiorMeanGain']:.3f} "
               f"changedInEdge%={g['changedInEdge']:.1f}")
