@@ -41,7 +41,7 @@ fetch() {
 
 is_html() { # 內容看起來是 HTML（忽略開頭空白與 BOM）
   local head
-  head=$(head -c 512 "$TMP/body" | sed '1s/^\xEF\xBB\xBF//' | tr -d '[:space:]' | tr 'A-Z' 'a-z')
+  head=$(head -c 512 "$TMP/body" | tr -d '\000' | sed '1s/^\xEF\xBB\xBF//' | tr -d '[:space:]' | tr 'A-Z' 'a-z')
   case "$head" in '<!doctypehtml'*|'<html'*) return 0 ;; esac
   case "$CTYPE" in text/html*) return 0 ;; esac
   return 1

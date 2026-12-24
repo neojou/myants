@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # scripts/pages-smoke.sh 的本機測試（#51）。
 # 用本機靜態伺服器服務一份假的部署產物，逐一檢查煙霧腳本在正常情況成功、在各種異常情況以非 0 結束。
-# 用法：scripts/test-pages-smoke.sh [port]   （預設 port 18919；絕不用 8782）
+# 用法：scripts/test-pages-smoke.sh [起始 port]   （預設 18928，會用到起始 port 起連續 10 個；絕不用 8782）
 set -uo pipefail
 cd "$(dirname "$0")/.."
 SMOKE=scripts/pages-smoke.sh
-PORT=${1:-18919}
+PORT=${1:-18928}
 SHA=0123456789abcdef0123456789abcdef01234567
 WORK=$(mktemp -d)
 PIDS=()
@@ -31,8 +31,9 @@ mk nojs;    sed -i 's#<script src="koolApp.js"></script>##' "$WORK/nojs/index.ht
 mk glbhtml; printf '<!DOCTYPE html><html><body>not found</body></html>' > "$WORK/glbhtml/assets/models/ants/worker_black.glb"
 mk fonttxt; : # 字型以 text/plain 回應，由伺服器處理
 
-serve() { # serve <dir> <port> [extra python args]
-  local dir=$1 port=$2; shift 2
+serve() { # serve <dir> <port>
+  local dir=$1 port=$2
+  if curl -s -o /dev/null "http://127.0.0.1:$port/"; then echo "port $port 已被占用，請換起始 port" >&2; exit 2; fi
   python3 "$WORK/serve.py" "$dir" "$port" "$@" > "$WORK/server-$port.log" 2>&1 &
   PIDS+=($!)
   for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$port/" && return 0; sleep 0.1; done
