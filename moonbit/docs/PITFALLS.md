@@ -34,4 +34,20 @@
 
 ## 實際踩坑紀錄
 
-（從 P-001 開始新增）
+### P-001 沒有標型別的 `1.0` 是 Double
+- 日期：2026-12-24
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：wasm（`moon check --target wasm --deny-warn`）
+- 症狀或錯誤訊息：`Expr Type Mismatch has type : Float wanted : Double`，出現在 `1.0 / some_float`。
+- 原本寫錯的地方：`let f = 1.0 / @stdmath.tanf(fovy_rad / 2.0)`。回傳型別已經是 `Float` 的函式呼叫，除數卻被沒標註的 `1.0` 拉成 `Double`。
+- 正確寫法：先寫 `let one : Float = 1.0`，再用 `one` 做運算。預期型別已經是 `Float` 的參數位置（例如結構欄位、`Vec3::scale` 的參數）可以直接寫 `1.0`。
+- 驗證方式：改寫 `moonlight/math/project.mbt` 後，`moon -C moonlight check --target all --deny-warn` 通過。
+- 是否已升級為規則：否
+
+### P-002 測試輔助函式呼叫 `assert_eq` 要宣告 `raise`
+- 日期：2026-12-24
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：wasm
+- 症狀或錯誤訊息：`Function with error can only be used inside a function with error types in its signature.`
+- 原本寫錯的地方：`fn expect_vec3(...) -> Unit { assert_eq(...) }`。`test` 區塊可以呼叫會丟錯誤的 `assert_eq`，普通函式不行。
+- 正確寫法：`fn expect_vec3(...) -> Unit raise { assert_eq(...) }`
+- 驗證方式：改 `moonlight/math/math_test.mbt` 後，`moon -C moonlight test --target all` 通過（9 個測試 × 4 個目標）。
+- 是否已升級為規則：否
