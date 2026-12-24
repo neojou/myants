@@ -1,0 +1,24 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/gpu/record"
+
+import {
+  "neojou/moonlight/gpu",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct RecordBackend {
+  commands : Array[@gpu.Command]
+}
+pub fn RecordBackend::command(Self, Int32) -> @gpu.Command
+pub fn RecordBackend::command_count(Self) -> Int32
+pub fn RecordBackend::new() -> Self
+pub fn RecordBackend::submit(Self, @gpu.Command) -> Unit
+pub impl @gpu.Backend for RecordBackend
+
+// Type aliases
+
+// Traits

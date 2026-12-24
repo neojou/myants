@@ -1,0 +1,41 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/gpu"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub enum Command {
+  Begin(String)
+  Draw(String, Int32, Bool)
+  End
+}
+pub fn Command::begin(String) -> Self
+pub fn Command::draw(String, Int32, Bool) -> Self
+pub fn Command::end() -> Self
+
+pub enum DepthSpan {
+  ZeroToOne
+  NegativeOneToOne
+}
+
+pub(all) struct DeviceCoordinates {
+  y : NdcY
+  depth : DepthSpan
+}
+pub fn DeviceCoordinates::webgpu() -> Self
+
+pub enum NdcY {
+  TopToBottom
+  BottomToTop
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Backend {
+  fn name(Self) -> String
+  fn supports_compute(Self) -> Bool
+  fn coordinates(Self) -> DeviceCoordinates
+}
