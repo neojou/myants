@@ -109,7 +109,7 @@ M3 已在 origin 的 v0.16.0（642f082）。順序與範圍在 `handoff.md` 第 
 4. PM 留言、issue、PR 標題以 `[PM]` 開頭；其他角色用 `[CI]`/`[Coder]`/`[QE]`/`[Artist]`。
 5. 決策紀錄見 `docs/adr/`。
 6. 每個 PR 都要更新 `CHANGELOG.md` 的 `Unreleased` 區（附 PR 編號）。
-7. 每個 milestone 的最後一個 PR 是 release PR：`./configure.sh version x.y.z`，標題 `chore(release): vX.Y.Z`。
+7. 每個 milestone 的最後一個 PR 是 release PR：在 `kotlin/` 下執行 `./configure.sh version x.y.z`，標題 `chore(release): vX.Y.Z`。
 8. Neo 合併 release PR 後，由 PM 在該 merge commit 建 tag `vX.Y.Z` 與 GitHub Release（內容取自 CHANGELOG；Neo 也可自己打）。版本規則見 ADR 0003（提議中）。
 
 ## 不要動
@@ -117,7 +117,7 @@ M3 已在 origin 的 v0.16.0（642f082）。順序與範圍在 `handoff.md` 第 
 - `com.neojou.myants.sim` 的行為。`HeadlessInvariantsTest` 黃金值不變：種子 12345，1000 tick 為 pop 21、sugar 673、protein 238、queenEnergy 2201、extraChambers 2；2500 tick 為 pop 23、sugar 711、protein 204、queenEnergy 2242。
 - kool 0.19.0、Kotlin、Gradle、JDK 的版本。不加 wasm、不加 Compose。
 - 介面語言是設定：English／繁體中文／日本語／Deutsch，預設 English。舊檔沒有 `language` 時用 English。切換不重建世界。可見文字跟所選語言走；MIT 授權行保持英文。不要改回「只能英德混用」。
-- 版本只透過 `./configure.sh version` 改。
+- 版本只透過在 `kotlin/` 下執行 `./configure.sh version` 改。
 - 第一人稱與任何會寫回 sim 的玩家操作，直到出現在 Next。
 
 ## Traps
@@ -127,7 +127,7 @@ M3 已在 origin 的 v0.16.0（642f082）。順序與範圍在 `handoff.md` 第 
 - 費洛蒙寫回用 `(arr[i].toDouble() * decay).toFloat()`，對齊 JS Float32 存回。不要寫 `arr[i] *= decay.toFloat()`。
 - 正交地面拾取用 `OrthoGround`（`TopDownCamera.screenToGround`）。kool 0.19 的 `unProjectScreen` 在這台正交相機上會算出 NaN，寫進 `camX`/`camY` 後延遲光照會整片黑。
 - 3D 巢穴不要改回 `OffscreenPass2d` 顏色貼圖。MoltenVK 上該貼圖取樣是黑；現在直接畫在 present 場景右側 26%。Unlit 要 `LinearToSrgb`。
-- `classloaderAssetPath` 留空。設成 `assets` 會讓內建 Fira 字型路徑壞掉，桌面 UI 沒有字。模型放 `koolApp/assets/`。
+- `classloaderAssetPath` 留空。設成 `assets` 會讓內建 Fira 字型路徑壞掉，桌面 UI 沒有字。模型放 `kotlin/koolApp/assets/`。
 - Mac 預設 Vulkan。`--backend=gl` 不是預設。Bloom 只在 compute shaders 可用且後端是 Vulkan 或 WebGPU 時開。
 - glTF 覆蓋室外工蟻、兵蟻、蚜蟲、其餘五種昆蟲、糖、蛋白、小石、落葉、時鐘石，以及左側的三葉草。缺檔要退回程序網格並寫 log，不能讓啟動失敗。
 - 渲染不得呼叫 sim 的 `Rng`。裝飾用 `kotlin.random.Random`。

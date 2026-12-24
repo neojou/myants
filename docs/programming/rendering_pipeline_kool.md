@@ -99,7 +99,7 @@ Scene "ui"（ui2）: HUD、工具列、面板、巢穴 Image（顯示 NestRender
 | Vulkan compute | `computeShaders = device.computeQueue == device.graphicsQueue` `KD/pipeline/backend/vk/RenderBackendVk.kt:76` | 已查證；Apple GPU 推測為 true |
 | GL 退路 | `KoolConfigJvm(renderBackend = RenderBackendGl)` 可編譯（`feasibility_trial/Trial3dDesktop.kt`）。但 macOS 預設 context 2.1、kool 要 ≥ 3.3（`GlImpl.kt:379`），且沒設 core-profile hint → **在 Mac 上大概率啟動失敗**；Linux/Windows 可用 | 已編譯；Mac 行為推測 |
 | GL compute | GL 後端把 `computeShaders = true` 寫死（`RenderBackendGlImpl.kt:62`），實際需 GL 4.3（`GlImpl.kt:306`）→ 不能只看 features，GL 後端一律關 bloom | 已查證 |
-| `-XstartOnFirstThread` | myants `koolApp/build.gradle.kts` 在 macOS 已加 | 已查證 |
+| `-XstartOnFirstThread` | myants `kotlin/koolApp/build.gradle.kts` 在 macOS 已加 | 已查證 |
 | AWT headless | kool 在 macOS 設 `java.awt.headless=true`（`KD/platform/glfw/GlfwWindowSubsystem.kt:73-78`）→ 不能用 AWT 視窗/對話框；`BufferedImage`、`ImageIO`、字型光柵化可用（推測）| 已查證 / 推測 |
 | JS | 預設 `RenderBackendWebGpu`，`useWebGlFallback` 時退 WebGL2（`jsMain/.../platform/JsContext.kt:49-51`）；WebGL2 無 compute → 無 bloom | 已查證 |
 

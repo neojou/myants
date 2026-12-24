@@ -67,7 +67,7 @@ git checkout feat/52-gltf-fallback-fps   # 合併後改用 main
 ```sh
 rm -f /tmp/myants-frames.txt
 MYANTS_FRAME_LOG=/tmp/myants-frames.txt MYANTS_LOCK_QUALITY=1 \
-  ./gradlew :koolApp:runDesktop --args="quality=medium seed=12345"
+  (cd kotlin && ./gradlew :koolApp:runDesktop --args="quality=medium seed=12345")
 # 視窗出現後不要操作，預設相機、自動運鏡開著，等 80 秒以上再關視窗
 python3 docs/perf/frames_to_fps.py /tmp/myants-frames.txt 10 60
 ```
@@ -77,8 +77,8 @@ python3 docs/perf/frames_to_fps.py /tmp/myants-frames.txt 10 60
 ### 3. Web（本機 Chrome，用 GPU）
 
 ```sh
-./gradlew :koolApp:jsBrowserDistribution
-(cd koolApp/build/dist/js/productionExecutable && python3 -m http.server 8831) &
+(cd kotlin && ./gradlew :koolApp:jsBrowserDistribution)
+(cd kotlin/koolApp/build/dist/js/productionExecutable && python3 -m http.server 8831) &
 python3 -m venv .venv && source .venv/bin/activate   # 用 venv，避開 PEP 668 的 externally-managed-environment
 pip install playwright && python -m playwright install chromium
 python docs/perf/fps_web.py 8831 gpu_chrome "&lockQuality=1" \

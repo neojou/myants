@@ -8,7 +8,7 @@
 
 - 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把鍬形蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。兵蟻量測加 `specimenCaste=soldier`（見 §11）。
 - 環境：Playwright 加 Chrome headless（swiftshader）、1600×900、seed=12345、quality=medium。
-- 建置與伺服：先在 repo 根目錄跑 `./gradlew jsBrowserDistribution`，再用 HTTP 伺服開出 `koolApp/build/dist/js/productionExecutable`（例如 `python3 -m http.server 18911 --directory koolApp/build/dist/js/productionExecutable`）。`shot_lock.py` 的第一個參數是這個 port。對 main 基準請另開目錄或 worktree（不要在正在改的 checkout 裡切走），checkout `origin/main` 後同樣建置，用另一個 port（例如 18912）。
+- 建置與伺服：先在 `kotlin/` 下跑 `./gradlew jsBrowserDistribution`，再用 HTTP 伺服開出 `kotlin/koolApp/build/dist/js/productionExecutable`（例如在 repo 根目錄執行 `python3 -m http.server 18911 --directory kotlin/koolApp/build/dist/js/productionExecutable`）。`shot_lock.py` 的第一個參數是這個 port。對 main 基準請另開目錄或 worktree（不要在正在改的 checkout 裡切走），checkout `origin/main` 後同樣建置，用另一個 port（例如 18912）。
 - 鎖時鐘：用 `docs/screenshots/83-specimen-night/shot_lock.py`，避免畫面跟著真實時間走。用法：`python3 docs/screenshots/83-specimen-night/shot_lock.py PORT TAG SHOT [WAIT_MS]`，輸出 `{TAG}_{SHOT名}.png` 到當前目錄。SHOT 可帶額外 query（接在 `&shot=` 後面），例如 `"specimen&specimenCaste=soldier"`。
 - 每次只拍一張：若一次把多個 SHOT 用逗號傳進 `shot_lock.py`，同一個瀏覽器開第二頁時有時會得到全空白圖（左側世界灰階 std 為 0）。這不是特定 PR 的問題。每次只傳一個 shot；拍完檢查畫面非空白（區域 `[112:790, 0:1180]` 的灰階 std 須 >8），空白就刪掉重拍。
 - 正午驗收要拍兩輪，兩輪皆須達標。
@@ -226,11 +226,11 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 
 已提交的圖要重跑比對時，直接做「重跑已提交的圖」，不必重拍、也不必再建置。
 
-**1. 建本分支（或 PR）的 JS 並開伺服**（在 repo 根目錄；本機若需指定 JDK，在前面加 `JAVA_HOME=…`）：
+**1. 建本分支（或 PR）的 JS 並開伺服**（gradle 在 `kotlin/` 下執行，HTTP 伺服在 repo 根目錄；本機若需指定 JDK，在前面加 `JAVA_HOME=…`）：
 
 ```bash
-./gradlew jsBrowserDistribution
-python3 -m http.server 18911 --directory koolApp/build/dist/js/productionExecutable
+(cd kotlin && ./gradlew jsBrowserDistribution)
+python3 -m http.server 18911 --directory kotlin/koolApp/build/dist/js/productionExecutable
 ```
 
 另開一個終端。每次只拍一張（不要把多個 shot 用逗號一次傳給 `shot_lock.py`，第二頁有時會全空白）。輸出在當前目錄：
@@ -254,10 +254,10 @@ python3 -c "from PIL import Image; import numpy as np; a=np.asarray(Image.open('
 
 預期 std > 8（實測約 15–18）。若為 0 或 ≤8 就是空白，刪掉該檔重拍。圖檔也須 >200KB。
 
-**3. main 基準**：另開目錄或 worktree，checkout `origin/main`，同樣跑 `./gradlew jsBrowserDistribution`，用另一個 port serve，例如：
+**3. main 基準**：另開目錄或 worktree，checkout `origin/main`，同樣在 `kotlin/` 下跑 `./gradlew jsBrowserDistribution`，用另一個 port serve，例如：
 
 ```bash
-python3 -m http.server 18912 --directory koolApp/build/dist/js/productionExecutable
+python3 -m http.server 18912 --directory kotlin/koolApp/build/dist/js/productionExecutable
 python3 docs/screenshots/83-specimen-night/shot_lock.py 18912 main specimen
 python3 docs/screenshots/83-specimen-night/shot_lock.py 18912 main specimen-night
 ```

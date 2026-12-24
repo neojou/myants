@@ -77,5 +77,5 @@ Space 暫停、`+`/`=` 放大、`-`/`_` 縮小。
 
 ## 6. Emoji 按鈕在 kool 的處理
 AntSim 按鈕大量用 emoji（⏸⏭➕➖⌖📷🔍🍬🥩☠🌧🎨📈🎛⚙）。kool 預設 MSDF 字型（`util/MsdfFont.kt:142 DEFAULT_FONT_DATA`）**不含 emoji**（推測，極可能）。對策（依序）：
-1. 小型 PNG 圖示 atlas（自繪 16×16，放 `koolApp/src/commonMain/resources/icons/`）用 ui2 `Image`（`modules/ui2/Image.kt:47`）。
+1. 小型 PNG 圖示 atlas（自繪 16×16，放 `kotlin/koolApp/src/commonMain/resources/icons/`）用 ui2 `Image`（`modules/ui2/Image.kt:47`）。
 2. 或 ASCII 替代：`||`/`>`、`>|`、`+`、`-`、`o`、`Cam`、`?`、`S`、`P`、`X`、`Rain`。Phase 1 先用 ASCII，Phase 3 換圖示。

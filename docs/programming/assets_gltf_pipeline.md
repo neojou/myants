@@ -48,7 +48,7 @@ Nature Kit：低多邊形石頭/植物，風格偏卡通。只當**低品質檔�
 ## 2. 目錄與載入
 
 ```
-koolApp/src/commonMain/resources/assets/
+kotlin/koolApp/src/commonMain/resources/assets/
   models/ants/worker_lod0.glb  worker_lod1.glb  queen.glb  ...
   models/insects/ladybug.glb  spider.glb  beetle.glb  fly.glb
   models/nature/grass_a.glb  flower_a.glb  pebble_a.glb  boulder_a.glb  roots_a.glb
@@ -57,7 +57,7 @@ koolApp/src/commonMain/resources/assets/
   icons/*.svg
   fonts/noto-sans-tc-ui.{json,png}
 ```
-- desktop 維持 `classloaderAssetPath` 預設 `""`。實機驗證：設成 `"assets"` 時，kool 內建字型路徑變成 `assets/fonts/fira-sans-regular.png`，classpath 與 `./assets` 都找不到，UI 沒有字。選用的 `.glb` 放檔案系統 `koolApp/assets/`（`NativeAssetLoader` 的預設 base）。JS 的 resources 仍由 webpack 放到輸出根目錄。
+- desktop 維持 `classloaderAssetPath` 預設 `""`。實機驗證：設成 `"assets"` 時，kool 內建字型路徑變成 `assets/fonts/fira-sans-regular.png`，classpath 與 `./assets` 都找不到，UI 沒有字。選用的 `.glb` 放檔案系統 `kotlin/koolApp/assets/`（`NativeAssetLoader` 的預設 base）。JS 的 resources 仍由 webpack 放到輸出根目錄。
 - 一律用 **.glb**（單檔、內嵌貼圖）。轉檔用 Blender 4.x：套用縮放、+Y up、移除不需要的動畫、貼圖縮到 1k、輸出 glTF Binary。
 - `AssetCatalog` 用 `FrontendScope.launch { Assets.loadGltfModel(...) }` 背景載入；載入前先顯示程序幾何，載好再替換（不阻塞第一幀）。載入失敗只寫 log，保留程序版。
 
@@ -95,8 +95,8 @@ tint：glTF 材質固定色，要每隻蟻群色時用 `pbrBlock = { prim -> col
 ## 6. 室外 glb 的材質（#62）
 
 - 遊戲**只讀幾何**：`loadMerged` 和 `loadCritter` 不讀 glb 材質，顏色由 runtime 的 `WorldPalette` 和 `critterTint` 用 instance color 決定。
-- glb 內仍然帶 PBR 材質，baseColor 和 roughness 跟 runtime 顏色一致，讓 glTF viewer 開起來是對的。對照表在 `tools/glb_palette.py`，改 `WorldPalette` 時要一起改。
-- `tools/make_*_glb.py` 輸出時套用這張表。鍬形蟲 `beetle.glb` 是 Blender 匯出，靠 `tools/glb_materials.py` 補材質。
-- `python3 tools/glb_materials.py` 只改 JSON chunk，BIN chunk 一個 byte 都不動；`--check` 會逐檔列出材質名稱、baseColor、roughness，有不符就失敗。
+- glb 內仍然帶 PBR 材質，baseColor 和 roughness 跟 runtime 顏色一致，讓 glTF viewer 開起來是對的。對照表在 `kotlin/tools/glb_palette.py`，改 `WorldPalette` 時要一起改。
+- `kotlin/tools/make_*_glb.py` 輸出時套用這張表。鍬形蟲 `beetle.glb` 是 Blender 匯出，靠 `kotlin/tools/glb_materials.py` 補材質。
+- 在 `kotlin/` 下執行 `python3 tools/glb_materials.py` 只改 JSON chunk，BIN chunk 一個 byte 都不動；`--check` 會逐檔列出材質名稱、baseColor、roughness，有不符就失敗。
 - 已知：在目前的 main 上重跑 `make_food_glb.py`、`make_outdoor_insects_glb.py` 會把 protein、prey、predator、spider 的法線翻成朝外（2e8c201 改了共用的球體，但當時只重生了瓢蟲）。所以這次只用 `glb_materials.py` 改材質，不重生幾何。
 - #94：`worker_black.glb`／`soldier.glb` 同樣在 `2aabef9` 修正球體 winding 後沒重產，之後 `glb_materials.py` 只改 JSON，甲殼 NORMAL 一直朝內。已只翻正 BIN 中 13 個甲殼 mesh 的法線；之後若要重生，跑 `make_black_ant_glb.py` 再 `glb_materials.py`（或確認產生器輸出的法線與提交檔一致）。`BlackAntGlbTest.shellNormalsFaceOutwardWithWinding` 鎖定。
