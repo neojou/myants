@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M1 完成。下一單元是 M2a（場景圖：Node、世界矩陣、更新回呼）。
+- 狀態：M2 完成。下一單元是 M3a（`gpu` 介面與記錄後端）。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -35,9 +35,22 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 - M1 驗收（2026-12-24）：`moon -C moonlight test --target all` 為 11 個測試、四個目標全過。`.mbti` 新增 `math` 的 Vec2/3/4、Mat4、Quat、Ray、Aabb。投影是深度 0..1、NDC Y 由上到下。
 - 新陷阱：P-001（未標註的 `1.0` 是 Double）、P-002（`assert_eq` 的輔助函式要 `raise`）。
 
+- M2 驗收：`moon test --target all` 為 15 個測試、四個目標全過。場景圖用整數 id。正交相機可關掉 keep-aspect，投影與 `math` 的正交矩陣一致。
+
 ## 下一步
 
-M2a：`scene` 的 Node 樹、TRS、世界矩陣、`on_update`。
+M3a：`gpu` 的 Backend 介面與記錄後端。不開視窗、不連 GPU。
+
+## 本次 commit 列表
+
+起點 `97582b5`。
+
+- `291fb77` Add MoonBit baseline docs and empty package interfaces
+- `d2639a7` Add MoonBit CI workflow for moonlight
+- `4bd9d84` Add column-major vectors, matrices, and projections
+- `42bbb70` Add quaternions, rays, and axis-aligned bounds
+- `3ebd2e3` Add a scene graph with parent-child world matrices
+- M2b 的相機、光源、網格與此 handoff 更新在同一個 commit。
 
 ## 本次 commit 列表
 

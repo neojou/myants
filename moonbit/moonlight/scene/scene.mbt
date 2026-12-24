@@ -6,6 +6,7 @@ struct NodeRec {
   mut transform : Transform
   mut world : @math.Mat4
   mut visible : Bool
+  mut mesh : Mesh?
   updates : Array[(Float) -> Unit]
 }
 
@@ -14,7 +15,9 @@ struct NodeRec {
 // Nodes live in this scene and are addressed by integer id. The root id is 0.
 pub struct Scene {
   nodes : Array[NodeRec]
-  clear : @math.Vec4
+  mut clear : @math.Vec4
+  mut camera : Camera
+  lights : Array[Light]
 }
 
 ///|
@@ -26,9 +29,15 @@ pub fn Scene::new(name : String) -> Scene {
     transform: Transform::identity(),
     world: @math.Mat4::identity(),
     visible: true,
+    mesh: None,
     updates: [],
   }
-  { nodes: [root], clear: @math.Vec4::new(0.0, 0.0, 0.0, 1.0), }
+  {
+    nodes: [root],
+    clear: @math.Vec4::new(0.0, 0.0, 0.0, 1.0),
+    camera: Camera::orthographic(OrthographicCamera::standard()),
+    lights: [],
+  }
 }
 
 ///|
@@ -51,6 +60,7 @@ pub fn Scene::add(self : Scene, parent : Int32, name : String) -> Int32 {
     transform: Transform::identity(),
     world: @math.Mat4::identity(),
     visible: true,
+    mesh: None,
     updates: [],
   })
   self.nodes[parent].children.push(id)
@@ -140,4 +150,44 @@ fn Scene::update_node(
   for i in 0..<count {
     self.update_node(children[i], dt, Some(world))
   }
+}
+
+///|
+pub fn Scene::set_clear(self : Scene, color : @math.Vec4) -> Unit {
+  self.clear = color
+}
+
+///|
+pub fn Scene::set_camera(self : Scene, camera : Camera) -> Unit {
+  self.camera = camera
+}
+
+///|
+pub fn Scene::camera(self : Scene) -> Camera {
+  self.camera
+}
+
+///|
+pub fn Scene::add_light(self : Scene, light : Light) -> Unit {
+  self.lights.push(light)
+}
+
+///|
+pub fn Scene::light_count(self : Scene) -> Int32 {
+  self.lights.length()
+}
+
+///|
+pub fn Scene::light(self : Scene, index : Int32) -> Light {
+  self.lights[index]
+}
+
+///|
+pub fn Scene::set_mesh(self : Scene, id : Int32, mesh : Mesh) -> Unit {
+  self.nodes[id].mesh = Some(mesh)
+}
+
+///|
+pub fn Scene::mesh(self : Scene, id : Int32) -> Mesh? {
+  self.nodes[id].mesh
 }
