@@ -1,0 +1,75 @@
+# GitHub Pages 部署（#51）。
+# 只在推 tag v*.*.* 或手動（workflow_dispatch）時執行；PR 與分支 push 不會觸發，也不會部署。
+# 需要 repo 的 Settings → Pages → Build and deployment → Source 設為「GitHub Actions」。
+name: Pages
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build JS distribution
+        run: ./gradlew jsBrowserDistribution --stacktrace --warning-mode all
+
+      - name: Check HUD icons are packaged in JS distribution
+        run: |
+          diff <(cd koolApp/assets/icons && ls *.svg | sort) \
+               <(cd koolApp/build/dist/js/productionExecutable/assets/icons && ls *.svg | sort)
+
+      - name: Stamp version into distribution
+        run: scripts/pages-stamp-version.sh koolApp/build/dist/js/productionExecutable "$GITHUB_SHA" "$GITHUB_REF"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: koolApp/build/dist/js/productionExecutable
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Smoke check deployed site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: scripts/pages-smoke.sh "$PAGE_URL" "$GITHUB_SHA"
