@@ -33,23 +33,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Make gradlew executable
-        run: chmod +x gradlew
+        run: chmod +x kotlin/gradlew
 
       - name: Build JS distribution
+        working-directory: kotlin
         run: ./gradlew jsBrowserDistribution --stacktrace --warning-mode all
 
       - name: Check HUD icons are packaged in JS distribution
         run: |
-          diff <(cd koolApp/assets/icons && ls *.svg | sort) \
-               <(cd koolApp/build/dist/js/productionExecutable/assets/icons && ls *.svg | sort)
+          diff <(cd kotlin/koolApp/assets/icons && ls *.svg | sort) \
+               <(cd kotlin/koolApp/build/dist/js/productionExecutable/assets/icons && ls *.svg | sort)
 
       - name: Stamp version into distribution
+        working-directory: kotlin
         run: scripts/pages-stamp-version.sh koolApp/build/dist/js/productionExecutable "$GITHUB_SHA" "$GITHUB_REF"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: koolApp/build/dist/js/productionExecutable
+          path: kotlin/koolApp/build/dist/js/productionExecutable
 
   deploy:
     needs: build
@@ -72,4 +74,4 @@ jobs:
       - name: Smoke check deployed site
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: scripts/pages-smoke.sh "$PAGE_URL" "$GITHUB_SHA"
+        run: kotlin/scripts/pages-smoke.sh "$PAGE_URL" "$GITHUB_SHA"

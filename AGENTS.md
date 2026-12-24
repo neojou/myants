@@ -11,9 +11,15 @@
 主要平台是 macOS desktop；js 能編譯即可。
 
 ## Commands
-- Build/Test: `./gradlew compileKotlinDesktop compileKotlinJs desktopTest`（PR 前必過）
-- Run: `./gradlew :koolApp:runDesktop`
-- Version: `./configure.sh version x.y.z`
+Kotlin 版的指令都在 `kotlin/` 目錄下執行。
+- Build/Test: `cd kotlin && ./gradlew compileKotlinDesktop compileKotlinJs desktopTest`（PR 前必過）
+- Run: `cd kotlin && ./gradlew :koolApp:runDesktop`
+- Version: `cd kotlin && ./configure.sh version x.y.z`
+
+## 目錄
+- `kotlin/`：Kotlin 版（Kotlin Multiplatform + kool），完整的 Gradle 專案，含原本的 `koolApp/`、`scripts/`、`tools/`。
+- `moonbit/`：MoonBit 版的位置，尚未開始實作；研究報告之後放在 `moonbit/docs/`。
+- 根目錄放兩個版本共用的項目：`.github/`、`.gitignore`、`AGENTS.md`、`CHANGELOG.md`、`LICENSE`、`README.md`、`docs/`。
 
 ## Layout
 - `com.neojou.myants.sim`：模擬邏輯（不得改行為；HeadlessInvariantsTest 黃金值不變）
@@ -32,7 +38,7 @@
 1. 一 issue 一 branch：`feat/<issue#>-slug`；Conventional Commits。
 2. 小 PR，描述含：做了什麼、怎麼驗證（含截圖）、未完成事項。
 3. 每個 PR 都更新 `CHANGELOG.md` 的 `Unreleased` 區（附 PR 編號）。
-4. milestone 結尾開 release PR（`./configure.sh version x.y.z`，標題 `chore(release): vX.Y.Z`）；合併後由 PM 建 tag 與 GitHub Release。見 `docs/adr/0003-versioning-and-release.md`。
+4. milestone 結尾開 release PR（在 `kotlin/` 下執行 `./configure.sh version x.y.z`，標題 `chore(release): vX.Y.Z`）；合併後由 PM 建 tag 與 GitHub Release。見 `docs/adr/0003-versioning-and-release.md`。
 5. 換手前更新 `docs/PLAN.md` 的 Status（日期、agent、版本、SHA、下一步）並 push。
 
 ## 工作目錄（全隊規則）
