@@ -1,0 +1,44 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/scene"
+
+import {
+  "neojou/moonlight/math",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type NodeRec
+
+pub struct Scene {
+  nodes : Array[NodeRec]
+  clear : @math.Vec4
+}
+pub fn Scene::add(Self, Int32, String) -> Int32
+pub fn Scene::clear_color(Self) -> @math.Vec4
+pub fn Scene::name(Self, Int32) -> String
+pub fn Scene::new(String) -> Self
+pub fn Scene::on_update(Self, Int32, (Float) -> Unit) -> Unit
+pub fn Scene::parent(Self, Int32) -> Int32?
+pub fn Scene::root(Self) -> Int32
+pub fn Scene::set_transform(Self, Int32, Transform) -> Unit
+pub fn Scene::set_visible(Self, Int32, Bool) -> Unit
+pub fn Scene::transform(Self, Int32) -> Transform
+pub fn Scene::update(Self, Float) -> Unit
+pub fn Scene::visible(Self, Int32) -> Bool
+pub fn Scene::world(Self, Int32) -> @math.Mat4
+
+pub(all) struct Transform {
+  translation : @math.Vec3
+  rotation : @math.Quat
+  scale : @math.Vec3
+}
+pub fn Transform::identity() -> Self
+pub fn Transform::new(@math.Vec3, @math.Quat, @math.Vec3) -> Self
+pub fn Transform::to_mat4(Self) -> @math.Mat4
+
+// Type aliases
+
+// Traits

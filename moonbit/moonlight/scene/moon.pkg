@@ -1,0 +1,7 @@
+import {
+  "neojou/moonlight/math",
+}
+
+import {
+  "neojou/moonlight/math",
+} for "test"
