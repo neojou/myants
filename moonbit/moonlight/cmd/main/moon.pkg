@@ -1,0 +1,5 @@
+// import {
+//   "neojou/moonlight" @lib,
+// }
+
+pkgtype(kind: "executable")
