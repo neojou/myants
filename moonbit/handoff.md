@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M0a 基準文件與 `.mbti`。M0b（根目錄 MoonBit CI）尚未開始。
+- 狀態：M0 完成。下一單元是 M1a（`math` 的向量、矩陣、投影）。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -13,7 +13,9 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ```
 
 - `moon info` 新增兩個介面檔，內容是空的公開 API：`moonlight/pkg.generated.mbti`、`moonlight/cmd/main/pkg.generated.mbti`。符合 PITFALLS K-003。
-- 驗收指令的結果寫在對應 commit 之前的本機執行；此檔先記錄預期，commit 前會再跑一次。
+- M0 驗收（2026-12-24，本機）：`moon -C moonlight check --target all --deny-warn`、`fmt --check`、`test --target all`（四個目標皆 0 測試）、`info` 皆通過。`moon -C moonlight run cmd/main` 在預設 wasm、js、native 都印出 `Hello`。
+- CI 檔是 `.github/workflows/ci-moonbit.yml`。本機已用與 workflow 相同的 `moon -C moonbit/moonlight ...` 跑過 check、fmt、test、info 與 `git diff --exit-code`。GitHub 上的結果等 push 後才算數。
+- `ci.yml`、`pages.yml`、`kotlin/` 沒有改動。
 
 ## 決策與理由
 
@@ -32,8 +34,11 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 
 ## 下一步
 
-M0b：新增 `.github/workflows/ci-moonbit.yml`，本機跑過其中的 moon 指令後 commit。
+M1a：新增 `moonlight/math`，涵蓋 Vec2/3/4、Mat4、角度、乘法、TRS、look_at、透視與正交投影。容差 1e-5。
 
 ## 本次 commit 列表
 
-M0a 的 SHA 在下一個 handoff 更新補上。起點是 `97582b5`。
+起點 `97582b5`。
+
+- `291fb77` Add MoonBit baseline docs and empty package interfaces
+- M0b 的 CI workflow 與此 handoff 更新在同一個 commit。

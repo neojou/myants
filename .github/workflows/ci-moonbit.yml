@@ -1,0 +1,50 @@
+name: CI MoonBit
+
+on:
+  pull_request:
+    paths:
+      - "moonbit/moonlight/**"
+      - "moonbit/AGENTS.md"
+      - "moonbit/handoff.md"
+      - ".github/workflows/ci-moonbit.yml"
+  push:
+    branches: [main]
+    paths:
+      - "moonbit/moonlight/**"
+      - "moonbit/AGENTS.md"
+      - "moonbit/handoff.md"
+      - ".github/workflows/ci-moonbit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  moonbit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: latest
+
+      - name: Check MoonBit toolchain
+        run: |
+          moon version --all | tee /tmp/moon-version.txt
+          grep -q "moonc v1.0.0-rc3" /tmp/moon-version.txt
+          grep -q "moon 0.1.20261218" /tmp/moon-version.txt
+
+      - name: Check
+        run: moon -C moonbit/moonlight check --target all --deny-warn
+
+      - name: Format
+        run: moon -C moonbit/moonlight fmt --check
+
+      - name: Test
+        run: moon -C moonbit/moonlight test --target all
+
+      - name: Package interface
+        run: |
+          moon -C moonbit/moonlight info
+          git diff --exit-code -- moonbit/moonlight
