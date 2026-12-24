@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M4b 的三角形已建置。下一個是 `cmd/cube`。
+- 狀態：停在 M4b 三角形。Neo 於 2026-12-25 看過並接受（顏色與尖端朝上）。下一個是 `cmd/cube`。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -31,9 +31,7 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - `moon -C moonlight build --target native` 成功。產物：`moonlight/_build/native/debug/build/cmd/triangle/triangle.exe`。`_build/` 與 `.mooncakes/` 沒有進 git。
   - prebuild 下載 wgpu-native `v29.0.1.1` 的 macOS aarch64 release，約 40MB，在 `~/Library/Caches/wgpu_mbt/`。靜態連結，這次 build 有產出執行檔。
   - 視窗有建立：程序 `triangle.exe` 留在畫面上，視窗約 800×632。失敗路徑會在 60 次重畫後自己結束；這個程序一直停在事件迴圈，符合清畫面成功後等待關閉的路徑。標準輸出被管線緩衝，沒有看到 `present returned` 那一行。
-  - **沒有核對像素。** 畫面是不是海綠色，要 Neo 看。
-
-- M4b 三角形：`cmd/triangle` 在清畫面之後用 WGSL 畫一個 clip space 三角形，沒有 vertex buffer。顏色 RGB(1, 0.55, 0.15)。Neo 於 2026-12-25 在終端機看過：海綠色與橘色正確，尖端當時朝下。原因是這條 Metal color pipeline 上，clip Y 正值在視窗上方，負值在下方。尖端已改到 clip Y `0.55`，底邊 Y `-0.45`。`math` 的投影仍把世界 +Y 送到 NDC -1，測試不變；畫立方體時要在 `gpu/native` 翻 Y，否則會上下顛倒。
+- M4b 三角形（Neo 2026-12-25 終端機驗收通過）：`cmd/triangle` 清成海綠色 RGB(0.18, 0.62, 0.45)，再畫沒有 vertex buffer 的橘色三角形 RGB(1, 0.55, 0.15)。第一次尖端朝下。這條 Metal color pipeline 上，clip Y 正值在視窗上方。尖端改到 `0.55`、底邊 `-0.45` 之後，Neo 說可以了。啟動：在 `moonbit/` 執行 `moon -C moonlight run cmd/triangle --target native`（必須加 `--target native`）。
 
 ## 決策與理由
 
@@ -54,17 +52,18 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 - `math` 投影的 NDC -1 在這扇視窗的下方。立方體若直接上傳該矩陣，世界的上方會出現在視窗下方。翻轉留在 native 繪製，不改 `math` 測試。
 - 新陷阱：P-003（`Int32::to_uint` 在 `--deny-warn` 下要改成 `reinterpret_as_uint`）、P-004（自己的 `suberror` 沒有 `Show`，不能寫進 `"\{err}"`）、P-005（多行字串要先綁到 `let`，不能直接當函式本體）。
 
-## 下一步
+## 下次接著做
 
-M4b 剩下立方體：`cmd/cube`，用 `math` 的透視矩陣與一個帶深度的 pipeline。畫面由 Neo 看。
+1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
+2. 做 `cmd/cube`。用 `math` 的透視矩陣與一個帶深度的 pipeline。世界 +Y 在 `math` 裡送到 NDC -1，而這扇視窗把負的 clip Y 畫在下方，所以在 `gpu/native` 上傳矩陣時翻 Y。不要改 `math` 的測試。
+3. 每個可驗證單元跑完 gate 再 commit。不 push。畫面由 Neo 在 Mac 上用 `moon -C moonlight run … --target native` 看。
+4. 工作目錄裡還有未提交的根目錄 `.gitignore`（多了 `mygrok/`）和 `moonbit/mygrok`。那不是 moonlight 的改動，不要順手 commit。
 
-啟動三角形（在 `moonbit/`）：
+三角形已接受，不必為了驗收再跑一次。要重看：
 
 ```bash
 moon -C moonlight run cmd/triangle --target native
 ```
-
-預期：標題 moonlight、約 800×600。背景海綠色 RGB(0.18, 0.62, 0.45)，中間一個橘色三角形 RGB(1, 0.55, 0.15)，尖端朝視窗上方。關掉視窗就結束。終端機成功時會印 `present returned`。顏色 Neo 已於 2026-12-25 看過；尖端朝上要再看一次。
 
 ## 本次 commit 列表
 
@@ -80,4 +79,5 @@ moon -C moonlight run cmd/triangle --target native
 - `2532ac3` Collect sorted draw commands from a scene
 - `1e748d5` Add a native clear-color window
 - `cc604d9` Draw an orange triangle in the native window
-- 三角形尖端改朝上與此 handoff 更新在同一個 commit。
+- `98407f2` Point the native triangle tip upward
+- Neo 接受三角形與此 handoff 更新在同一個 commit。
