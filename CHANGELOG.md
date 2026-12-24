@@ -15,6 +15,7 @@
 - #92 補修正：世界滑鼠輸入（`addAntSimInput`）改在 `HudIcons.loadAll()` 之前加入，圖示載入期間的世界點擊、拖曳、滾輪和 main 一樣可用；UI 建立後把輸入場景移回 UI 場景之後，HUD 按鈕上的操作不會同時作用到世界。`loadAll` 最多等 20 秒（正常載入 headless web 約 7–8 秒、desktop 約 1.3–1.5 秒），逾時後照樣建立 UI，還沒載完的圖示先顯示文字；逾時不會取消載入，之後載完會換成圖示，逾時後才失敗的圖示仍寫一行 WARN。啟動順序抽成 `startHudAndInput` 並有測試。（Refs #92）
 
 ### 變更
+- 文件整理（#53）：`docs/programming/README.md` 新增「開發筆記（docs/AI）」一節，連到 `docs/AI/` 兩篇工作筆記（不是 ADR）。範圍內舊文件的「甲蟲」統一改為「鍬形蟲」，只改名稱，門檻數字與量測定義不變；`CHANGELOG.md`、上游說明書譯文 `docs/programming/AntSim_V2/antsim_manual/`、程式碼與量測腳本不改。dead code 檢查沒有可確認移除的項目。遠端分支只在 #53 列清單，沒有刪除任何分支（Closes #53）
 - 玩家可見變更（#67）：Inspect 卡片的鍬形蟲繁中名稱由「甲蟲」改為「鍬形蟲」；日文「甲虫」、德文「Käfer」、英文「Beetle」不變。CJK 介面字型子集（`noto-sans-cjk.json`／`.png`，Noto Sans CJK TC）以追加方式補上「鍬」（U+936C）：新字貼在 PNG 頂端空白處，原 656 個 glyph 的 `adv`、`pB`、`aB` 與像素不變，圖集仍是 2048×415。重產與補字步驟寫在 `docs/programming/cjk_font_subset.md`，截圖在 `docs/screenshots/67-kuwagata/`（Closes #67）
 - 玩家可見變更（#133）：Graphics 的 ComboBox 下拉清單中，目前選取的項目左側加一條 3×16dp `primaryContainer`（`#EADDFF`）色條（距項目左緣 3dp、垂直置中），選取項的底色與文字同一般項；hover 外觀不變，選取項被 hover 時色條保留。所有項目的文字位置與下拉尺寸不變。新純函式 `comboItemVisual(selected, hovered)`。sim 行為不變（Closes #133）
 - 玩家可見變更（#136，依 Neo 決定）：左上角 HUD 改為「標籤欄＋數值欄」兩欄，左欄寬＝該語言各列「標籤:」最寬者（執行期以標籤字型量，四種語言各自計算），標籤靠左，欄間 6dp（`gapGroup`）；每列第一個數字靠左，緊貼標籤欄；幀率、蛋白質、糖維持固定寬欄位靠左；族群列（兩群、單群）與蟻后年齡列在第一個數字之後改為自然緊排（如「36 (18 對 18)」「18 (工:17 兵:1)」「0分 09秒」），整段放在等於原保留位數總寬的固定寬容器內靠左，卡片寬度不變，多出的空白落在「)」或最後單位字之後（Neo 決定方案 A，依 Artist 緊排修法）；蛋白質與糖拆成兩列，HUD 共 5 行，不再有「 | 」；蟻后年齡秒數固定顯示兩位（如「1分 05秒」），四種語言相同。`HudState` 的舊句子字串與 sim 行為不變。量測與截圖在 `docs/screenshots/136-hud-layout/`（Closes #136）

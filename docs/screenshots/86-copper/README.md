@@ -30,10 +30,10 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 | Sage | 1.74／0.2 | **3.62**／0.0 | 3.62／0.0 | 3.31 | 1.62 |
 | Blue | 2.04／0.0 | **3.62**／0.0 | 3.62／0.0 | 3.31 | 1.62 |
 
-甲蟲構圖 D3：Copper r1／r2、Black／Gold／Sage／Blue r1 全部 3.22（與 main 相同）。
+鍬形蟲構圖 D3：Copper r1／r2、Black／Gold／Sage／Blue r1 全部 3.22（與 main 相同）。
 
 ### Black 對 main 逐像素（#111 分區）
-- 對 main 預設 specimen（`main_copper_specimen.png`，當時預設已是黑殼）：排除 FPS 區後 113 px 不同（r1、r2、甲蟲構圖都一樣），**全部在右側巢穴剖面**（x1387–1397、y440–454；x≥1180 共 113，x<1180 為 0）。巢穴剖面直接用 antColor hex（#222222 vs #c4703a），規格指定不動。
+- 對 main 預設 specimen（`main_copper_specimen.png`，當時預設已是黑殼）：排除 FPS 區後 113 px 不同（r1、r2、鍬形蟲構圖都一樣），**全部在右側巢穴剖面**（x1387–1397、y440–454；x≥1180 共 113，x<1180 為 0）。巢穴剖面直接用 antColor hex（#222222 vs #c4703a），規格指定不動。
 - 對 main 同色票 `#222222`（`main_black_specimen.png`）：巢穴／面板（x≥1180）0 px 不同；3D 室外（x<1180，排除 FPS）366 px 不同，是 Black 改用 `antChitin` 的效果。
 
 ### Copper 新預設：正午 `contour.py --body`（同 build k0）
@@ -61,7 +61,7 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 | 夜 D2（參考） | — | 1.94 | 1.94 |
 
 ### 觀感圖
-- `cmp_copper_beetle_3x.png`：銅蟻與甲蟲並排 3×，下排灰階。銅蟻是紅銅色；甲蟲鞘翅也是鏽紅，但體長、寬鞘翅、大顎與蟻的三節細身一眼可分。
+- `cmp_copper_beetle_3x.png`：銅蟻與鍬形蟲並排 3×，下排灰階。銅蟻是紅銅色；鍬形蟲鞘翅也是鏽紅，但體長、寬鞘翅、大顎與蟻的三節細身一眼可分。
 - `swatches_before_after_3x.png`：每列一個色票（Copper、Black、Gold、Sage、Blue），左修改前、右修改後。
 - `night_copper_3x.png`：夜間 k0／PR。
-- `pr_r1_copper_specimen{,_beetle}_gray{,_crop3x}.png`：灰階，工蟻、甲蟲、瓢蟲都找得到。
+- `pr_r1_copper_specimen{,_beetle}_gray{,_crop3x}.png`：灰階，工蟻、鍬形蟲、瓢蟲都找得到。
