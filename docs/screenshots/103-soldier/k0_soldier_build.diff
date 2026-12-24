@@ -1,0 +1,17 @@
+diff --git a/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/OutdoorLighting.kt b/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/OutdoorLighting.kt
+index a21c80f..72893d4 100644
+--- a/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/OutdoorLighting.kt
++++ b/koolApp/src/commonMain/kotlin/com/neojou/myants/render3d/OutdoorLighting.kt
+@@ -92,10 +92,10 @@ internal object OutdoorLighting {
+     // ---- Shared chitin rim / fresnel (#84 day, #91 night) ----
+ 
+     /** Day rim strength (linear emission), Artist range 0.06–0.15. */
+-    const val RIM_DAY = 0.10f
++    const val RIM_DAY = 0f
+ 
+     /** Night moon-rim strength (#91 Artist start value; range 0.30–0.60). */
+-    const val RIM_NIGHT = 0.45f
++    const val RIM_NIGHT = 0f
+ 
+     /** Fresnel exponent p, Artist range 3–5 for day (narrow edge). */
+     const val RIM_EXP = 4.0f
