@@ -19,7 +19,7 @@ Playwright + Chrome headless（swiftshader），1600×900、seed 12345、quality
 | `k0_rival_specimen{,-night}.png` | **同一 commit**，只把 `RIM_DAY`、`RIM_NIGHT` 設 0 的量測用 build（未提交，差異見 `k0_build.diff`） |
 | `old_rival_specimen{,-night}.png` | 同一 commit，只把 `rivalChitin` 還原成舊暗褐 (0.20, 0.11, 0.07)（未提交，差異見 `old_build.diff`），前後對照用 |
 | `pr_{copper,black,gold,sage,blue}_specimen.png`、`main_*_specimen.png` | 不帶 `specimenRival` 的 specimen；main 圖用 Artist 的 `a4393b9` CI js-distribution（與 main `b2856f5` 的 koolApp 相同，只差文件） |
-| `pr_copper_specimen_beetle.png` | PR build，`specimenCritter=beetle`，供 R4 甲蟲本體 |
+| `pr_copper_specimen_beetle.png` | PR build，`specimenCritter=beetle`，供 R4 鍬形蟲本體 |
 | `pr_card_*`、`main_card_zh_own.png` | Inspect 點蟻（click 543,447）後的卡片；四語敵群與中文玩家群 |
 | `main_default_specimen-night.png`、`pr_default_specimen-night.png` | R2／R6：不帶參數的夜間 specimen，排除 FPS 區 0 px |
 | `{main,pr}_classic_day.png` | R6 目視：Classic 2D `shot=day`（構圖不凍結，不能做逐像素） |
@@ -63,7 +63,7 @@ Classic 2D：`shot=day` 不會像 specimen 那樣凍結模擬與運鏡，main �
 | Black | **12.3** | 10° | ΔE ≥10（期望 12.0） |
 | Sage | **15.3** | 63° | ΔE ≥10（期望 15.3） |
 | Blue | **22.9** | 173° | ΔE ≥10（期望 22.6） |
-| 甲蟲本體 | **8.2** | 25° | ΔE ≥6（期望 8.0），另外靠體型 |
+| 鍬形蟲本體 | **8.2** | 25° | ΔE ≥6（期望 8.0），另外靠體型 |
 | 地面 | **32.6** | 5° | ΔE ≥25（期望 32.9） |
 | 玩家選 Gold | **0.5** | 1° | 規格接受 ΔE 0（設計上相同；中位色差 0.5 來自兩隻蟻的取樣，非改色） |
 
@@ -92,7 +92,7 @@ k0 來源見上表與 `k0_build.diff`（commit `e1e4eab`／HEAD `cb33316` 的 ko
 
 ### R8 灰階（含敵蟻）
 
-`gray_grid_3x.png`（正午：敵蟻、Copper 工蟻、Copper+甲蟲；上彩色、下灰階）、`gray_grid_night_3x.png`（夜間敵蟻對 #86 Copper）。Artist 審查項；#118 Artist 已 PASS（含敵蟻）。灰階下敵蟻、工蟻、甲蟲、瓢蟲都找得到；敵我在灰階下明暗接近，靠色相與 Inspect。
+`gray_grid_3x.png`（正午：敵蟻、Copper 工蟻、Copper+鍬形蟲；上彩色、下灰階）、`gray_grid_night_3x.png`（夜間敵蟻對 #86 Copper）。Artist 審查項；#118 Artist 已 PASS（含敵蟻）。灰階下敵蟻、工蟻、鍬形蟲、瓢蟲都找得到；敵我在灰階下明暗接近，靠色相與 Inspect。
 
 ### R9 桌機實拍
 

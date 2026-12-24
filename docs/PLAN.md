@@ -16,7 +16,7 @@
 - Agent：Grok Build（單人模式）；#47 render3d 去 session 依賴由 Grok Bot Coder 疊加四個 PR（#60 起，未合併）
 - 版本：0.18.0（tag `v0.18.0` 與 Release 待 Neo 合併 #45 後建立；v0.17.0 tag 與 Release 已在 GitHub）
 - SHA：2aabef99233cbe463d4d32fa81ecbdce9c15d49a（瓢蟲圓背法線朝外，俯視被正午打成飽和紅）。本列是其後的文件 commit。v0.17.0 的 tag 與 Release 已在 GitHub，M5 室外模型已在 origin/main（2026-10-26 確認）。
-- 內容：M1、M2 在 v0.15.0。M3 在 v0.16.0（642f082）。0.17.0 涵蓋其後的介面語言，以及 M4 Inspect。M5 的左側室外這段在 0.18.0：工蟻與兵蟻（頭和胸分開、腰收細、肚子是一顆橢圓；兵蟻頭仍較大）、獵物、捕食者、蜘蛛、甲蟲（鍬形蟲剪影，頭近黑，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）、糖、蛋白、小石、落葉、時鐘石。時鐘石的數字平貼在石面，顯示本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格，1 與 7 連成兩格。右側巢穴仍是程序繪製：深暖褐土壤、房間有切邊、巢內蟻分得開頭與身體。巢穴 glTF 沒做。左側 3D 的草和花是三葉草 glTF，有的叢開白花。Classic 2D 的草仍是程序繪製。左上角 HUD 不印版號，版號在 About。圖形面板的草密度和相機傾角滑桿在拖動時重畫黃點和數字。Inspect 不寫回模擬。模擬沒有為這隻鍬形蟲改數值。
+- 內容：M1、M2 在 v0.15.0。M3 在 v0.16.0（642f082）。0.17.0 涵蓋其後的介面語言，以及 M4 Inspect。M5 的左側室外這段在 0.18.0：工蟻與兵蟻（頭和胸分開、腰收細、肚子是一顆橢圓；兵蟻頭仍較大）、獵物、捕食者、蜘蛛、鍬形蟲（鍬形蟲剪影，頭近黑，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）、糖、蛋白、小石、落葉、時鐘石。時鐘石的數字平貼在石面，顯示本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格，1 與 7 連成兩格。右側巢穴仍是程序繪製：深暖褐土壤、房間有切邊、巢內蟻分得開頭與身體。巢穴 glTF 沒做。左側 3D 的草和花是三葉草 glTF，有的叢開白花。Classic 2D 的草仍是程序繪製。左上角 HUD 不印版號，版號在 About。圖形面板的草密度和相機傾角滑桿在拖動時重畫黃點和數字。Inspect 不寫回模擬。模擬沒有為這隻鍬形蟲改數值。
 - #62：12 個室外 glb 的材質改成跟 runtime 顏色一致（只改 tools 和資產），在分支 `feat/62-glb-materials`，未合併。時鐘石暖灰、數字 #E9C46A、三葉草花三色已由 #66 完成。
 - #62 上色：時鐘石暖灰、數字 #E9C46A、三葉草花三色，在分支 `feat/62-clock-clover-colors`，未合併；glb 材質在 #65。
 - #68 戶外光照：太陽／月光／環境光／bloom／數字自發光改成美術目標值，SkyCube IBL 改成固定去藍漸層，在分支 `feat/68-outdoor-lighting`，未合併；對照圖在 `docs/screenshots/68-lighting/`。
@@ -26,18 +26,18 @@
 - #79 蟻身淡灰（甲殼 roughness 太低，俯視正午高光蓋過黑色）與瓢蟲黑點對比：已合併（PR #80）；量測在 `docs/screenshots/79-chitin/`。
 - #48 theme token 第二輪與 #82 antColor 接上 glTF 蟻：已在 PR #85 合併。
 - #52 glb 退回測試與 Medium 300 蟻 fps：在分支 `feat/52-gltf-fallback-fps`。web 在 headless SwiftShader（無 GPU，鎖定 Medium）約 1.6 fps，僅供參考，桌面因 kool 在 Linux 強制 Wayland、box 沒有 compositor 而量不到；結果與 Neo 本機重現步驟見 `docs/perf/52-fps.md`；#52 等 Neo 的 desktop 數據再關。
-- #81 甲蟲霧面與 `specimenCritter=beetle`：已合併（PR #89）；量測在 `docs/screenshots/81-beetle/`。
+- #81 鍬形蟲霧面與 `specimenCritter=beetle`：已合併（PR #89）；量測在 `docs/screenshots/81-beetle/`。
 - #83 `shot=specimen-night` 與暫停畫面鎖時鐘（動畫改用 `RenderState.animTime`）：已合併（PR #90）；量測在 `docs/screenshots/83-specimen-night/`。
 - #94 工蟻／兵蟻甲殼法線朝外＋正確法線下 `antChitin` (0.036,0.036,0.039)、`CHITIN_ALBEDO_SCALE` 0.52：已合併（PR #95）；量測在 `docs/screenshots/94-ant-normals/`。
-- #84 共用白天甲殼 rim（方案 C：無側面基底 `rimColor × k × pow(1 − N·V, p)`，`RIM_DAY` 0.10、`RIM_EXP` 4.0，暖色；蟻頭胸腹與甲蟲身體，瓢蟲不套用）：已合併（PR #98，main `2eaa03b`）。正午輪廓合格帶以 ART_DIRECTION §6.8 為準：#105 後改用 `contour.py --body` 本體帶（工蟻 1.15–1.35、甲蟲 1.07–1.16；內部中位數 1.000）。夜間參數見 #91；量測腳本在 `docs/screenshots/84-rim/`。
-- #91 夜間月光 rim（同一套 `RimShader`：夜間 `moonColor`、`RIM_NIGHT` 0.45、`RIM_EXP_NIGHT` 2.5；瓢蟲殼夜間 0.6×、正午 0；白天 #98 行為不變）：已合併（PR #105，main `b405ae4`）。Artist 首審 FAIL（觸角、甲蟲大顎被套 rim）已修：觸角與大顎移到不套 rim 的批次；夜間合格帶（本體帶，`contour.py --body`）由 Artist 在 #105 定案，兩輪重量與圖在 `docs/screenshots/91-night-rim/`。正午工蟻 2px edgeGain 因觸角不再亮降到 1.132；Artist 裁決改用本體帶判定（1.237），2px 只記錄。夜間合格帶（工蟻 1.75–2.55、甲蟲 2.10–3.25）寫進 §6.8（PR #106）。
+- #84 共用白天甲殼 rim（方案 C：無側面基底 `rimColor × k × pow(1 − N·V, p)`，`RIM_DAY` 0.10、`RIM_EXP` 4.0，暖色；蟻頭胸腹與鍬形蟲身體，瓢蟲不套用）：已合併（PR #98，main `2eaa03b`）。正午輪廓合格帶以 ART_DIRECTION §6.8 為準：#105 後改用 `contour.py --body` 本體帶（工蟻 1.15–1.35、鍬形蟲 1.07–1.16；內部中位數 1.000）。夜間參數見 #91；量測腳本在 `docs/screenshots/84-rim/`。
+- #91 夜間月光 rim（同一套 `RimShader`：夜間 `moonColor`、`RIM_NIGHT` 0.45、`RIM_EXP_NIGHT` 2.5；瓢蟲殼夜間 0.6×、正午 0；白天 #98 行為不變）：已合併（PR #105，main `b405ae4`）。Artist 首審 FAIL（觸角、鍬形蟲大顎被套 rim）已修：觸角與大顎移到不套 rim 的批次；夜間合格帶（本體帶，`contour.py --body`）由 Artist 在 #105 定案，兩輪重量與圖在 `docs/screenshots/91-night-rim/`。正午工蟻 2px edgeGain 因觸角不再亮降到 1.132；Artist 裁決改用本體帶判定（1.237），2px 只記錄。夜間合格帶（工蟻 1.75–2.55、鍬形蟲 2.10–3.25）寫進 §6.8（PR #106）。
 - #86 3D 自選蟻色（Grok Bot Coder，2026-11-12，分支 `feat/86-copper-chitin`，PR 待 QE／Artist）：Copper（預設）室外改真銅色 `copperChitin`，Black 改用 `antChitin`，其他色票／自訂 hex 鉗到線性 Y ≤0.065。量測與圖在 `docs/screenshots/86-copper/`；ART_DIRECTION 條文歸 #108。未合併。
 - #87 文字按鈕 `TextButton` 與費洛蒙回家色（Grok Bot Coder，2026-11-25，分支 `feat/87-button-selected`，PR 待 QE／Artist）：工具列、對話框、面板、語言選單、Inspect Follow 改用同一個 `TextButton`（selected 時面板按鈕變紫）；`PheromoneColor.pack` 成為 3D 與 Classic 2D 的唯一費洛蒙色函式，home 改 `#0088D9`。量測與前後截圖在 `docs/screenshots/87-buttons/`；ART_DIRECTION 條文在 PR #114。Checkbox／Slider 是 #115。未合併。
 - #115 Checkbox／Slider 改用 MyantsTheme（Grok Bot Coder，2026-12-02，分支 `feat/115-checkbox-slider`，PR 待 QE／Artist）：新 `MyantsCheckbox`／`MyantsSlider` 與純函式 `checkboxVisual`／`sliderVisual` 取代 kool 預設橙／青（8 個 Checkbox、27 條 Slider）；on 用 `primary`，Checkbox hover／pressed 必做，Slider hover／拖曳也做。量測與前後截圖在 `docs/screenshots/115-checkbox-slider/`；ART_DIRECTION 條文由 PM 另開文件 PR；標籤字（#122）、ComboBox／捲軸（#121）不在本張。未合併。
 - #109 敵群蟻殼 `rivalChitin` 與 Inspect 所屬群（Grok Bot Coder，2026-11-26，分支 `feat/109-rival-chitin`，PR 待 QE／Artist）：敵群室外蟻殼改為 Gold 鉗制字面值 (0.0857, 0.0644, 0.0104)；新增 `specimenRival=1` 構圖；Inspect 蟻卡片加「群」一列（四語）。量測與圖在 `docs/screenshots/109-rival/`；ART_DIRECTION 條文由 PM 另開文件 PR。R9 桌機實拍待 Neo。未合併。
 - #112 `night.py` 加印 N4 的 Δ(B−R) 中位與加上的線性光 B/R（Grok Bot Coder，2026-12-02，分支 `feat/112-night-delta-br`）：本體帶抬亮像素印「IMG − 同 build 夜 k0」逐像素 Δ(B−R) 中位與線性加光 B/R；`86-copper/verify.sh` §3 加 Black 對 main 同色票的 cmpfps。ART_DIRECTION 條文已在 #111，本 PR 不改。#110 Copper 夜圖實跑 Δ(B−R)=+9.0、B/R=1.13。
-- #103 兵蟻 specimen 構圖 `specimenCaste=soldier`（Grok Bot Coder，2026-12-02，分支 `feat/103-specimen-soldier`，PR 待 QE／Artist）：只做第一步的截圖流程，把 `shot=specimen*` 蟻位換成 colony 0 的兵蟻；不帶參數與 main 逐像素相同。兵蟻輪廓合格帶已由 Artist 定案、寫進 ART_DIRECTION §6.8（PR #126）：正午本體帶 edgeGain 1.08–1.17、內部中位數 ≤1.01、內部平均 ≤1.01；夜間 edgeGain 2.50–4.00、內部中位數 ≤1.60、內部平均 ≤1.30、core/gnd ≤1.5。夜間 N4 最亮 15% 絕對 B−R 對兵蟻只記錄，改看 Δ(B−R) 中位與 B/R（理由同 #110 Copper）。`RIM_DAY`／`RIM_NIGHT`、工蟻帶、甲蟲帶不改。本 PR 不改 `contour.py`、工蟻合格帶、sim。構圖說明見 MEASURE.md §11，圖在 `docs/screenshots/103-soldier/`。
-- #107 thinGain 改逐像素增益中位數（Grok Bot Coder，2026-12-02，分支 `feat/107-thingain-median`）：`contour.py --body` 與 `night.py` 的 thinGain 改為 L_IMG/L_K0 逐像素中位數，舊值另印 thinGainOld；night.py 依 #119 Artist 建議，加光紅分量為 0 且藍 >0 印 B/R=inf、負加光印 B/R=nan(neg)，行尾加 N4 pass/FAIL。不加 --body 時 contour.py 輸出不變。ART_DIRECTION 不改。91-night-rim 已提交圖正午甲蟲 thinGain 1.000、夜間蟻／甲蟲 1.000。
+- #103 兵蟻 specimen 構圖 `specimenCaste=soldier`（Grok Bot Coder，2026-12-02，分支 `feat/103-specimen-soldier`，PR 待 QE／Artist）：只做第一步的截圖流程，把 `shot=specimen*` 蟻位換成 colony 0 的兵蟻；不帶參數與 main 逐像素相同。兵蟻輪廓合格帶已由 Artist 定案、寫進 ART_DIRECTION §6.8（PR #126）：正午本體帶 edgeGain 1.08–1.17、內部中位數 ≤1.01、內部平均 ≤1.01；夜間 edgeGain 2.50–4.00、內部中位數 ≤1.60、內部平均 ≤1.30、core/gnd ≤1.5。夜間 N4 最亮 15% 絕對 B−R 對兵蟻只記錄，改看 Δ(B−R) 中位與 B/R（理由同 #110 Copper）。`RIM_DAY`／`RIM_NIGHT`、工蟻帶、鍬形蟲帶不改。本 PR 不改 `contour.py`、工蟻合格帶、sim。構圖說明見 MEASURE.md §11，圖在 `docs/screenshots/103-soldier/`。
+- #107 thinGain 改逐像素增益中位數（Grok Bot Coder，2026-12-02，分支 `feat/107-thingain-median`）：`contour.py --body` 與 `night.py` 的 thinGain 改為 L_IMG/L_K0 逐像素中位數，舊值另印 thinGainOld；night.py 依 #119 Artist 建議，加光紅分量為 0 且藍 >0 印 B/R=inf、負加光印 B/R=nan(neg)，行尾加 N4 pass/FAIL。不加 --body 時 contour.py 輸出不變。ART_DIRECTION 不改。91-night-rim 已提交圖正午鍬形蟲 thinGain 1.000、夜間蟻／鍬形蟲 1.000。
 - #129 hotfix：`Ant.hasColony` 取代 InspectCopy 對 `UninitializedPropertyAccessException` 的 catch，CI 加入 `compileCommonMainKotlinMetadata`（Grok Bot Coder，2026-12-03，分支 `fix/129-has-colony-metadata`）。未設 colony 時蟻卡片仍不加「群」列；sim 行為不變。ART_DIRECTION 不改。
 - #121 ComboBox／ScrollArea／捲軸改用 MyantsTheme（Grok Bot Coder，2026-12-10，分支 `feat/121-combobox-scroll-theme`，PR 待 QE／Artist）：新 `MyantsComboBox`／`MyantsScrollArea` 與純函式 `comboBoxVisual`／`scrollVisual` 取代 Graphics 兩個 ComboBox、Params／Analysis 的 ScrollArea 與捲軸的 kool 預設青色（`#286474`、`#219EBC`、`#143D52`）；ScrollArea 底透明，X4 Params 滑桿未填軌道對實際背景日 3.20／夜 3.86（原 2.60）。量測與前後截圖在 `docs/screenshots/121-combo-scroll/`；規格 Artist #115 §6；ART_DIRECTION 不動。接著 #122（全域標籤 `onBackground`→`onSurface`）。未合併。
 - #122 全域 UI 文字改 `onSurface`（Grok Bot Coder，2026-12-17，分支 `feat/122-onsurface-text`，PR 待 QE／Artist）：`applyControlRadius()` 把每個 `UiSurface` 的 kool `onBackground`（預設 `#DCF7FF`）換成 MyantsTheme `onSurface`（`#EEEEEE`），Analysis 內文、HUD、工具列標籤、面板標題、對話框與 tooltip 一起改；畫面中 `#DCF7FF` 為 0，文字對工具列底 12.21、面板底日 12.26／夜 14.41。量測與前後截圖在 `docs/screenshots/122-onsurface/`；ART_DIRECTION 不動。接著 #133（ComboBox 選取項，依 Artist 規格）。未合併。
@@ -46,6 +46,7 @@
 - #92 HUD SVG 圖示偶發退回文字（Grok Bot Coder，2026-12-23，分支 `feat/92-hud-icon-load`，PR 待 QE）：根因是 HUD 在圖示非同步載入完成前就畫出，不是載入失敗；改為等所有圖示載入或失敗後才建立 UI。
 - #127 量測腳本加兵蟻選項（Grok Bot Coder，2026-12-24，分支 `feat/127-soldier-measure-options`，PR 待 Artist／QE）：`contour.py`、`night.py`、兩份 `rim.py`、`measure.py` 加 `--soldier`，前三者另加獨立 `--redhead`；不帶選項時輸出與 main 相同。只改 `docs/screenshots/` 下的腳本與說明，不改渲染與 sim。未合併。
 - #51 GitHub Pages 部署自動化與 web 煙霧檢查（Grok Bot Coder，2026-12-24，分支 `ci/51-pages-deploy`，PR 待 CI／QE）：新增 `pages.yml`（只在 tag `v*.*.*` 與 `workflow_dispatch` 觸發）、版號寫入腳本 `scripts/pages-stamp-version.sh` 與煙霧檢查 `scripts/pages-smoke.sh`，各附本機測試。PR 階段不部署、不推 tag；合併後由 Neo 決定何時觸發，若 Pages 來源不是「GitHub Actions」需先在 Settings → Pages 修改。
+- #53 清理過期遠端分支與文件整理（Grok Bot Coder，2026-12-24，分支 `chore/53-cleanup`）：遠端分支清單只貼在 #53 給 Neo 決定，沒有刪除任何分支；dead code 檢查沒有可確認移除的項目；`docs/programming/README.md` 加「開發筆記（docs/AI）」索引；範圍內舊文件「甲蟲」改「鍬形蟲」，只改名稱。
 - 下一步：#47 依序合併：守門（#60）→ InspectRing 分派移到 session（#63）→ RenderState／RenderHost 介面（PR 已開，疊在 #63 上，允許清單已清空）→ 子渲染器物件（PR 已開，疊在 RenderState／RenderHost PR 上），皆不改行為；#13 與 milestone M5 仍開。巢穴 glTF 沒做。不 push main、不關 issue、不改版號。
 - 工作方式：`handoff.md` 第 0 節，以及 `docs/AI/How-To-Grok-build-one-AI-developing-approach.md`。
 
@@ -58,7 +59,7 @@
 已落地：
 
 - 左側 3D 俯視世界；Grafik 可切 Classic 2D，不必重啟。
-- 室外工蟻 `worker_black.glb`、兵蟻 `soldier.glb`（頭和胸分開、腰收細、肚子是一顆橢圓，腿較細；顏色仍跟群，兵蟻頭仍是紅的）、蚜蟲，以及獵物、捕食者、蜘蛛、甲蟲（鍬形蟲剪影，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）。糖與蛋白、小石、落葉、時鐘石體也是 glTF。載入失敗退回程序網格。巢穴與 Classic 2D 仍是程序繪製。
+- 室外工蟻 `worker_black.glb`、兵蟻 `soldier.glb`（頭和胸分開、腰收細、肚子是一顆橢圓，腿較細；顏色仍跟群，兵蟻頭仍是紅的）、蚜蟲，以及獵物、捕食者、蜘蛛、鍬形蟲（鍬形蟲剪影，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）。糖與蛋白、小石、落葉、時鐘石體也是 glTF。載入失敗退回程序網格。巢穴與 Classic 2D 仍是程序繪製。
 - 時鐘石上的數字平貼在石面，是本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格。Classic 2D 用同一組比例，冒號不閃。左側 3D 的草是貼地的三葉草叢，約五叢有兩叢開白花。Classic 2D 的草、屍體、巢內幼體仍是程序幾何。
 - 右側 3D 巢穴直接畫在 present 場景，不走會變黑的離屏貼圖。土壤是深暖褐，下半更深。房間有較亮的切邊和較暗的地板，通道較窄。巢內蟻分成腹、胸、頭，兵蟻頭是紅的。仍是程序繪製，不是 glTF。
 - 第一人稱未做。
@@ -137,7 +138,7 @@ M3 已在 origin 的 v0.16.0（642f082）。順序與範圍在 `handoff.md` 第 
 - 2026-10-22 Grok Build：改單人模式。接手點 `390d4b9`。工作方式寫進 `handoff.md` 與 `docs/AI/How-To-Grok-build-one-AI-developing-approach.md`。
 - 2026-10-22 Grok Build：本機 0.17.0。M4 Inspect 的點選、狀態、選取圈與世界跟隨已落地。GitHub #12 與 milestone M4 仍開。CI、QE、Artist 還沒有。已在 origin（2026-10-26 確認）。
 - 2026-10-22 Grok Build：M5 左側室外模型在本機 `134a4b0`。時鐘數字平貼石面，頂端朝畫面上方。蟻后、卵、幼蟲、蛹沒做。#13 仍開。fps 沒重測。已在 origin（2026-10-26 確認）。
-- 2026-10-22 Grok Build：室外甲蟲 glTF 在本機 `4639420` 改為鍬形蟲剪影，頭近黑、鞘翅栗色。模擬沒改。#13 仍開。fps 沒重測。已在 origin（2026-10-26 確認）。
+- 2026-10-22 Grok Build：室外鍬形蟲 glTF 在本機 `4639420` 改為鍬形蟲剪影，頭近黑、鞘翅栗色。模擬沒改。#13 仍開。fps 沒重測。已在 origin（2026-10-26 確認）。
 - 2026-10-22 Grok Build：室外鍬形蟲鞘翅在本機 `cc3ac3b` 改成深栗褐的整片盾，尾端收圓。模擬沒改。#13 仍開。fps 沒重測。已在 origin（2026-10-26 確認）。
 - 2026-10-22 Grok Build：時鐘數字在本機 `10f4363` 把冒號放到時與分正中，1 與 7 的直畫改成兩格。模擬沒改。#13 仍開。fps 沒重測。已在 origin（2026-10-26 確認）。
 - 2026-10-22 Grok Build：室外工蟻與兵蟻在本機 `360080d` 收成火蟻的比例，腰更細、肚子是橢圓。顏色沒改。#13 仍開。fps 沒重測。已在 origin（2026-10-26 確認）。

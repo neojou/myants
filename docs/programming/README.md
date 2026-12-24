@@ -22,6 +22,15 @@
 | `THIRD_PARTY_NOTICES.md` | 第三方授權。 |
 | `How-To-Change_Project_Name.md`、`How-To-Change_Version_number.md` | 改名與改版。版本只走 `./configure.sh version`。 |
 
+## 開發筆記（docs/AI）
+
+`docs/AI/` 下的兩篇是開發過程的工作筆記，不是 ADR。設計決定仍以 `docs/adr/` 與 PLAN 點名的設計文件為準。
+
+| 檔 | 內容 |
+|---|---|
+| [`../AI/How-To-Grok-build-one-AI-developing-approach.md`](../AI/How-To-Grok-build-one-AI-developing-approach.md) | Grok Build 單人開發方式的工作筆記。 |
+| [`../AI/How-To-debug-ladybug-color-issue-and-improvement-when-design.md`](../AI/How-To-debug-ladybug-color-issue-and-improvement-when-design.md) | 瓢蟲背色除錯的過程，以及下次設計怎麼避開的工作筆記。 |
+
 ## 歷史，不要當成現況
 
 `kool_hello_world_ref.md`、`kool_setup_ref.md`、`kool_rendering_mapping_ref.md`、`kool_study_migration_plan_ref.md`、`kool_study_trial_diff.patch`、`myants_migration_plan_ref.md`、`grok_build_plan_prompt.md`。

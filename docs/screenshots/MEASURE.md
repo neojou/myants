@@ -6,7 +6,7 @@
 
 ## 1. 拍攝條件
 
-- 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把甲蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。兵蟻量測加 `specimenCaste=soldier`（見 §11）。
+- 構圖：正午用 `shot=specimen`，夜間用 `shot=specimen-night`。要把鍬形蟲擺進同一構圖時，加 `specimenCritter=beetle`。敵蟻量測加 `specimenRival=1`（見 §10）。兵蟻量測加 `specimenCaste=soldier`（見 §11）。
 - 環境：Playwright 加 Chrome headless（swiftshader）、1600×900、seed=12345、quality=medium。
 - 建置與伺服：先在 repo 根目錄跑 `./gradlew jsBrowserDistribution`，再用 HTTP 伺服開出 `koolApp/build/dist/js/productionExecutable`（例如 `python3 -m http.server 18911 --directory koolApp/build/dist/js/productionExecutable`）。`shot_lock.py` 的第一個參數是這個 port。對 main 基準請另開目錄或 worktree（不要在正在改的 checkout 裡切走），checkout `origin/main` 後同樣建置，用另一個 port（例如 18912）。
 - 鎖時鐘：用 `docs/screenshots/83-specimen-night/shot_lock.py`，避免畫面跟著真實時間走。用法：`python3 docs/screenshots/83-specimen-night/shot_lock.py PORT TAG SHOT [WAIT_MS]`，輸出 `{TAG}_{SHOT名}.png` 到當前目錄。SHOT 可帶額外 query（接在 `&shot=` 後面），例如 `"specimen&specimenCaste=soldier"`。
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | D1 | specimen 固定框裡，蟻身最暗 10% 像素的中位數，對同一框裡較亮（≥第 60 百分位）的地面中位數。 | `79-chitin/measure.py` 或 `81-beetle/measure.py`（不加 `--beetle`）。蟻 ROI：x 505–600、y 420–470。 | ≥3.0（不再用 ≥4.5） |
 | D2 | 瓢蟲紅殼中位數，對非紅像素中最暗 10%（斑點）的中位數。這是物件內部對比，不是對地面。 | 同上。瓢蟲 ROI：x 590–680、y 395–480。紅色判定：`R > 1.8G` 且 `R > 120`。 | ≥3.3 |
-| D3 | 甲蟲固定框裡 L<0.15 的本體像素中位數，對另一個地面框的中位數。 | `81-beetle/measure.py --beetle`。本體框：x 615–695、y 422–462。地面框：x 700–740、y 470–500。 | ≥3.0（不再用 ≥3.25） |
+| D3 | 鍬形蟲固定框裡 L<0.15 的本體像素中位數，對另一個地面框的中位數。 | `81-beetle/measure.py --beetle`。本體框：x 615–695、y 422–462。地面框：x 700–740、y 470–500。 | ≥3.0（不再用 ≥3.25） |
 
 用法：
 
@@ -52,7 +52,7 @@ python3 docs/screenshots/81-beetle/measure.py --beetle specimen_beetle.png
 | 對象 | 本體帶 edgeGain | 內部中位數 | 內部平均 |
 |---|---|---|---|
 | 工蟻 | 1.15–1.35 | ≤1.01 | ≤1.01 |
-| 甲蟲 | 1.07–1.16 | ≤1.01 | ≤1.03 |
+| 鍬形蟲 | 1.07–1.16 | ≤1.01 | ≤1.03 |
 
 兵蟻另有一帶，見 ART_DIRECTION §6.8。
 
@@ -60,11 +60,11 @@ python3 docs/screenshots/81-beetle/measure.py --beetle specimen_beetle.png
 
 為什麼不用預設 2px 帶：蟻的 2px 帶約 38% 是不套 rim 的腳和觸角。#98 時觸角誤套 rim，2px 值（1.235）剛好和本體帶（1.237）一致；#105 把觸角移出 rim 後，2px 值降到 1.132，本體帶仍是 1.237，頭胸腹的邊光沒變。舊的 1.15 下限是在觸角誤套 rim 的狀態下校出來的。所以預設 2px 的數字只記錄，不判合格；也不要拿 1px、3px 的數字解讀蟻的邊光寬度。不要為了把 2px 拉回 1.15 而調高 `RIM_DAY`。
 
-帶寬來源（計算值）：rim 是線性加上去的 emission，以 `RIM_DAY` 0.10 的本體帶實測值線性換算到 k 0.07–0.15（上限對齊測試鎖住的 `RIM_DAY` 0.15）。蟻 1.237 換算為 1.166–1.356，k=0.05（#98 認定幾乎看不出邊光）約 1.12，不及格，所以 1.15–1.35 照舊。甲蟲 1.105 換算為 1.074–1.158，取整為 1.07–1.16。兵蟻以同法、用 ART_DIRECTION §6.8 的正午實測值(headless) 1.112，換算為 1.078–1.168，k=0.05 約 1.056，不及格，取整為 1.08–1.17（#103 Artist 定案）。低 k 端的實際增益略低於線性，帶界是近似值；以後動 `RIM_DAY` 時請附本體帶的 k 掃描再校。rim 參數仍共用（`RIM_DAY` 0.10、`RIM_EXP` 4.0）。#105 正午實測值(headless)：蟻本體帶 1.237、內部中位 1.000、內部平均 1.001；甲蟲 1.105、1.000、1.018。預設 2px（紀錄）：蟻 1.132、甲蟲 1.135。
+帶寬來源（計算值）：rim 是線性加上去的 emission，以 `RIM_DAY` 0.10 的本體帶實測值線性換算到 k 0.07–0.15（上限對齊測試鎖住的 `RIM_DAY` 0.15）。蟻 1.237 換算為 1.166–1.356，k=0.05（#98 認定幾乎看不出邊光）約 1.12，不及格，所以 1.15–1.35 照舊。鍬形蟲 1.105 換算為 1.074–1.158，取整為 1.07–1.16。兵蟻以同法、用 ART_DIRECTION §6.8 的正午實測值(headless) 1.112，換算為 1.078–1.168，k=0.05 約 1.056，不及格，取整為 1.08–1.17（#103 Artist 定案）。低 k 端的實際增益略低於線性，帶界是近似值；以後動 `RIM_DAY` 時請附本體帶的 k 掃描再校。rim 參數仍共用（`RIM_DAY` 0.10、`RIM_EXP` 4.0）。#105 正午實測值(headless)：蟻本體帶 1.237、內部中位 1.000、內部平均 1.001；鍬形蟲 1.105、1.000、1.018。預設 2px（紀錄）：蟻 1.132、鍬形蟲 1.135。
 
 含側面基底的舊試做（邊帶增益約 1.066–1.092）只作歷史紀錄，不是現行合格帶。
 
-腳本：`84-rim/contour.py`（#84 補上）。遮罩只由 k=0 圖決定：固定框內 L < 0.5 × k=0 地面中位 L（蟻框 x 505–600、y 420–470；甲蟲框 x 615–695、y 422–462；地面框 x 700–740、y 470–500）。預設輪廓帶＝遮罩減去侵蝕 2px 後的遮罩（框邊不算輪廓），本體內部＝侵蝕後的遮罩。加 `--body` 時，遮罩先 `binary_opening` 2 次去掉 ≤4px 的細結構，本體帶＝本體減去侵蝕 2px 的本體，內部＝本體侵蝕 2px；另印細結構（遮罩減本體）的 `thinGain`（逐像素 L_IMG/L_K0 中位數，#107）、對照欄 `thinGainOld`（舊的中位數比值），以及 `thinLifted>1.05=N/n`（逐像素增益 >1.05 的像素數／總數；中位數對少於一半被抬亮不敏感）。夜間加 `--mask`，借同一 build 的正午 k=0 圖當幾何（夜間地面太暗，夜圖本身選不出遮罩）。
+腳本：`84-rim/contour.py`（#84 補上）。遮罩只由 k=0 圖決定：固定框內 L < 0.5 × k=0 地面中位 L（蟻框 x 505–600、y 420–470；鍬形蟲框 x 615–695、y 422–462；地面框 x 700–740、y 470–500）。預設輪廓帶＝遮罩減去侵蝕 2px 後的遮罩（框邊不算輪廓），本體內部＝侵蝕後的遮罩。加 `--body` 時，遮罩先 `binary_opening` 2 次去掉 ≤4px 的細結構，本體帶＝本體減去侵蝕 2px 的本體，內部＝本體侵蝕 2px；另印細結構（遮罩減本體）的 `thinGain`（逐像素 L_IMG/L_K0 中位數，#107）、對照欄 `thinGainOld`（舊的中位數比值），以及 `thinLifted>1.05=N/n`（逐像素增益 >1.05 的像素數／總數；中位數對少於一半被抬亮不敏感）。夜間加 `--mask`，借同一 build 的正午 k=0 圖當幾何（夜間地面太暗，夜圖本身選不出遮罩）。
 
 ```bash
 python3 docs/screenshots/84-rim/contour.py k0_specimen.png --body pr_specimen.png
@@ -75,26 +75,26 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 
 ## 5. 灰階檢查
 
-把正午（以及夜間，見下一節）的 specimen 截圖去飽和（`python3 docs/screenshots/84-rim/gray.py IMG.png` 會輸出原尺寸灰階圖與 3× 局部），在實際遊戲尺度下看，應能立刻指出工蟻、兵蟻、甲蟲、瓢蟲。這是 Artist 審查項，不必第一次就自動化。審查留言裡註明看的是哪一張圖、哪一個 HEAD sha。
+把正午（以及夜間，見下一節）的 specimen 截圖去飽和（`python3 docs/screenshots/84-rim/gray.py IMG.png` 會輸出原尺寸灰階圖與 3× 局部），在實際遊戲尺度下看，應能立刻指出工蟻、兵蟻、鍬形蟲、瓢蟲。這是 Artist 審查項，不必第一次就自動化。審查留言裡註明看的是哪一張圖、哪一個 HEAD sha。
 
 ## 6. 夜間
 
-夜間用 `shot=specimen-night`（甲蟲加 `specimenCritter=beetle`）。
+夜間用 `shot=specimen-night`（鍬形蟲加 `specimenCritter=beetle`）。
 
 - **不要套用正午的 D1／D3 門檻，也不要套用 §4 的正午輪廓合格帶。** 本體填色可以低於 3。把 D1、D2、D3 記成參考值即可。
 - 夜間驗收看同一套可讀性層的輪廓對比，以及灰階「找得到」。強度與色溫可以和白天不同。
-- 夜間合格帶（#105 Artist 定案，#103 另定兵蟻帶）以 ART_DIRECTION §6.8 為準。量準是本體帶，遮罩用同一 build 的正午 k=0 圖：工蟻 edgeGain 1.75–2.55、內部中位 ≤1.10、內部平均 ≤1.20；甲蟲 2.10–3.25、≤1.20、≤1.75；core/gnd 都 ≤1.5。兵蟻帶見 ART_DIRECTION §6.8。預設 2px 帶只記錄。
-- 帶寬來源（計算值）：以 #105 修正後 `RIM_NIGHT` 0.45 的本體帶實測（蟻 2.163、甲蟲 2.672）線性換算到 k 0.30–0.60，取整。兵蟻以同法、同 k 範圍，用 ART_DIRECTION §6.8 的夜間實測值(headless) 3.257／1.419／1.209 換算為 edgeGain 2.505–4.009、內部中位 1.28–1.56、內部平均 1.14–1.28，邊界取整並放到 1.60／1.30（#103 Artist 定案）。#105 修正前的本體帶被觸角根部與大顎基部的 rim 峰值灌高（蟻 2.275、甲蟲 3.146），不再使用。
+- 夜間合格帶（#105 Artist 定案，#103 另定兵蟻帶）以 ART_DIRECTION §6.8 為準。量準是本體帶，遮罩用同一 build 的正午 k=0 圖：工蟻 edgeGain 1.75–2.55、內部中位 ≤1.10、內部平均 ≤1.20；鍬形蟲 2.10–3.25、≤1.20、≤1.75；core/gnd 都 ≤1.5。兵蟻帶見 ART_DIRECTION §6.8。預設 2px 帶只記錄。
+- 帶寬來源（計算值）：以 #105 修正後 `RIM_NIGHT` 0.45 的本體帶實測（蟻 2.163、鍬形蟲 2.672）線性換算到 k 0.30–0.60，取整。兵蟻以同法、同 k 範圍，用 ART_DIRECTION §6.8 的夜間實測值(headless) 3.257／1.419／1.209 換算為 edgeGain 2.505–4.009、內部中位 1.28–1.56、內部平均 1.14–1.28，邊界取整並放到 1.60／1.30（#103 Artist 定案）。#105 修正前的本體帶被觸角根部與大顎基部的 rim 峰值灌高（蟻 2.275、鍬形蟲 3.146），不再使用。
 - 細結構、頭前亮點與 N4 用 `91-night-rim/night.py`：
 
   ```bash
   python3 docs/screenshots/91-night-rim/night.py MASK_NOON_K0.png NIGHT_K0.png [--beetle] IMG.png
   ```
 
-  細結構增益（`thinGain`，逐像素 L_IMG/L_K0 中位數，#107）≤1.05。頭前細結構區（不含頭殼）對地 ≥3:1 的像素不得多於 k0；區域：甲蟲 x590–616、y428–457（含兩端；numpy [428:458, 590:617]）；蟻 x571–581、y430–461（含兩端；numpy [430:462, 571:582]）。甲蟲區在 #105 由 numpy [428:458, 590:618]（含兩端 x590–617）改窄一欄：原區吃進頭殼前緣，頭殼邊光屬本體帶。改窄後仍抓得到原本的錯（#105 修正前 26 px、k0 0）。N4（rim 色溫）：本體帶上被抬亮（增益 >1.2）的像素，rim 加上的光必須偏冷：同像素「IMG − 同 build 夜 k0」的逐像素 Δ(B−R)（sRGB 8-bit）中位 ≥0，且加上的線性光總和 B ≥ R。本體帶最亮 15% 的中位，仍要求絕對 B−R ≥0。理由：自選暖色殼（例如 Copper）本身 R>B，被抬亮的像素絕對 B−R 不代表 rim 的色溫（#110 裁決）。 `night.py` 印絕對 B−R、逐像素 Δ(B−R) 中位與加上的線性光 B/R（#112）。
+  細結構增益（`thinGain`，逐像素 L_IMG/L_K0 中位數，#107）≤1.05。頭前細結構區（不含頭殼）對地 ≥3:1 的像素不得多於 k0；區域：鍬形蟲 x590–616、y428–457（含兩端；numpy [428:458, 590:617]）；蟻 x571–581、y430–461（含兩端；numpy [430:462, 571:582]）。鍬形蟲區在 #105 由 numpy [428:458, 590:618]（含兩端 x590–617）改窄一欄：原區吃進頭殼前緣，頭殼邊光屬本體帶。改窄後仍抓得到原本的錯（#105 修正前 26 px、k0 0）。N4（rim 色溫）：本體帶上被抬亮（增益 >1.2）的像素，rim 加上的光必須偏冷：同像素「IMG − 同 build 夜 k0」的逐像素 Δ(B−R)（sRGB 8-bit）中位 ≥0，且加上的線性光總和 B ≥ R。本體帶最亮 15% 的中位，仍要求絕對 B−R ≥0。理由：自選暖色殼（例如 Copper）本身 R>B，被抬亮的像素絕對 B−R 不代表 rim 的色溫（#110 裁決）。 `night.py` 印絕對 B−R、逐像素 Δ(B−R) 中位與加上的線性光 B/R（#112）。
 - 其餘夜間條款：N5 地面 RGB 每個 channel ±2；N6 ≥1.35；夜 D2 ≥1.8；rim 線性峰值低於 bloom 門檻 1.2。hot% 夜間不適用。
-- 量法附註：`contour.py --body` 與 `night.py` 的 `thinGain` 是逐像素增益（L_IMG / L_K0）的中位數（#107）；舊的「中位數的比值」另印 `thinGainOld`。中位數對少於一半細結構被抬亮不敏感，故另印 `thinLifted>1.05=N/n`（逐像素增益 >1.05 的像素數／總數，不另設門檻）。91-night-rim 已提交圖重跑：正午甲蟲 thinGain 1.000（thinGainOld 1.084；thinLifted>1.05=3/41），夜間蟻 thinGain 1.000、thinLifted>1.05=15/109（wide 15/111），夜間甲蟲 1.000、3/41（wide 3/167）。正午不設細結構門檻。`night.py` 另在行尾印 N4 pass／N4 FAIL；加光紅分量為 0 且藍 >0 印 B/R=inf，任一 channel 加光為負印 B/R=nan(neg)。
-- 既有參考（#83／#90，實測值(headless)）：夜間 D1 1.29、D2 1.84；甲蟲鞘翅／前胸對地約 1.04／1.05。
+- 量法附註：`contour.py --body` 與 `night.py` 的 `thinGain` 是逐像素增益（L_IMG / L_K0）的中位數（#107）；舊的「中位數的比值」另印 `thinGainOld`。中位數對少於一半細結構被抬亮不敏感，故另印 `thinLifted>1.05=N/n`（逐像素增益 >1.05 的像素數／總數，不另設門檻）。91-night-rim 已提交圖重跑：正午鍬形蟲 thinGain 1.000（thinGainOld 1.084；thinLifted>1.05=3/41），夜間蟻 thinGain 1.000、thinLifted>1.05=15/109（wide 15/111），夜間鍬形蟲 1.000、3/41（wide 3/167）。正午不設細結構門檻。`night.py` 另在行尾印 N4 pass／N4 FAIL；加光紅分量為 0 且藍 >0 印 B/R=inf，任一 channel 加光為負印 B/R=nan(neg)。
+- 既有參考（#83／#90，實測值(headless)）：夜間 D1 1.29、D2 1.84；鍬形蟲鞘翅／前胸對地約 1.04／1.05。
 
 ## 7. 回歸：k=0 須對上 #95
 
@@ -119,7 +119,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 | 資料夾 | 內容 |
 |---|---|
 | `76-specimen/`、`79-chitin/` | #79 開工前的淡灰蟻身，以及 roughness／斑點修正後的 D1／D2。當時目標是 ≥3:1，後來 Artist 以 D2 ≥3.3 退回過中間版。 |
-| `81-beetle/` | 甲蟲 D3 腳本與截圖。 |
+| `81-beetle/` | 鍬形蟲 D3 腳本與截圖。 |
 | `83-specimen-night/` | 夜間構圖、鎖時鐘，以及夜間 D1／D2 參考值。 |
 | `94-ant-normals/` | #94／#95 法線與 albedo 基準圖。當時驗收曾用 D1≥4.5、D3≥3.25；那是歷史門檻，不是現行規則。 |
 
@@ -140,7 +140,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 
 - 相機：x=420、y=300、zoom=6；正午 `timeOfDay` 0.45，夜間 0.92；不下雨；模擬暫停。
 - 蟻位：(411, 300)（`SPECIMEN_X - SPECIMEN_GAP`）、朝向 0、`location=WORLD`。選法：colony 1 的工蟻裡，優先已在 WORLD 的第一隻，否則取第一隻工蟻。
-- critter（預設瓢蟲；加 `specimenCritter=beetle` 則換成甲蟲）在 (429, 300)、朝向 π。
+- critter（預設瓢蟲；加 `specimenCritter=beetle` 則換成鍬形蟲）在 (429, 300)、朝向 π。
 - 位置、朝向、相機、光與 critter 與一般 specimen 相同，84-rim 遮罩與量框可直接套用。
 
 拍攝條件同 §1（Playwright + Chrome headless、1600×900、seed 12345、quality medium、shot_lock；正午兩輪各自判）。
@@ -161,7 +161,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 
 量敵蟻本體中位色的 CIEDE2000。用本節構圖，或 colony 0 換色票的對照圖。量法見 #109 Artist 規格：84-rim 正午 k0 遮罩、本體中位色 CIEDE2000，同 #86 `antcol.py`。
 
-- 遮罩由 84-rim 正午 k0 圖決定，規則同 §4：蟻框 x 505–600、y 420–470；地面框 x 700–740、y 470–500；遮罩為框內 L < 0.5 × k0 地面中位 L。甲蟲本體框同 §3：x 615–695、y 422–462。
+- 遮罩由 84-rim 正午 k0 圖決定，規則同 §4：蟻框 x 505–600、y 420–470；地面框 x 700–740、y 470–500；遮罩為框內 L < 0.5 × k0 地面中位 L。鍬形蟲本體框同 §3：x 615–695、y 422–462。
 - 取遮罩內像素的中位 sRGB，再算 CIEDE2000。色相差以本體中位色的 CIELAB 色相 `h = atan2(b*, a*)`（度）取較小夾角；規格表本案 84°、Copper 48°，相差 36°。精確腳本尚未進入本 repo（Artist 工作機 `#86 antcol.py`、`m109/rcol.py`），**待確認**是否隨實作 PR #118 提交到 `docs/screenshots/109-rival/`。
 
 門檻（期望值均為實測值(headless)，Gold 代理）：
@@ -170,7 +170,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 |---|---|---|
 | 對 Copper | ΔE ≥10，色相差 ≥20° | 14.8、36° |
 | 對 Black、Sage、Blue | 各 ΔE ≥10 | 12.0／15.3／22.6 |
-| 對甲蟲本體 | ΔE ≥6（另外靠體型分辨） | 8.0 |
+| 對鍬形蟲本體 | ΔE ≥6（另外靠體型分辨） | 8.0 |
 | 對地面 | ΔE ≥25 | 32.9 |
 | 玩家選 Gold | ΔE 0，接受 | 兩群在 3D 同色；非顏色提示見 ART_DIRECTION §4 |
 
@@ -188,7 +188,7 @@ python3 docs/screenshots/84-rim/contour.py k0_specimen_beetle.png --beetle --bod
 
 ## 11. 兵蟻構圖 `specimenCaste=soldier`（#103）
 
-#103 第一步：讓 specimen 有可重現的兵蟻構圖。本節說怎麼開、構圖內容、無參數須與 main 逐像素相同，以及量測用的兵蟻框與夜間頭前區。兵蟻合格帶另定、不沿用工蟻帶；條文見 [`docs/ART_DIRECTION.md`](../ART_DIRECTION.md) §6.8（由 PM 另開 docs PR 寫入，本 PR 不改該檔）。`contour.py` 的判準與工蟻、甲蟲合格帶本 PR 都沒動；腳本加兵蟻選項另開 issue。
+#103 第一步：讓 specimen 有可重現的兵蟻構圖。本節說怎麼開、構圖內容、無參數須與 main 逐像素相同，以及量測用的兵蟻框與夜間頭前區。兵蟻合格帶另定、不沿用工蟻帶；條文見 [`docs/ART_DIRECTION.md`](../ART_DIRECTION.md) §6.8（由 PM 另開 docs PR 寫入，本 PR 不改該檔）。`contour.py` 的判準與工蟻、鍬形蟲合格帶本 PR 都沒動；腳本加兵蟻選項另開 issue。
 
 ### 怎麼開
 
