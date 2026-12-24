@@ -1,8 +1,8 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -11,17 +11,17 @@
 !.yarn/versions
 
 # testing
-/coverage
+coverage/
 
 # next.js (legacy — remove after cleanup)
-/.next/
-/out/
+.next/
+out/
 
 # vite
-/dist/
+dist/
 
 # production
-/build
+build/
 
 # misc
 .DS_Store
@@ -102,10 +102,10 @@ bin/
 !**/src/test/**/bin/
 
 # NetBeans
-/nbproject/private/
-/nbbuild/
-/nbdist/
-/.nb-gradle/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
 
 # ─────────────────────────────────────────────────────────────
 # From artificial_life_simu_game (KMP / Gradle / JetBrains extras)
@@ -118,7 +118,7 @@ bin/
 
 # Kotlin/JS store. The wasm target is gone. Commit the JS yarn.lock;
 # only the old wasm lock stays ignored.
-kotlin-js-store/wasm/yarn.lock
+**/kotlin-js-store/wasm/yarn.lock
 
 # Gradle tooling
 gradle-app.setting
@@ -157,3 +157,8 @@ tools/__pycache__/
 # Python bytecode (any directory)
 __pycache__/
 *.pyc
+
+# MoonBit build outputs (reserved for moonbit/, #143)
+_build/
+target/
+.mooncakes/

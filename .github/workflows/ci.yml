@@ -30,6 +30,7 @@ jobs:
               - '**'
               - '!**/*.md'
               - '!docs/**'
+              - '!moonbit/docs/**'
 
       - name: Docs-only summary
         if: steps.changes.outputs.code == 'false'
@@ -46,28 +47,30 @@ jobs:
 
       - name: Make gradlew executable
         if: steps.changes.outputs.code == 'true'
-        run: chmod +x gradlew
+        run: chmod +x kotlin/gradlew
 
       - name: Compile and test
         if: steps.changes.outputs.code == 'true'
+        working-directory: kotlin
         run: ./gradlew compileCommonMainKotlinMetadata compileKotlinDesktop compileKotlinJs desktopTest --stacktrace --warning-mode all
 
       - name: Build JS distribution
         if: steps.changes.outputs.code == 'true'
+        working-directory: kotlin
         run: ./gradlew jsBrowserDistribution --stacktrace --warning-mode all
 
       - name: Check HUD icons are packaged in JS distribution
         if: steps.changes.outputs.code == 'true'
         run: |
-          diff <(cd koolApp/assets/icons && ls *.svg | sort) \
-               <(cd koolApp/build/dist/js/productionExecutable/assets/icons && ls *.svg | sort)
+          diff <(cd kotlin/koolApp/assets/icons && ls *.svg | sort) \
+               <(cd kotlin/koolApp/build/dist/js/productionExecutable/assets/icons && ls *.svg | sort)
 
       - name: Upload JS distribution
         if: steps.changes.outputs.code == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: js-distribution
-          path: koolApp/build/dist/js/productionExecutable
+          path: kotlin/koolApp/build/dist/js/productionExecutable
           if-no-files-found: error
 
       - name: Upload test reports
