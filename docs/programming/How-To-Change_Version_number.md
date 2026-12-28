@@ -6,9 +6,9 @@
 
 ## 兩個寫入點
 
-兩處必須是同一個字串。目前產品版號以 `gradle.properties` 的 `app.version` 為準。
+兩處必須是同一個字串。目前產品版號以 `kotlin/gradle.properties` 的 `app.version` 為準。
 
-1. `gradle.properties` 的 `app.version`
+1. `kotlin/gradle.properties` 的 `app.version`
 2. `kotlin/koolApp/src/commonMain/kotlin/com/neojou/myants/AppVersion.kt` 的 `NAME`
 
 ```kotlin
@@ -17,7 +17,7 @@ const val NAME: String = "0.2.0" // configure:app.version
 
 行尾的 `configure:app.version` 是 `configure.sh` 的標記。腳本只改 Kotlin 原始碼裡這一行的字串，而且必須正好一處。上面的程式片段是說明用的範例，腳本不會把它當成第二處標記。版號不含 `v` 前綴。
 
-`version` 指令不會改寫這份說明。改完後以 `gradle.properties` 的 `app.version` 為準。
+`version` 指令不會改寫這份說明。改完後以 `kotlin/gradle.properties` 的 `app.version` 為準。
 
 ## 哪些地方讀這個版號
 
@@ -45,7 +45,7 @@ cd kotlin
 
 下列版號是工具鏈，不是產品版號：
 
-- `gradle/libs.versions.toml` 裡的 Kotlin、kool 與函式庫版本
-- `gradle/wrapper/gradle-wrapper.properties` 的 Gradle 版本
+- `kotlin/gradle/libs.versions.toml` 裡的 Kotlin、kool 與函式庫版本
+- `kotlin/gradle/wrapper/gradle-wrapper.properties` 的 Gradle 版本
 
 專案顯示名稱見 `How-To-Change_Project_Name.md`。

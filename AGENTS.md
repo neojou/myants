@@ -18,7 +18,7 @@ Kotlin 版的指令都在 `kotlin/` 目錄下執行。
 
 ## 目錄
 - `kotlin/`：Kotlin 版（Kotlin Multiplatform + kool），完整的 Gradle 專案，含原本的 `koolApp/`、`scripts/`、`tools/`。
-- `moonbit/`：MoonBit 版的位置，尚未開始實作；研究報告之後放在 `moonbit/docs/`。
+- `moonbit/`：MoonBit 版的位置，尚未開始實作；研究報告已放在 `moonbit/docs/MoonBit月兔程式語言研究報告.md`。
 - 根目錄放兩個版本共用的項目：`.github/`、`.gitignore`、`AGENTS.md`、`CHANGELOG.md`、`LICENSE`、`README.md`、`docs/`。
 
 ## Layout
