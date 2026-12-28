@@ -81,6 +81,30 @@ test "a parsed primitive draws as lit instances" {
   assert_eq(doc.primitive_index(0, 0, 0), 0)
   assert_eq(doc.primitive_index(0, 0, 1), 1)
   assert_eq(doc.primitive_index(0, 0, 2), 2)
+  let baked = doc.merged_mesh()
+  assert_eq(baked.vertex_count(), 3)
+  assert_eq(baked.index_count(), 3)
+  let baked_origin = baked.vertex(0)
+  assert_eq(
+    baked_origin.position.approx_eq(@math.Vec3::new(0.0, 0.0, 0.0)),
+    true,
+  )
+  assert_eq(
+    baked.vertex(1).position.approx_eq(@math.Vec3::new(1.0, 0.0, 0.0)),
+    true,
+  )
+  assert_eq(
+    baked.vertex(2).position.approx_eq(@math.Vec3::new(0.0, 1.0, 0.0)),
+    true,
+  )
+  assert_eq(baked_origin.normal.approx_eq(@math.Vec3::new(0.0, 0.0, 1.0)), true)
+  assert_eq(
+    baked_origin.color.approx_eq(@math.Vec4::new(1.0, 0.5, 0.25, 1.0)),
+    true,
+  )
+  assert_eq(baked.index(0), 0)
+  assert_eq(baked.index(1), 1)
+  assert_eq(baked.index(2), 2)
   let mesh = doc.instanced_mesh(0, 0, 4)
   assert_eq(mesh.vertex_count(), 3)
   assert_eq(mesh.index_count(), 3)

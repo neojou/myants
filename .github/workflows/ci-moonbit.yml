@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "moonbit/moonlight/**"
+      - "moonbit/moonlight-demo/**"
+      - "moonbit/moon.work"
       - "moonbit/AGENTS.md"
       - "moonbit/handoff.md"
       - ".github/workflows/ci-moonbit.yml"
@@ -11,6 +13,8 @@ on:
     branches: [main]
     paths:
       - "moonbit/moonlight/**"
+      - "moonbit/moonlight-demo/**"
+      - "moonbit/moon.work"
       - "moonbit/AGENTS.md"
       - "moonbit/handoff.md"
       - ".github/workflows/ci-moonbit.yml"
@@ -56,3 +60,20 @@ jobs:
         run: |
           moon -C moonbit/moonlight info
           git diff --exit-code -- moonbit/moonlight
+
+      - name: Fetch demo dependencies
+        run: moon -C moonbit/moonlight-demo update
+
+      - name: Check demo
+        run: moon -C moonbit/moonlight-demo check --target all --deny-warn
+
+      - name: Format demo
+        run: moon -C moonbit/moonlight-demo fmt --check
+
+      - name: Test demo
+        run: moon -C moonbit/moonlight-demo test --target all
+
+      - name: Demo package interface
+        run: |
+          moon -C moonbit/moonlight-demo info
+          git diff --exit-code -- moonbit/moonlight-demo

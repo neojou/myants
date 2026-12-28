@@ -196,6 +196,56 @@ fn SurfaceSession::draw_clear(
 }
 
 ///|
+// Clears the window and draws nothing. `present_clear` still draws the triangle.
+// Returns false when the view has no positive size yet.
+pub fn SurfaceSession::present_color(
+  self : SurfaceSession,
+  width : Int32,
+  height : Int32,
+  color : ClearColor,
+) -> Bool raise NativeError {
+  self.draw_color(width, height, color) catch {
+    err => raise explain("\{err}")
+  }
+}
+
+///|
+fn SurfaceSession::draw_color(
+  self : SurfaceSession,
+  width : Int32,
+  height : Int32,
+  color : ClearColor,
+) -> Bool raise {
+  self.surface.sync_macos_ns_view_layer_u64(self.ns_view)
+  let ready = self.ensure(width, height)
+  if !ready {
+    return false
+  }
+  let frame = self.surface.get_current_texture_or_raise()
+  let texture = frame.take_texture()
+  frame.release()
+  let view = texture.create_view()
+  let encoder = self.device.create_command_encoder()
+  let pass = encoder.begin_render_pass_color_clear(
+    view,
+    color.r,
+    color.g,
+    color.b,
+    color.a,
+  )
+  pass.end()
+  pass.release()
+  let command = encoder.finish()
+  self.queue.submit_one(command)
+  self.surface.present_or_raise()
+  command.release()
+  encoder.release()
+  view.release()
+  texture.release()
+  true
+}
+
+///|
 // Returns false when the view has no positive size yet.
 // Depth is Depth24Plus, cleared to 1. The MVP Y row is flipped on upload.
 pub fn SurfaceSession::present_cube(

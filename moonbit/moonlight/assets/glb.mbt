@@ -33,7 +33,7 @@ struct GltfMaterial {
 ///|
 // A parsed glTF document. Vertex and index counts are the sums of the
 // POSITION and index accessors. Nodes stay in the file's hierarchy.
-// corresponds to myants' GLB inputs; primitives are not merged or transformed.
+// `merged_mesh` bakes a copy; it does not change this document.
 pub struct Document {
   nodes : Array[GltfNode]
   meshes : Array[GltfMesh]
@@ -445,4 +445,108 @@ pub fn Document::instanced_mesh(
     transparent,
     material~,
   )
+}
+
+///|
+fn local_matrix(node : GltfNode) -> @math.Mat4 {
+  @math.Mat4::trs(node.translation, node.rotation.to_mat4(), node.scale)
+}
+
+///|
+// Directions use w = 0, then normalize. Uniform scale matches `Scene::update_node`.
+fn transform_normal(world : @math.Mat4, normal : @math.Vec3) -> @math.Vec3 {
+  let turned = world.transform_vec4(
+    @math.Vec4::new(normal.x, normal.y, normal.z, 0.0),
+  )
+  @math.Vec3::new(turned.x, turned.y, turned.z).normalize()
+}
+
+///|
+fn Document::append_primitive(
+  self : Document,
+  prim : GltfPrim,
+  world : @math.Mat4,
+  vertices : Array[@scene.Vertex],
+  indices : Array[Int32],
+) -> Unit {
+  if prim.mode != 4 || prim.indices.length() == 0 {
+    return
+  }
+  let color = match prim.material {
+    None => @math.Vec4::new(1.0, 1.0, 1.0, 1.0)
+    Some(index) => self.materials[index].base_color
+  }
+  let base = vertices.length()
+  for vertex in prim.vertices {
+    vertices.push({
+      position: world.transform_point(vertex.position),
+      normal: transform_normal(world, vertex.normal),
+      color,
+    })
+  }
+  for index in prim.indices {
+    indices.push(index + base)
+  }
+}
+
+///|
+fn Document::merge_node(
+  self : Document,
+  id : Int32,
+  parent : @math.Mat4,
+  vertices : Array[@scene.Vertex],
+  indices : Array[Int32],
+  seen : Array[Bool],
+) -> Unit {
+  if seen[id] {
+    return
+  }
+  seen[id] = true
+  let node = self.nodes[id]
+  let world = parent.mul(local_matrix(node))
+  match node.mesh {
+    None => ()
+    Some(mesh) =>
+      for prim in self.meshes[mesh].primitives {
+        self.append_primitive(prim, world, vertices, indices)
+      }
+  }
+  for child in node.children {
+    self.merge_node(child, world, vertices, indices, seen)
+  }
+}
+
+///|
+// Concatenate every triangle primitive in world space.
+// Roots are nodes that are not a child. Vertex color is the material base color.
+pub fn Document::merged_mesh(self : Document) -> @scene.Mesh raise AssetError {
+  let vertices : Array[@scene.Vertex] = []
+  let indices : Array[Int32] = []
+  let seen : Array[Bool] = []
+  let child : Array[Bool] = []
+  for _ in 0..<self.nodes.length() {
+    seen.push(false)
+    child.push(false)
+  }
+  for node in self.nodes {
+    for id in node.children {
+      child[id] = true
+    }
+  }
+  let root = @math.Mat4::identity()
+  for id in 0..<self.nodes.length() {
+    if !child[id] {
+      self.merge_node(id, root, vertices, indices, seen)
+    }
+  }
+  if indices.length() == 0 {
+    raise explain("merged mesh has no triangles")
+  }
+  let instances : Array[@scene.Instance] = [
+    {
+      model: @math.Mat4::identity(),
+      color: @math.Vec4::new(1.0, 1.0, 1.0, 1.0),
+    },
+  ]
+  @scene.Mesh::new(vertices, indices, instances, true, false)
 }

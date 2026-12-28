@@ -31,6 +31,7 @@ pub fn Document::material_double_sided(Self, Int32) -> Bool
 pub fn Document::material_metallic(Self, Int32) -> Float
 pub fn Document::material_name(Self, Int32) -> String
 pub fn Document::material_roughness(Self, Int32) -> Float
+pub fn Document::merged_mesh(Self) -> @scene.Mesh raise AssetError
 pub fn Document::mesh_count(Self) -> Int32
 pub fn Document::node_child(Self, Int32, Int32) -> Int32
 pub fn Document::node_child_count(Self, Int32) -> Int32

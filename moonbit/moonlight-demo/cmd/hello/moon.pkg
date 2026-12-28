@@ -1,5 +1,5 @@
 import {
-  "neojou/moonlight/hello" @demo,
+  "neojou/moonlight-demo/hello" @demo,
   "neojou/moonlight/scene",
   "neojou/moonlight/gpu/native",
   "moonbitlang/core/bench",

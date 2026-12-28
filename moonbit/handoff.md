@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M6 已完成。`cmd/hello` 的像素仍未由 Neo 驗收。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M7。尚未 push。
+- 狀態：M6 已完成。視窗程式已從引擎搬到 `moonlight-demo`。`cmd/hello` 與新的 `cmd/clear`、`cmd/glb` 像素仍未由 Neo 驗收。三角形與立方體是搬過去的同一份程式。下一個是 M7。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -81,12 +81,32 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - `.mbti`：新增 `assets/pkg.generated.mbti`。`Document`、`Loader`、`Memory`、`parse_glb`。native-only 的 `assets/corpus` 沒有介面檔。
   - 新陷阱：P-008（沒有出現在公開簽名裡的結構要標 `priv`；`priv` 型別不能再放進 `pub struct` 的欄位）。
 
+- 引擎與 demo 拆開（2026-12-29，本機，M7 之前）：
+  - 工具鏈再查一次，仍是 moon `0.1.20261218`、moonc `v1.0.0-rc3+59b6157b9`。
+  - `moonbit/moon.work` 的成員是 `./moonlight` 與 `./moonlight-demo`。demo 的 `moon.mod` 寫 `neojou/moonlight@0.1.0`，workspace 用本地原始碼，不走 mooncakes。沒有發佈。
+  - `moon -C moonlight check --target all --deny-warn` 只檢查引擎。demo 還編不過時，這條指令仍然通過。
+  - 同一個 moon 上，`moon -C moonlight test` 與 `moon -C moonlight-demo test` 都會跑整個 workspace。`--outline` 看得到引擎測試加上 demo 的 3 個 `hello` 測試。wasm / wasm-gc / js 印出 31，native 印出 38。扣掉那 3 個之後，引擎是 28 與 35。這不是把引擎檢查放寬。
+  - 引擎留下 `math`、`scene`、`shader`、`render`、`gpu`、`assets`，以及只印 `Hello` 的 `cmd/main`。`moon.mod` 拿掉 `window`。`wgpu_mbt` 與 `moongltf` 仍在。
+  - `present_clear` 沒有改，它還是清畫面再畫三角形。新的 `present_color` 只清畫面。
+  - `Document::merged_mesh` 把每個三角形 primitive 用 `parent.mul(local)` 烘進世界座標。頂點色是材質的 base color。法線用 w = 0 再正規化。沒有三角形就回傳 `AssetError`。文件本身不改。
+  - 樣本三角形的合併測試在四個目標都過：3 個頂點、位置不變、顏色是 `(1, 0.5, 0.25, 1)`。native corpus 確認葉子合併後仍是 19 個頂點、45 個索引，士兵的合併數量與 accessor 合計相同。
+  - demo 的視窗：
+    - `cmd/clear`：只開視窗，海綠色，不畫三角形。
+    - `cmd/triangle`：原程式。M4。
+    - `cmd/cube`：原程式。M4。
+    - `cmd/hello`：原程式，`hello` 套件一起搬走。M1 的相機數字、M2 的場景、M3 的 `collect`、M5 的光，測的是這 3 個測試。
+    - `cmd/glb`：讀一個 GLB 並用 `present_hello` 畫合併後的網格。沒有路徑時找 `nature/leaf.glb`。模型矩陣是單位矩陣。相機用 hello 的視線方向，垂直視野 45°，依包圍盒取距。靜止。方向光與 hello 相同。
+  - M1 的數學測試留在引擎。沒有只印矩陣的 cmd。
+  - `moon -C moonlight-demo build --target native` 產出 `clear`、`triangle`、`cube`、`hello`、`glb` 五個執行檔。沒有打開視窗，所以不把像素寫成已驗收。缺檔的路徑會印 `cannot read` 並以退出碼 1 結束，這條有跑過。
+  - `.mbti`：`Document::merged_mesh`。`hello` 的介面檔改到 `moonlight-demo/hello`，套件名是 `neojou/moonlight-demo/hello`。
+  - demo 範本的 `.github/workflows/stable_check.yml` 已刪。根目錄 `ci-moonbit.yml` 加上 demo 的 check、fmt、test、info，不在 Ubuntu 上 `moon build` 視窗。
+
 ## 決策與理由
 
 - D1–D10 照 `docs/NOTES.md` §6 與已核准計畫。`preferred_target` 維持 `wasm`。
 - M0–M3 不加入 mooncakes 相依。M4a 加入 `Milky2018/wgpu_mbt@0.16.2` 與 `Milky2018/window@0.6.2`。M6 加入 `moonbitstack/moongltf@0.2.0`，因為 15 個 GLB 都讀得過。
 - 選 `window` 而不是 `mizchi/glfw`：它和 wgpu 的 window handle 契約是同一組，README 寫 macOS AppKit 是支援目標。沒有改用別的繪圖後端。
-- `gpu/native` import `wgpu_mbt` 與 `math`，不 import `window`。視窗迴圈在 `cmd/triangle` 與 `cmd/cube`，由那裡拿 NSView 指標再交給 `SurfaceSession`。這樣預設測試不開視窗，也不把 AppKit 連進 `moon test`。
+- `gpu/native` import `wgpu_mbt` 與 `math`，不 import `window`。視窗迴圈在 `moonlight-demo` 的 cmd，由那裡拿 NSView 指標再交給 `SurfaceSession`。引擎的 `moon.mod` 不再依賴 `window`。預設測試不開視窗，也不把 AppKit 連進測試。
 - `NativeBackend.supports_compute` 是 true，因為 wgpu-native 做得到 compute。moonlight 還沒有 compute API。
 - 不改根目錄 `CHANGELOG.md`、`ci.yml`、`pages.yml`、`kotlin/`。
 
@@ -103,26 +123,19 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 下次接著做
 
 1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
-2. 做 M7：指標與鍵盤、螢幕座標到地面或射線、離屏 pass、畫面讀回。M6 已完成，不要重做。`cmd/hello` 已做完，像素還沒有 Neo 驗收。尚未對等的是軌道相機、PBR 高光、About UI。
-3. 每個可驗證單元跑完 gate 再 commit。不 push。
+2. 做 M7：指標與鍵盤、螢幕座標到地面或射線、離屏 pass、畫面讀回。M6 已完成，不要重做。引擎與 demo 的拆分已完成，不要搬回去。`cmd/hello`、`cmd/clear`、`cmd/glb` 的像素還沒有 Neo 驗收。尚未對等的是軌道相機、PBR 高光、About UI。
+3. 每個可驗證單元跑完 gate 再 commit。不 push。`moon -C moonlight check` 只檢查引擎。`moon test` 在這個 workspace 會連 demo 一起跑。
 4. 根目錄 `.gitignore` 的 `mygrok/` 已在 `5f12859`。不要再把 `moonbit/mygrok` 納入 moonlight 的 commit。
 
-Hello World 探針（像素尚未由 Neo 驗收）：
+在 `moonbit/` 執行。像素除了三角形與立方體，都還沒有 Neo 看過。
 
 ```bash
-moon -C moonlight run cmd/hello --target native
-```
-
-立方體：
-
-```bash
-moon -C moonlight run cmd/cube --target native
-```
-
-三角形已接受。要重看：
-
-```bash
-moon -C moonlight run cmd/triangle --target native
+moon -C moonlight-demo run cmd/clear --target native
+moon -C moonlight-demo run cmd/triangle --target native
+moon -C moonlight-demo run cmd/cube --target native
+moon -C moonlight-demo run cmd/hello --target native
+moon -C moonlight-demo run cmd/glb --target native
+moon -C moonlight-demo run cmd/glb --target native -- path/to/file.glb
 ```
 
 ## 本次 commit 列表
@@ -147,4 +160,5 @@ moon -C moonlight run cmd/triangle --target native
 - `d2f35cd` Add unlit and lit materials with light commands
 - `1f36986` Add CPU textures and one shadow pass
 - `f9e8738` Add a scene-driven spinning hello cube
-- M6 與此 handoff 更新在同一個 commit。
+- `d717cf7` Load myants GLBs with moongltf 0.2.0
+- 引擎與 demo 的拆分與此 handoff 更新在同一個 commit。
