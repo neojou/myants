@@ -37,7 +37,7 @@ kool 0.19 的 `GlfwWindowSubsystem.onEarlyInit` 在 Linux 只要 GLFW 支援 Way
 
 ## Neo 本機重現步驟（macOS，有 GPU）
 
-`FrameLog`（`desktopMain/FrameLog.kt`）是量測工具，保留在程式裡、預設關閉：只有設了 `MYANTS_FRAME_LOG` 才會每格寫一行 `System.nanoTime()`。`MYANTS_LOCK_QUALITY=1`（web 用 `lockQuality=1`）停用自動降畫質，讓整段維持 Medium。量測前先關掉其他吃 GPU 的程式，視窗保持在前景、不要縮小。
+`FrameLog`（`kotlin/koolApp/src/desktopMain/kotlin/com/neojou/myants/FrameLog.kt`）是量測工具，保留在程式裡、預設關閉：只有設了 `MYANTS_FRAME_LOG` 才會每格寫一行 `System.nanoTime()`。`MYANTS_LOCK_QUALITY=1`（web 用 `lockQuality=1`）停用自動降畫質，讓整段維持 Medium。量測前先關掉其他吃 GPU 的程式，視窗保持在前景、不要縮小。
 
 ### 0. 前置需求
 
@@ -59,15 +59,15 @@ kool 0.19 的 `GlfwWindowSubsystem.onEarlyInit` 在 Linux 只要 GLFW 支援 Way
 
 ```sh
 git clone https://github.com/neojou/myants.git && cd myants
-git checkout feat/52-gltf-fallback-fps   # 合併後改用 main
+git checkout main
 ```
 
 ### 2. Desktop（JVM）
 
 ```sh
 rm -f /tmp/myants-frames.txt
-MYANTS_FRAME_LOG=/tmp/myants-frames.txt MYANTS_LOCK_QUALITY=1 \
-  (cd kotlin && ./gradlew :koolApp:runDesktop --args="quality=medium seed=12345")
+(cd kotlin && MYANTS_FRAME_LOG=/tmp/myants-frames.txt MYANTS_LOCK_QUALITY=1 \
+  ./gradlew :koolApp:runDesktop --args="quality=medium seed=12345")
 # 視窗出現後不要操作，預設相機、自動運鏡開著，等 80 秒以上再關視窗
 python3 docs/perf/frames_to_fps.py /tmp/myants-frames.txt 10 60
 ```

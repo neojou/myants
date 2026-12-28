@@ -2,12 +2,11 @@ package com.neojou.myants.render3d
 
 import com.neojou.myants.render3d.actors.mergedTriangles
 import com.neojou.myants.render3d.actors.parseGltfMerged
-import com.neojou.myants.render3d.actors.parseGlbOrFallback
+import com.neojou.myants.render3d.actors.loadGlbOrFallback
 import com.neojou.myants.render3d.actors.uploadMerged
 import com.neojou.myants.render3d.quality.QualityPreset
 import com.neojou.tools.LogLevel
 import com.neojou.tools.MyLog
-import de.fabmax.kool.Assets
 import de.fabmax.kool.math.MutableMat4f
 import de.fabmax.kool.math.MutableVec3f
 import de.fabmax.kool.math.Vec3f
@@ -124,8 +123,7 @@ internal fun loadMergedGlb(
     onReady: () -> Unit,
 ) {
     scope.launch {
-        val loaded = Assets.defaultLoader.loadBlob(path).map { it.toArray() }
-        val parsed = parseGlbOrFallback(label, fallback, loaded, parse = ::parseGltfMerged) ?: return@launch
+        val parsed = loadGlbOrFallback(path, label, fallback, parse = ::parseGltfMerged) ?: return@launch
         for (mesh in meshes) mesh.uploadMerged(parsed)
         onReady()
         MyLog.add(TAG, "$label gltf tris=${mergedTriangles(parsed)}", LogLevel.DEBUG)
