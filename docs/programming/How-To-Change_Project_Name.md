@@ -6,9 +6,9 @@
 
 | 用途 | 寫在哪裡 | 誰讀它 |
 | --- | --- | --- |
-| 顯示名稱 | `gradle.properties` 的 `app.displayName`，以及 `AppVersion.APP_NAME` | 視窗標題、網頁標題、About 面板、macOS 應用程式選單 |
-| Gradle 專案名 | `gradle.properties` 的 `app.rootName` | `settings.gradle.kts` 的 `rootProject.name`、JS 輸出模組名、zip 檔名 |
-| 套件名 | `gradle.properties` 的 `app.group` | 原始碼目錄、desktop executable 的 `mainClass` |
+| 顯示名稱 | `kotlin/gradle.properties` 的 `app.displayName`，以及 `AppVersion.APP_NAME` | 視窗標題、網頁標題、About 面板、macOS 應用程式選單 |
+| Gradle 專案名 | `kotlin/gradle.properties` 的 `app.rootName` | `kotlin/settings.gradle.kts` 的 `rootProject.name`、JS 輸出模組名、zip 檔名 |
+| 套件名 | `kotlin/gradle.properties` 的 `app.group` | 原始碼目錄、desktop executable 的 `mainClass` |
 
 目前顯示名稱是 myants。`com.neojou.tools` 是共用工具套件，不是產品套件，改名時不會動到它。
 

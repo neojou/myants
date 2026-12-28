@@ -30,7 +30,7 @@ kool-core 0.19.0 的 desktop 相依已經對四個平台加了 `runtimeOnly` nat
 
 ## 3. Gradle 片段（已驗證，取自 trial）
 
-### gradle/libs.versions.toml
+### kotlin/gradle/libs.versions.toml
 
 ```toml
 [versions]
@@ -44,7 +44,7 @@ kool-core = { module = "de.fabmax.kool:kool-core", version.ref = "kool" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 ```
 
-### build.gradle.kts（root）
+### kotlin/build.gradle.kts（root）
 
 ```kotlin
 plugins {
@@ -52,7 +52,7 @@ plugins {
 }
 ```
 
-### settings.gradle.kts
+### kotlin/settings.gradle.kts
 
 ```kotlin
 rootProject.name = providers.gradleProperty("app.rootName").get()
@@ -174,7 +174,7 @@ tasks.named<ProcessResources>("jsProcessResources") {
 - `--add-opens` 與 `--enable-native-access` 照抄 kool-basic-template。少了 `--enable-native-access`，JDK 25 會對 LWJGL 印出警告。
 - JS 的 `mode = DEVELOPMENT` 照抄模板，bundle 約 4 MiB。正式發佈可以改成 `PRODUCTION`（推測可行，未驗證）。
 - 瀏覽器的 UI 字型圖集不在 `kool-core-js` klib 裡，只在 `kool-core-desktop` jar 的 `fonts/fira-sans-regular.png`。JS 會向 `./assets/fonts/fira-sans-regular.png` 要這張圖。`extractKoolJsFonts` 從 desktop jar 抽出 png 與 OFL 授權，`jsProcessResources` 放到 `assets/fonts/`，開發伺服器與 `jsBrowserDistribution` 才讀得到。少了這張圖，每個字都是一塊糊掉的色塊，立方體仍然正常。
-- 第一次 build JS 會產生 `kotlin-js-store/yarn.lock`。Kotlin 官方建議 commit 它；現有 `.gitignore` 只忽略 `kotlin-js-store/wasm/yarn.lock`。
+- 第一次 build JS 會產生 `kotlin/kotlin-js-store/yarn.lock`。Kotlin 官方建議 commit 它；現有 `.gitignore` 只忽略 `kotlin-js-store/wasm/yarn.lock`。
 
 ## 4. 常用指令
 
