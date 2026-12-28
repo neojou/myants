@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：`cmd/cube` 已在本機畫出並 present。Neo 尚未看像素。三角形仍是 2026-12-25 接受的那一版。尚未 push。
+- 狀態：M4b 立方體已由 Neo 於 2026-12-28 接受（「符合預期」）。三角形仍是 2026-12-25 接受的那一版。下一個是 M5a。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -32,12 +32,12 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - prebuild 下載 wgpu-native `v29.0.1.1` 的 macOS aarch64 release，約 40MB，在 `~/Library/Caches/wgpu_mbt/`。靜態連結，這次 build 有產出執行檔。
   - 視窗有建立：程序 `triangle.exe` 留在畫面上，視窗約 800×632。失敗路徑會在 60 次重畫後自己結束；這個程序一直停在事件迴圈，符合清畫面成功後等待關閉的路徑。標準輸出被管線緩衝，沒有看到 `present returned` 那一行。
 - M4b 三角形（Neo 2026-12-25 終端機驗收通過）：`cmd/triangle` 清成海綠色 RGB(0.18, 0.62, 0.45)，再畫沒有 vertex buffer 的橘色三角形 RGB(1, 0.55, 0.15)。第一次尖端朝下。這條 Metal color pipeline 上，clip Y 正值在視窗上方。尖端改到 `0.55`、底邊 `-0.45` 之後，Neo 說可以了。啟動：在 `moonbit/` 執行 `moon -C moonlight run cmd/triangle --target native`（必須加 `--target native`）。
-- M4b 立方體（2026-12-28，這台 Mac，畫面還沒由 Neo 確認）：
+- M4b 立方體（Neo 2026-12-28 終端機驗收通過，原話「符合預期」）：
   - `moon -C moonlight check --target all --deny-warn`、`fmt --check`、`info` 通過。沒有新的 `.mbti`。
   - `moon -C moonlight test --target all`：wasm / wasm-gc / js 各 17 個測試，native 21 個。新的三個測試不建立 device、不開視窗。它們鎖住 Y 列變號、64 byte 小端欄主序，以及六個面的顏色字串。
   - `moon -C moonlight build --target native` 成功。產物多了 `moonlight/_build/native/debug/build/cmd/cube/cube.exe`。
-  - 視窗有建立，標題 `moonlight cube`，約 800×632。終端印出 `present returned` 後程序停在事件迴圈。這只表示提交與 present 沒有失敗，不表示顏色或朝向正確。
-  - 相機在 `(1.6, 1.2, 2.2)` 看原點，上為 +Y，垂直視野 45°，近 0.1、遠 20。預期：上方黃、右方紅、朝相機的面藍、下方灰、左方綠、背面橙。背景 RGB(0.15, 0.16, 0.18)。深度 `depth24plus`，清除值 1。
+  - 視窗標題 `moonlight cube`，約 800×632。終端印出 `present returned`。Neo 看過像素，說符合預期：上方黃、右方紅、朝相機的面藍。背景 RGB(0.15, 0.16, 0.18)。深度 `depth24plus`，清除值 1。
+  - 相機在 `(1.6, 1.2, 2.2)` 看原點，上為 +Y，垂直視野 45°，近 0.1、遠 20。
   - `create_render_pipeline_color_format_entries(..., depth=true)` 沒有 vertex buffer，頂點位置與面色寫在 WGSL 裡，用 `vertex_index` 取 36 個點。MVP 是 `@group(0) @binding(0)` 的 `mat4x4`，pipeline layout 用 helper 的 null layout，再從 pipeline 取出 bind group layout。上傳前呼叫 `flip_clip_y`。`math` 與其測試沒有改。
   - 啟動：在 `moonbit/` 執行 `moon -C moonlight run cmd/cube --target native`。
 
@@ -63,8 +63,8 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 下次接著做
 
 1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
-2. 請 Neo 看立方體。在 `moonbit/` 執行下面的指令。若上方不是黃、右方不是紅、朝相機的面不是藍，先改 `gpu/native` 的上傳，不要改 `math` 測試。
-3. Neo 接受立方體之後才做 M5a（無光照／有光照的 pipeline key，方向光與環境光進命令）。每個可驗證單元跑完 gate 再 commit。不 push。
+2. 做 M5a。`shader` 的 Unlit／Lit 對到穩定的 pipeline key。`collect` 把方向光與環境光寫進命令。記錄後端測試，不起 GPU。點光留在場景上，這一單元不進命令。
+3. 每個可驗證單元跑完 gate 再 commit。不 push。
 4. 根目錄 `.gitignore` 的 `mygrok/` 已在 `5f12859`。不要再把 `moonbit/mygrok` 納入 moonlight 的 commit。
 
 立方體：
@@ -96,4 +96,5 @@ moon -C moonlight run cmd/triangle --target native
 - `98407f2` Point the native triangle tip upward
 - `658380e` Record acceptance of the native triangle
 - `5f12859` refine gitignore
-- 立方體與此 handoff 更新在同一個 commit。
+- `bbcd4a6` Add a depth-tested colored cube window
+- Neo 接受立方體與此 handoff 更新在同一個 commit。
