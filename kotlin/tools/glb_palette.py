@@ -50,4 +50,9 @@ MATERIALS = {
     "brood/egg.glb": [pbr("egg", (0.92, 0.90, 0.82), 0.55)],            # WorldPalette.egg3d
     "brood/larva.glb": [pbr("larva", (0.85, 0.72, 0.32), 0.75)],        # WorldPalette.larva3d
     "brood/pupa.glb": [pbr("pupa", (0.70, 0.50, 0.28), 0.65)],          # WorldPalette.pupa3d
+    # #149 outdoor nest entrance and right-side cutaway modules. Runtime colours come from WorldPalette.
+    "nature/nest_entrance.glb": [pbr("nest_entrance", (0.18, 0.12, 0.09), 0.95)],          # WorldPalette.nestSoilDeep
+    "nest/chamber_rim.glb": [pbr("nest_chamber_rim", (0.64, 0.49, 0.36), 0.95)],           # WorldPalette.nestChamberRim
+    "nest/tunnel_seg.glb": [pbr("nest_tunnel", (0.13, 0.09, 0.065), 0.95)],                # WorldPalette.nestTunnel
+    "nest/chamber_floor.glb": [pbr("nest_chamber", (0.09, 0.06, 0.045), 0.95)],            # WorldPalette.nestChamber
 }

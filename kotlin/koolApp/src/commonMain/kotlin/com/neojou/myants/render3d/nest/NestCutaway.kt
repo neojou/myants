@@ -58,7 +58,9 @@ object NestCutaway {
     private val layout = InstanceLayouts.ModelMatColor
     private val mat = MutableMat4f()
     private val scale = MutableVec3f()
-    private var holes: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
+    private var rimFallback: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
+    private var tunnelFallback: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
+    private var floorFallback: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
     private var actors: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
     private var queenSpheres: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
     private var nestAnts: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
@@ -86,11 +88,15 @@ object NestCutaway {
         place(dirt, frame.cx, frame.cy, frame.drawW, frame.drawH, 0.2f)
         val bandH = frame.drawH * SOIL_BAND_FRACTION
         place(soilBand, frame.cx, frame.oy + frame.drawH - bandH * 0.5f, frame.drawW, bandH, 0.28f)
-        val dug = holes ?: return
+        val rimFb = rimFallback ?: return
+        val tunnelFb = tunnelFallback ?: return
+        val floorFb = floorFallback ?: return
         val ants = actors ?: return
         val queens = queenSpheres ?: return
         val nestBatch = nestAnts ?: return
-        dug.clear()
+        rimFb.clear()
+        tunnelFb.clear()
+        floorFb.clear()
         ants.clear()
         queens.clear()
         nestBatch.clear()
@@ -99,17 +105,35 @@ object NestCutaway {
             if (node.type != NestNodeKind.CHAMBER) continue
             val floor = (node.radius * 2.0 * frame.fit).toFloat()
             val rim = chamberRimDiameter(floor)
-            put(dug, frame.sx(node.x.toFloat()), frame.sy(node.y.toFloat()), 0.35f, rim, rim, WorldPalette.nestChamberRim, 0f)
+            val sx = frame.sx(node.x.toFloat())
+            val sy = frame.sy(node.y.toFloat())
+            if (NestLitModels.chamberRim.loaded) {
+                NestLitModels.put(NestLitModels.chamberRim, sx, sy, NestLitModels.CHAMBER_RIM_Z, rim, WorldPalette.nestChamberRim, 0f)
+            } else {
+                put(rimFb, sx, sy, NestLitModels.CHAMBER_RIM_Z, rim, rim, WorldPalette.nestChamberRim, 0f)
+            }
         }
         for (node in nest.nodes) {
             if (node.type == NestNodeKind.CHAMBER) continue
             val d = tunnelDrawDiameter((node.radius * 2.0 * frame.fit).toFloat())
-            put(dug, frame.sx(node.x.toFloat()), frame.sy(node.y.toFloat()), 0.38f, d, d, WorldPalette.nestTunnel, 0f)
+            val sx = frame.sx(node.x.toFloat())
+            val sy = frame.sy(node.y.toFloat())
+            if (NestLitModels.tunnelSeg.loaded) {
+                NestLitModels.put(NestLitModels.tunnelSeg, sx, sy, NestLitModels.TUNNEL_SEG_Z, d, WorldPalette.nestTunnel, 0f)
+            } else {
+                put(tunnelFb, sx, sy, NestLitModels.TUNNEL_SEG_Z, d, d, WorldPalette.nestTunnel, 0f)
+            }
         }
         for (node in nest.nodes) {
             if (node.type != NestNodeKind.CHAMBER) continue
             val floor = (node.radius * 2.0 * frame.fit).toFloat()
-            put(dug, frame.sx(node.x.toFloat()), frame.sy(node.y.toFloat()), 0.4f, floor, floor, WorldPalette.nestChamber, 0f)
+            val sx = frame.sx(node.x.toFloat())
+            val sy = frame.sy(node.y.toFloat())
+            if (NestLitModels.chamberFloor.loaded) {
+                NestLitModels.put(NestLitModels.chamberFloor, sx, sy, NestLitModels.CHAMBER_FLOOR_Z, floor, WorldPalette.nestChamber, 0f)
+            } else {
+                put(floorFb, sx, sy, NestLitModels.CHAMBER_FLOOR_Z, floor, floor, WorldPalette.nestChamber, 0f)
+            }
         }
         val colony = state.world.colonies[0]
         for (brood in colony.brood) {
@@ -233,13 +257,34 @@ object NestCutaway {
             generate { rect { size.set(1f, 1f) } }
             shader = flat(WorldPalette.nestSoilDeep)
         }
-        val dug = MeshInstanceList(layout, 4096)
-        node.addMesh(VertexLayouts.Position, instances = dug) {
+        // #149: mount each cutaway layer with its own fallback spheres in strict painter order:
+        // chamber rim -> tunnel segment -> chamber floor, so partial fallback preserves layering.
+        val rimFb = MeshInstanceList(layout, 64)
+        node.addMesh(VertexLayouts.Position, instances = rimFb) {
             isFrustumChecked = false
             generate { uvSphere { radius = 0.5f; steps = 32 } }
             shader = instances()
         }
-        holes = dug
+        rimFallback = rimFb
+        NestLitModels.mountCutawaySlot(scene, node, scene.coroutineScope, NestLitModels.chamberRim)
+
+        val tunnelFb = MeshInstanceList(layout, 4096)
+        node.addMesh(VertexLayouts.Position, instances = tunnelFb) {
+            isFrustumChecked = false
+            generate { uvSphere { radius = 0.5f; steps = 32 } }
+            shader = instances()
+        }
+        tunnelFallback = tunnelFb
+        NestLitModels.mountCutawaySlot(scene, node, scene.coroutineScope, NestLitModels.tunnelSeg)
+
+        val floorFb = MeshInstanceList(layout, 64)
+        node.addMesh(VertexLayouts.Position, instances = floorFb) {
+            isFrustumChecked = false
+            generate { uvSphere { radius = 0.5f; steps = 32 } }
+            shader = instances()
+        }
+        floorFallback = floorFb
+        NestLitModels.mountCutawaySlot(scene, node, scene.coroutineScope, NestLitModels.chamberFloor)
         val batch = MeshInstanceList(layout, 4096)
         node.addMesh(VertexLayouts.Position, instances = batch) {
             isFrustumChecked = false

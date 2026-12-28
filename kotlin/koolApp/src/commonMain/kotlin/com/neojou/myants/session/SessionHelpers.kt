@@ -34,6 +34,17 @@ object ShotPose {
         when (shot) {
             "specimen" -> return specimen(world, camera, critter, SPECIMEN_DAY, caste, specimenRival)
             "specimen-night" -> return specimen(world, camera, critter, SPECIMEN_NIGHT, caste, specimenRival)
+            "nest-full" -> {
+                world.age = (world.dayLength * 0.45).toInt()
+                world.timeOfDay = 0.45
+                val c0 = world.colonies.firstOrNull()
+                if (c0 != null) {
+                    while (c0.nest.extraChambers < SimConfig.nest.maxExtraChambers && c0.nest.growStage()) {
+                        // grow to maxExtraChambers for #149 C1 cutaway verification
+                    }
+                }
+                return true
+            }
         }
         when (shot) {
             "day" -> {

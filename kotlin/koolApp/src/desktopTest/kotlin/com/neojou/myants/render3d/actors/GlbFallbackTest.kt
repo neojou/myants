@@ -19,6 +19,10 @@ class GlbFallbackTest {
         "sugar" to ("food/sugar.glb" to ::parseGltfMerged),
         "pebble" to ("nature/pebble.glb" to ::parseGltfMerged),
         "clover" to ("nature/clover_tuft.glb" to ::parseGltfMerged),
+        "nest entrance" to ("nature/nest_entrance.glb" to ::parseGltfMerged),
+        "chamber rim" to ("nest/chamber_rim.glb" to ::parseGltfMerged),
+        "tunnel seg" to ("nest/tunnel_seg.glb" to ::parseGltfMerged),
+        "chamber floor" to ("nest/chamber_floor.glb" to ::parseGltfMerged),
     )
 
     private fun run(label: String, loaded: Result<ByteArray>): Pair<Any?, List<String>> {

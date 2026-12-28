@@ -36,6 +36,9 @@ internal class PropsRenderer(
     private lateinit var flowers: Batch
     private lateinit var flowerMesh: Mesh<*>
     private lateinit var rain: Batch
+    private lateinit var nestEntrance: Batch
+    private lateinit var nestEntranceMesh: Mesh<*>
+    private var nestEntranceReady = false
     private var cloverReady = false
     private var bloomReady = false
     private var scatterKey = ""
@@ -77,16 +80,20 @@ internal class PropsRenderer(
         loadMergedGlb(scope, "models/nature/pebble.glb", listOf(rockMesh), "pebble", "cube") { }
         loadMergedGlb(scope, "models/nature/leaf.glb", listOf(leafMesh), "leaf", "slab") { }
         loadMergedGlb(scope, "models/nature/clover_tuft.glb", listOf(grassMesh), "clover", "blade") { cloverReady = true }
+        nestEntrance = inst.batch(4)
+        nestEntranceMesh = inst.instanced(opaque, nestEntrance, "nest_entrance", roughness = 0.95f) { }
         loadMergedGlb(scope, "models/nature/clover_flower.glb", listOf(flowerMesh), "clover flower", "sphere") { bloomReady = true }
+        loadMergedGlb(scope, "models/nature/nest_entrance.glb", listOf(nestEntranceMesh), "nest entrance", "none") { nestEntranceReady = true }
     }
 
     override fun update(state: RenderState, preset: QualityPreset, dt: Float) {
         rebuildScatter(state, preset)
-        grass.clear(); rocks.clear(); leaves.clear(); flowers.clear()
+        grass.clear(); rocks.clear(); leaves.clear(); flowers.clear(); nestEntrance.clear()
         val time = state.animTime
         pushScatter(state, preset, time)
         pushSimGrass(state, preset, time)
         pushObstacles(state)
+        pushNestEntrance(state)
         pushRain(state, preset)
     }
 
@@ -172,6 +179,20 @@ internal class PropsRenderer(
                 inst.pose(grass, x, y, z, yaw, 0f, 0f, 0f, tuft.size.toFloat().coerceAtLeast(0.4f), h, 0.6f, WorldPalette.simGrass)
             }
         }
+    }
+
+    private fun pushNestEntrance(state: RenderState) {
+        if (!nestEntranceReady) return
+        val colony = state.world.colonies.firstOrNull() ?: return
+        val x = colony.entranceWorld.x.toFloat()
+        val z = colony.entranceWorld.y.toFloat()
+        val y = GroundHeight.at(x, z)
+        val bright = if (state.view.dayNight) state.world.dayBrightness().toFloat() else 1f
+        val wet = state.world.raining && state.view.weatherUser
+        val tint = WorldPalette.groundTint(0.28f + 0.72f * bright, wet)
+        val base = WorldPalette.nestSoilDeep
+        val color = Color(base.r * tint.r, base.g * tint.g, base.b * tint.b, 1f)
+        inst.pose(nestEntrance, x, y, z, 0f, 0f, 0f, 0f, 1f, 1f, 1f, color)
     }
 
     private fun pushObstacles(state: RenderState) {
