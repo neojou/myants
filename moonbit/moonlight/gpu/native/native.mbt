@@ -41,3 +41,8 @@ pub(all) struct ClearColor {
 pub fn ClearColor::sea_green() -> ClearColor {
   { r: 0.18, g: 0.62, b: 0.45, a: 1.0, }
 }
+
+///|
+pub fn ClearColor::cube_background() -> ClearColor {
+  { r: 0.15, g: 0.16, b: 0.18, a: 1.0, }
+}

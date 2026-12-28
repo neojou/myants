@@ -78,3 +78,12 @@
 - 正確寫法：先 `let source = #|...`，再 `source`。
 - 驗證方式：改 `moonlight/gpu/native/triangle.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
 - 是否已升級為規則：否
+
+### P-006 `Double` 沒有 `to_float`
+- 日期：2026-12-28
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：native
+- 症狀或錯誤訊息：`Type Double has no method to_float.`（錯誤 4015）。
+- 原本寫錯的地方：`let w : Float = width.to_double().to_float()`，想把 `UInt32` 視窗寬度變成 `Float` 長寬比。
+- 正確寫法：`Float::from_double(width.to_double())`。
+- 驗證方式：改 `moonlight/gpu/native/session.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
+- 是否已升級為規則：否
