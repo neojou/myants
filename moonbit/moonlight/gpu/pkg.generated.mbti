@@ -1,6 +1,10 @@
 // Generated file, DON'T EDIT IT
 package "neojou/moonlight/gpu"
 
+import {
+  "neojou/moonlight/math",
+}
+
 // Values
 
 // Errors
@@ -10,8 +14,12 @@ pub enum Command {
   Begin(String)
   Draw(String, Int32, Bool)
   End
+  Directional(@math.Vec3, @math.Vec3, Float)
+  Ambient(@math.Vec3, Float)
 }
+pub fn Command::ambient(@math.Vec3, Float) -> Self
 pub fn Command::begin(String) -> Self
+pub fn Command::directional(@math.Vec3, @math.Vec3, Float) -> Self
 pub fn Command::draw(String, Int32, Bool) -> Self
 pub fn Command::end() -> Self
 

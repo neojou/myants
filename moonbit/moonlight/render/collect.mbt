@@ -28,7 +28,10 @@ fn walk(
   if scene.visible(id) {
     match scene.mesh(id) {
       Some(mesh) => {
-        let key = if mesh.is_transparent() { "transparent" } else { "opaque" }
+        let key = match mesh.material() {
+          Some(material) => @shader.pipeline_key(material)
+          None => if mesh.is_transparent() { "transparent" } else { "opaque" }
+        }
         let command = @gpu.Command::draw(
           key,
           mesh.instance_count(),
@@ -61,6 +64,28 @@ fn child_at(scene : @scene.Scene, id : Int32, index : Int32) -> Int32 {
 }
 
 ///|
+// Directional and ambient lights are recorded in scene order.
+// Point lights stay on the scene and are not commands in this pass.
+fn append_lights(scene : @scene.Scene, commands : Array[@gpu.Command]) -> Unit {
+  let count = scene.light_count()
+  for i in 0..<count {
+    match scene.light(i) {
+      Directional(light) =>
+        commands.push(
+          @gpu.Command::directional(
+            light.direction,
+            light.color,
+            light.intensity,
+          ),
+        )
+      Ambient(light) =>
+        commands.push(@gpu.Command::ambient(light.color, light.intensity))
+      Point(_) => ()
+    }
+  }
+}
+
+///|
 /// Opaque draws keep tree order. Transparent draws are far to near by world Z.
 /// A hidden node is omitted. Its children are still visited.
 // corresponds to kool 0.19.0 pipeline.RenderPass draw collection
@@ -70,6 +95,7 @@ pub fn collect(scene : @scene.Scene) -> Array[@gpu.Command] {
   walk(scene, scene.root(), solid, transparent)
   farther(transparent)
   let commands = [@gpu.Command::begin("color")]
+  append_lights(scene, commands)
   for i in 0..<solid.length() {
     commands.push(solid[i])
   }

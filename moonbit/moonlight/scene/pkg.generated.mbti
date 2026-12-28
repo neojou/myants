@@ -3,6 +3,7 @@ package "neojou/moonlight/scene"
 
 import {
   "neojou/moonlight/math",
+  "neojou/moonlight/shader",
 }
 
 // Values
@@ -49,10 +50,12 @@ pub struct Mesh {
   instances : Array[Instance]
   cast_shadow : Bool
   transparent : Bool
+  material : @shader.Material?
 }
 pub fn Mesh::instance_count(Self) -> Int32
 pub fn Mesh::is_transparent(Self) -> Bool
-pub fn Mesh::new(Array[Vertex], Array[Int32], Array[Instance], Bool, Bool) -> Self
+pub fn Mesh::material(Self) -> @shader.Material?
+pub fn Mesh::new(Array[Vertex], Array[Int32], Array[Instance], Bool, Bool, material? : @shader.Material?) -> Self
 
 type NodeRec
 

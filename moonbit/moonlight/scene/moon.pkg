@@ -1,5 +1,6 @@
 import {
   "neojou/moonlight/math",
+  "neojou/moonlight/shader",
 }
 
 import {

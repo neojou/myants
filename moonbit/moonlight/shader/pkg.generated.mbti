@@ -1,0 +1,38 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/shader"
+
+import {
+  "neojou/moonlight/math",
+}
+
+// Values
+pub fn lit_shader() -> String
+
+pub fn pipeline_key(Material) -> String
+
+pub fn unlit_shader() -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct Lit {
+  base_color : @math.Vec4
+  roughness : Float
+  metallic : Float
+  emissive : @math.Vec3
+}
+
+pub enum Material {
+  Unlit(Unlit)
+  Lit(Lit)
+}
+pub fn Material::lit(Lit) -> Self
+pub fn Material::unlit(Unlit) -> Self
+
+pub(all) struct Unlit {
+  base_color : @math.Vec4
+}
+
+// Type aliases
+
+// Traits

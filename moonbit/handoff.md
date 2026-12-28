@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M4b 立方體已由 Neo 於 2026-12-28 接受（「符合預期」）。三角形仍是 2026-12-25 接受的那一版。下一個是 M5a。尚未 push。
+- 狀態：M5a 已完成。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M5b。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -41,6 +41,14 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - `create_render_pipeline_color_format_entries(..., depth=true)` 沒有 vertex buffer，頂點位置與面色寫在 WGSL 裡，用 `vertex_index` 取 36 個點。MVP 是 `@group(0) @binding(0)` 的 `mat4x4`，pipeline layout 用 helper 的 null layout，再從 pipeline 取出 bind group layout。上傳前呼叫 `flip_clip_y`。`math` 與其測試沒有改。
   - 啟動：在 `moonbit/` 執行 `moon -C moonlight run cmd/cube --target native`。
 
+- M5a 驗收（2026-12-28，本機）：
+  - `moon -C moonlight check --target all --deny-warn`、`fmt --check`、`info` 通過。
+  - `moon -C moonlight test --target all`：wasm / wasm-gc / js 各 20 個測試，native 24 個。沒有新的 GPU 視窗。
+  - 新 package `shader`：`Unlit`（base color）、`Lit`（base color、roughness、metallic、emissive）。`pipeline_key` 只看種類，分別是 `"unlit"` 與 `"lit"`。WGSL 是字串常數。記錄後端的測試不斷言著色器原文。
+  - `Mesh::new` 多了可省略的 `material`。沒有材質時，繪製鍵仍是 `"opaque"`／`"transparent"`。
+  - `collect` 在 `Begin` 之後、繪製之前，依場景順序寫入環境光與方向光。點光留在場景上，不進命令。
+  - `.mbti`：`gpu.Command` 多了 `Directional`、`Ambient` 與對應建構子；`scene.Mesh` 多了 `material`；新增 `shader/pkg.generated.mbti`。
+
 ## 決策與理由
 
 - D1–D10 照 `docs/NOTES.md` §6 與已核准計畫。`preferred_target` 維持 `wasm`。
@@ -63,7 +71,7 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 下次接著做
 
 1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
-2. 做 M5a。`shader` 的 Unlit／Lit 對到穩定的 pipeline key。`collect` 把方向光與環境光寫進命令。記錄後端測試，不起 GPU。點光留在場景上，這一單元不進命令。
+2. 做 M5b。由 CPU 位元組建立 2D 貼圖與取樣設定，並加一張方向光陰影 pass 的命令介面。記錄後端看得到貼圖建立與陰影 pass。不起真實 GPU。
 3. 每個可驗證單元跑完 gate 再 commit。不 push。
 4. 根目錄 `.gitignore` 的 `mygrok/` 已在 `5f12859`。不要再把 `moonbit/mygrok` 納入 moonlight 的 commit。
 
@@ -97,4 +105,5 @@ moon -C moonlight run cmd/triangle --target native
 - `658380e` Record acceptance of the native triangle
 - `5f12859` refine gitignore
 - `bbcd4a6` Add a depth-tested colored cube window
-- Neo 接受立方體與此 handoff 更新在同一個 commit。
+- `cca909e` Record acceptance of the native cube
+- M5a 與此 handoff 更新在同一個 commit。

@@ -19,6 +19,7 @@ pub struct Mesh {
   instances : Array[Instance]
   cast_shadow : Bool
   transparent : Bool
+  material : @shader.Material?
 }
 
 ///|
@@ -28,8 +29,14 @@ pub fn Mesh::new(
   instances : Array[Instance],
   cast_shadow : Bool,
   transparent : Bool,
+  material~ : @shader.Material? = None,
 ) -> Mesh {
-  { vertices, indices, instances, cast_shadow, transparent, }
+  { vertices, indices, instances, cast_shadow, transparent, material, }
+}
+
+///|
+pub fn Mesh::material(self : Mesh) -> @shader.Material? {
+  self.material
 }
 
 ///|
