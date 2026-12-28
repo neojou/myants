@@ -87,3 +87,12 @@
 - 正確寫法：`Float::from_double(width.to_double())`。
 - 驗證方式：改 `moonlight/gpu/native/session.mbt` 後，`moon -C moonlight check --target native --deny-warn` 通過。
 - 是否已升級為規則：否
+
+### P-007 `cmd` 目錄名會佔掉套件別名
+- 日期：2026-12-28
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：native（`moon check --target all --deny-warn`）
+- 症狀或錯誤訊息：`Blackbox tests implicitly import neojou/moonlight/cmd/hello as @hello. Give neojou/moonlight/hello a different alias.`（警告 0029）。
+- 原本寫錯的地方：`cmd/hello/moon.pkg` 匯入 `"neojou/moonlight/hello"`，沒有取別名。`cmd/hello` 自己的別名已經是 `@hello`。
+- 正確寫法：匯入時另外取別名，例如 `"neojou/moonlight/hello" @demo`。
+- 驗證方式：改別名後，`moon -C moonlight check --target all --deny-warn` 通過。
+- 是否已升級為規則：否

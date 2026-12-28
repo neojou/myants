@@ -1,7 +1,9 @@
 ///|
+// `color` is the vertex color, corresponding to kool Attribute.COLORS.
 pub(all) struct Vertex {
   position : @math.Vec3
   normal : @math.Vec3
+  color : @math.Vec4
 }
 
 ///|
@@ -52,4 +54,24 @@ pub fn Mesh::is_transparent(self : Mesh) -> Bool {
 ///|
 pub fn Mesh::casts_shadow(self : Mesh) -> Bool {
   self.cast_shadow
+}
+
+///|
+pub fn Mesh::vertex_count(self : Mesh) -> Int32 {
+  self.vertices.length()
+}
+
+///|
+pub fn Mesh::vertex(self : Mesh, index : Int32) -> Vertex {
+  self.vertices[index]
+}
+
+///|
+pub fn Mesh::index_count(self : Mesh) -> Int32 {
+  self.indices.length()
+}
+
+///|
+pub fn Mesh::index(self : Mesh, index : Int32) -> Int32 {
+  self.indices[index]
 }

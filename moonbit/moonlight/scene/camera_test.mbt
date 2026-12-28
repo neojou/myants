@@ -55,6 +55,7 @@ test "scene stores a camera, lights, and mesh instances" {
       @scene.Vertex::{
         position: @math.Vec3::new(0.0, 0.0, 0.0),
         normal: @math.Vec3::new(0.0, 1.0, 0.0),
+        color: @math.Vec4::new(1.0, 1.0, 1.0, 1.0),
       },
     ],
     [0],

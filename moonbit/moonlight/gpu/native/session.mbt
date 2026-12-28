@@ -38,6 +38,13 @@ pub struct SurfaceSession {
   mut depth_view : @wgpu.TextureView?
   mut depth_width : UInt32
   mut depth_height : UInt32
+  mut hello_shader : @wgpu.ShaderModule?
+  mut hello_pipeline : @wgpu.RenderPipeline?
+  mut hello_layout : @wgpu.BindGroupLayout?
+  mut hello_group : @wgpu.BindGroup?
+  mut hello_uniform : @wgpu.Buffer?
+  mut hello_vertices : @wgpu.Buffer?
+  mut hello_indices : @wgpu.Buffer?
 }
 
 ///|
@@ -77,6 +84,13 @@ pub fn SurfaceSession::attach(
       depth_view: None,
       depth_width: 0U,
       depth_height: 0U,
+      hello_shader: None,
+      hello_pipeline: None,
+      hello_layout: None,
+      hello_group: None,
+      hello_uniform: None,
+      hello_vertices: None,
+      hello_indices: None,
     }
   } catch {
     err => raise explain("\{err}")
@@ -338,6 +352,7 @@ fn SurfaceSession::ensure_pipeline(self : SurfaceSession) -> Unit {
 
 ///|
 pub fn SurfaceSession::release(self : SurfaceSession) -> Unit {
+  self.release_hello()
   match self.cube_group {
     Some(group) => group.release()
     None => ()

@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M5b 已完成。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M6。尚未 push。
+- 狀態：`cmd/hello` 探針已完成，插在 M6 之前。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M6。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -56,6 +56,20 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - `render/shadow`：`ShadowMap::simple` 是 2048。`shadow_commands` 只看第一盞方向光。沒有方向光就沒有命令。命令是 `Begin("shadow")`、該盞方向光、一張 `depth24plus` 的 `shadow` 貼圖、可見且 `casts_shadow` 的繪製（鍵 `"shadow"`）、`End`。隱藏節點略過，其子節點仍會拜訪。點光與環境光不開這張 pass。顏色收集的命令順序沒有改。
   - `.mbti`：`gpu.Command` 多了 `CreateTexture`；新增 `render/texture/pkg.generated.mbti` 與 `render/shadow/pkg.generated.mbti`。`Mesh::casts_shadow`。
 
+- `cmd/hello` 探針（2026-12-28，本機，插在 M6 之前）：
+  - 對照 https://github.com/neojou/kool_hello_world 的 Hello World 立方體。軌道相機、PBR 高光、About 面板這三項尚未對等，沒有做進視窗。
+  - `moon -C moonlight check --target all --deny-warn`、`fmt --check`、`info` 通過。
+  - `moon -C moonlight test --target all`：wasm / wasm-gc / js 各 28 個測試，native 33 個。新測試不建立 device、不開視窗。
+  - `moon -C moonlight build --target native` 成功。產物多了 `moonlight/_build/native/debug/build/cmd/hello/hello.exe`。
+  - 場景一個立方體：位置、法線、頂點色。六面是 kool 0.19.0 `colored()` 的線性 Material 色：+Y 紅、−Y 琥珀、−X 靛、+X 青、+Z 紫、−Z 綠。材質 `Lit`，roughness 0.25、metallic 0。一盞方向光 `(−1,−1,−1)`，白，強度 5。`on_update` 每秒繞 +X 轉 45°。`update(1)` 之後世界矩陣就是這個旋轉。`collect` 是 `Begin("color")`、這盞方向光、`Draw("lit", 1, false)`、`End`。
+  - `Scene::update` 先跑回呼，再算世界矩陣，所以同一幀看得到回呼改的變換。
+  - 相機固定在 yaw 20°、pitch −30°、距離 4、看原點、up 為 +Y。垂直視野 45°，近 0.1、遠 100。Y 翻轉仍只在 `gpu/native` 上傳時做。
+  - 視窗用頂點緩衝、深度與 Lambert。強度 5 當成最亮，暗面留一點環境色。不是 Cook-Torrance。`cmd/cube` 的 `vertex_index` 路徑還在。
+  - 視窗標題 `moonlight hello`，邏輯大小 1280×800。這次程序有印出 `present returned`，系統視窗約 1280×832。`screencapture` 無法抓圖。像素還沒有 Neo 看過，不寫成已驗收。朝向這台相機的三面應是上方紅、右方青、前方紫，並且繞 X 軸轉。
+  - `.mbti`：`Vertex` 多了 `color`；`Mesh` 多了 `vertex`、`vertex_count`、`index`、`index_count`；新增 `hello/pkg.generated.mbti`。
+  - 新陷阱：P-007（`cmd/hello` 的套件別名已經是 `@hello`，再匯入 `hello` 套件要另外取別名）。
+  - 啟動：在 `moonbit/` 執行 `moon -C moonlight run cmd/hello --target native`。
+
 ## 決策與理由
 
 - D1–D10 照 `docs/NOTES.md` §6 與已核准計畫。`preferred_target` 維持 `wasm`。
@@ -78,9 +92,15 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 下次接著做
 
 1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
-2. 做 M6。先評估 `moonbitstack/moongltf@0.2.0` 能不能讀 `kotlin/koolApp/assets/models/**/*.glb` 這 15 個唯讀檔。讀得過才把相依寫進 `moon.mod`。讀不過就不要加入相依，改寫最小解析器，並在 handoff 寫明評估結果。頂點數、索引數、節點數要和獨立結果一致。壞檔回傳錯誤。
+2. 做 M6。先評估 `moonbitstack/moongltf@0.2.0` 能不能讀 `kotlin/koolApp/assets/models/**/*.glb` 這 15 個唯讀檔。讀得過才把相依寫進 `moon.mod`。讀不過就不要加入相依，改寫最小解析器，並在 handoff 寫明評估結果。頂點數、索引數、節點數要和獨立結果一致。壞檔回傳錯誤。`cmd/hello` 已做完，不要重做。尚未對等的是軌道相機、PBR 高光、About UI。
 3. 每個可驗證單元跑完 gate 再 commit。不 push。
 4. 根目錄 `.gitignore` 的 `mygrok/` 已在 `5f12859`。不要再把 `moonbit/mygrok` 納入 moonlight 的 commit。
+
+Hello World 探針（像素尚未由 Neo 驗收）：
+
+```bash
+moon -C moonlight run cmd/hello --target native
+```
 
 立方體：
 
@@ -114,4 +134,5 @@ moon -C moonlight run cmd/triangle --target native
 - `bbcd4a6` Add a depth-tested colored cube window
 - `cca909e` Record acceptance of the native cube
 - `d2f35cd` Add unlit and lit materials with light commands
-- M5b 與此 handoff 更新在同一個 commit。
+- `1f36986` Add CPU textures and one shadow pass
+- `cmd/hello` 與此 handoff 更新在同一個 commit。

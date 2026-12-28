@@ -1,0 +1,30 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/hello"
+
+import {
+  "neojou/moonlight/math",
+  "neojou/moonlight/scene",
+}
+
+// Values
+pub fn colored_cube_mesh() -> @scene.Mesh
+
+pub fn hello_camera(Float) -> @scene.Camera
+
+pub fn hello_eye() -> @math.Vec3
+
+pub fn hello_scene() -> @scene.Scene
+
+pub fn hello_view_proj(Float) -> @math.Mat4
+
+pub fn index_bytes(@scene.Mesh) -> Bytes
+
+pub fn vertex_bytes(@scene.Mesh) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -53,10 +53,14 @@ pub struct Mesh {
   material : @shader.Material?
 }
 pub fn Mesh::casts_shadow(Self) -> Bool
+pub fn Mesh::index(Self, Int32) -> Int32
+pub fn Mesh::index_count(Self) -> Int32
 pub fn Mesh::instance_count(Self) -> Int32
 pub fn Mesh::is_transparent(Self) -> Bool
 pub fn Mesh::material(Self) -> @shader.Material?
 pub fn Mesh::new(Array[Vertex], Array[Int32], Array[Instance], Bool, Bool, material? : @shader.Material?) -> Self
+pub fn Mesh::vertex(Self, Int32) -> Vertex
+pub fn Mesh::vertex_count(Self) -> Int32
 
 type NodeRec
 
@@ -128,6 +132,7 @@ pub fn Transform::to_mat4(Self) -> @math.Mat4
 pub(all) struct Vertex {
   position : @math.Vec3
   normal : @math.Vec3
+  color : @math.Vec4
 }
 
 // Type aliases

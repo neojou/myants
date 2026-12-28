@@ -133,7 +133,8 @@ pub fn Scene::on_update(
 }
 
 ///|
-/// Recomputes world matrices from parent to child and calls each update once.
+/// Calls each update, then recomputes world matrices from parent to child.
+/// A callback that changes the local transform is visible in this frame.
 pub fn Scene::update(self : Scene, dt : Float) -> Unit {
   self.update_node(0, dt, None)
 }
@@ -145,19 +146,18 @@ fn Scene::update_node(
   dt : Float,
   parent_world : @math.Mat4?,
 ) -> Unit {
+  let callbacks = self.nodes[id].updates
+  for i in 0..<callbacks.length() {
+    callbacks[i](dt)
+  }
   let local_matrix = self.nodes[id].transform.to_mat4()
   let world = match parent_world {
     None => local_matrix
     Some(parent) => parent.mul(local_matrix)
   }
   self.nodes[id].world = world
-  let callbacks = self.nodes[id].updates
-  for i in 0..<callbacks.length() {
-    callbacks[i](dt)
-  }
   let children = self.nodes[id].children
-  let count = children.length()
-  for i in 0..<count {
+  for i in 0..<children.length() {
     self.update_node(children[i], dt, Some(world))
   }
 }
