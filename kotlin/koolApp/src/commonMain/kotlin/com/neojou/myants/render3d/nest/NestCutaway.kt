@@ -36,6 +36,7 @@ import de.fabmax.kool.scene.TrsTransformF
 import de.fabmax.kool.scene.VertexLayouts
 import de.fabmax.kool.scene.addMesh
 import de.fabmax.kool.util.Color
+import de.fabmax.kool.util.Viewport
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -401,13 +402,22 @@ fun KoolApplication.addNestPresent(state: RenderState, host: RenderHost) = addSc
         generate { rect { size.set(1f, 1f) } }
         shader = flat(WorldPalette.divider)
     }
+    // #149 A7: clip the present scene to the right cutaway pane (x >= splitX) so the
+    // unlit entrance tunnel disc does not spill onto the outdoor 3D scene on the left.
+    mainRenderPass.defaultView.isFillFramebuffer = false
     onUpdate {
-        val winW = it.ctx.window.size.x.toFloat().coerceAtLeast(1f)
-        val winH = it.ctx.window.size.y.toFloat().coerceAtLeast(1f)
-        cam.position.set(winW * 0.5f, -winH * 0.5f, 10000f)
-        cam.lookAt.set(winW * 0.5f, -winH * 0.5f, 0f)
-        cam.left = -winW * 0.5f
-        cam.right = winW * 0.5f
+        val winWPx = it.ctx.window.size.x.coerceAtLeast(1)
+        val winHPx = it.ctx.window.size.y.coerceAtLeast(1)
+        val winW = winWPx.toFloat()
+        val winH = winHPx.toFloat()
+        val splitX = (winW * 0.74f).toInt().coerceIn(0, winWPx - 1)
+        val rightPx = (winWPx - splitX).coerceAtLeast(1)
+        mainRenderPass.defaultView.viewport = Viewport(splitX, 0, rightPx, winHPx)
+        val centerX = splitX + rightPx * 0.5f
+        cam.position.set(centerX, -winH * 0.5f, 10000f)
+        cam.lookAt.set(centerX, -winH * 0.5f, 0f)
+        cam.left = -rightPx * 0.5f
+        cam.right = rightPx * 0.5f
         cam.top = winH * 0.5f
         cam.bottom = -winH * 0.5f
         val nest = state.world.colonies[0].nest

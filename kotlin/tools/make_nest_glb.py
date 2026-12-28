@@ -90,25 +90,25 @@ def build_nest_entrance():
     idx = []
 
     def r_outer(th):
-        return 46.0 * (
+        return 47.5 * (
             1.0
             + 0.045 * math.sin(2.0 * th + 0.4)
-            + 0.032 * math.cos(3.0 * th - 0.8)
-            + 0.020 * math.sin(5.0 * th + 1.3)
+            + 0.030 * math.cos(3.0 * th - 0.8)
+            + 0.018 * math.cos(4.0 * th + 0.7)
         )
 
     def r_hole(th):
-        return 22.0 * (
+        return 17.5 * (
             1.0
             + 0.030 * math.cos(2.0 * th - 0.5)
             + 0.020 * math.sin(3.0 * th + 1.1)
         )
 
     def r_crest(th):
-        return 31.0 * (
+        return 26.5 * (
             1.0
-            + 0.035 * math.sin(2.0 * th + 0.2)
-            + 0.025 * math.cos(3.0 * th - 0.6)
+            + 0.032 * math.sin(2.0 * th + 0.2)
+            + 0.022 * math.cos(3.0 * th - 0.6)
         )
 
     def y_crest(th):
@@ -129,15 +129,15 @@ def build_nest_entrance():
             (ro, 0.00),                                 # Ring 1: ground edge
             (0.5 * (ro + rc), 0.95 + 0.08 * math.cos(4.0 * th + 0.3)),  # Ring 2: outer slope
             (rc, yc),                                   # Ring 3: rim crest (~2.0)
-            (rh, 0.25),                                 # Ring 4: funnel lip
-            (rh * 0.55, -1.30),                         # Ring 5: deep funnel wall
+            (rh, 0.55),                                 # Ring 4: funnel lip
+            (rh * 0.55, 0.25),                          # Ring 5: deep funnel wall (above terrain)
         ]
         for k, (r, y) in enumerate(specs):
             rings[k].append(len(pos))
             pos.append((r * ct, y, r * st))
 
     center = len(pos)
-    pos.append((0.0, -1.50, 0.0))
+    pos.append((0.0, 0.20, 0.0))
 
     # Connect rings with outward (+Y) winding.
     for k in range(5):
@@ -171,13 +171,13 @@ def build_nest_entrance():
     for j in range(slices):
         th = TAU * j / slices
         ct, st = math.cos(th), math.sin(th)
-        # Ring 4 (funnel lip): cavity-occluded downward-inward normal so the whole hole rim reads dark
+        # Ring 4 & 5 & center: shadow-facing normal (N.V > 0.5 avoids grazing Fresnel at night,
+        # while N.L <= 0 blocks direct noon sun and night moon).
         i4 = rings[4][j]
-        normals[i4] = _vnorm((-0.45 * ct, -0.80, -0.45 * st))
-        # Ring 5 (deep funnel wall): full cavity occlusion normal
+        normals[i4] = _vnorm((-0.25 * ct, 0.30, 0.92))
         i5 = rings[5][j]
-        normals[i5] = (0.0, -1.0, 0.0)
-    normals[center] = (0.0, -1.0, 0.0)
+        normals[i5] = _vnorm((0.0, 0.25, 0.97))
+    normals[center] = _vnorm((0.0, 0.25, 0.97))
 
     # Ensure outer rim crest normals point cleanly upward for strong contrast against the hole.
     for j in range(slices):
@@ -214,9 +214,9 @@ def build_chamber_rim():
     def r_edge(th):
         return 0.5 * (
             1.0
-            + 0.032 * math.sin(2.0 * th + 0.6)
-            + 0.022 * math.cos(3.0 * th - 0.9)
-            + 0.014 * math.sin(5.0 * th + 0.4)
+            + 0.022 * math.sin(2.0 * th + 0.6)
+            + 0.016 * math.cos(3.0 * th - 0.9)
+            + 0.009 * math.sin(5.0 * th + 0.4)
         )
 
     outer = []

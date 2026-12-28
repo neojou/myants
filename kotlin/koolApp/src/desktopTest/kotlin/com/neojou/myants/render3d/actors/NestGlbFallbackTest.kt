@@ -108,14 +108,14 @@ class NestGlbFallbackTest {
     fun nestEntranceGeometryMatchesSpec() {
         val box = Box(parseGltfMerged(bytes("nature/nest_entrance.glb")))
         // Average outer radius 46 (diameter 92), irregular +-6..10%, skirt down to -2.5, rim <= 2.4.
-        assertTrue(box.size(0) in 86f..106f, "entrance X span ${box.size(0)}")
-        assertTrue(box.size(2) in 86f..106f, "entrance Z span ${box.size(2)}")
+        assertTrue(box.size(0) in 90f..112f, "entrance X span ${box.size(0)}")
+        assertTrue(box.size(2) in 90f..112f, "entrance Z span ${box.size(2)}")
         assertTrue(abs(box.centre(0)) < 5f, "entrance X centre ${box.centre(0)}")
         assertTrue(abs(box.centre(2)) < 5f, "entrance Z centre ${box.centre(2)}")
         assertTrue(box.max[1] in 1.8f..2.4f, "entrance rim top ${box.max[1]}")
         assertTrue(box.min[1] <= -2.4f, "entrance bottom skirt ${box.min[1]}")
 
-        // Central hole floor must dip down to <= -1.4 near (0, 0).
+        // Central hole floor must form a clear concave depression (>= 1.5 units below rim top).
         var centerMinY = Float.POSITIVE_INFINITY
         val p = box.mesh.positions
         var i = 0
@@ -125,7 +125,7 @@ class NestGlbFallbackTest {
             }
             i += 3
         }
-        assertTrue(centerMinY <= -1.4f, "entrance hole depth $centerMinY")
+        assertTrue(box.max[1] - centerMinY >= 1.5f, "entrance depression ${box.max[1] - centerMinY}")
     }
 
     @Test
@@ -145,6 +145,20 @@ class NestGlbFallbackTest {
         // Max world Z including thickness at large chamber scale (160 px) must stay <= 0.45.
         val maxFloorZ = NestLitModels.CHAMBER_FLOOR_Z + floor.max[2] * NestLitModels.DEPTH_SQUASH * 160f
         assertTrue(maxFloorZ <= 0.45f, "maxFloorZ $maxFloorZ")
+
+        // chamber_rim outer ring radius deviation must stay within +-3..6% of mean radius.
+        val rimPos = rim.mesh.positions
+        val outerRadii = mutableListOf<Float>()
+        var ri = 0
+        while (ri < rimPos.size) {
+            if (rimPos[ri + 2] < 0.001f) {
+                outerRadii += hypot(rimPos[ri], rimPos[ri + 1])
+            }
+            ri += 3
+        }
+        val meanRimR = outerRadii.average().toFloat()
+        val maxRimDev = outerRadii.maxOf { abs(it - meanRimR) / meanRimR }
+        assertTrue(maxRimDev in 0.03f..0.06f, "chamber_rim outer dev $maxRimDev")
 
         // chamber_floor normals must stay within 15 deg of +Z to protect #148 brood/queen contrast >= 3.0.
         val minNz = cos(15.0 * PI / 180.0).toFloat()
