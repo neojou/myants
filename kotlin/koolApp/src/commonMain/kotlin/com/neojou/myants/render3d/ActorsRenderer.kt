@@ -6,7 +6,7 @@ import com.neojou.myants.render3d.actors.draw
 import com.neojou.myants.render3d.actors.drawAphid
 import com.neojou.myants.render3d.actors.drawCritter
 import com.neojou.myants.render3d.actors.outdoorAntTint
-import com.neojou.myants.render3d.actors.parseGlbOrFallback
+import com.neojou.myants.render3d.actors.loadGlbOrFallback
 import com.neojou.myants.render3d.actors.parseGltfAnt
 import com.neojou.myants.render3d.actors.parseGltfAphid
 import com.neojou.myants.render3d.actors.parseGltfCritter
@@ -23,7 +23,6 @@ import com.neojou.myants.sim.InsectKind
 import com.neojou.myants.sim.SimConfig
 import com.neojou.tools.LogLevel
 import com.neojou.tools.MyLog
-import de.fabmax.kool.Assets
 import de.fabmax.kool.modules.ksl.blocks.ColorBlockConfig
 import de.fabmax.kool.pipeline.BlendMode
 import de.fabmax.kool.pipeline.deferred.DeferredPipeline
@@ -244,8 +243,7 @@ internal class ActorsRenderer(
 
     private fun loadCritter(slot: CritterSlot) {
         scope.launch {
-            val loaded = Assets.defaultLoader.loadBlob(slot.path).map { it.toArray() }
-            val parsed = parseGlbOrFallback("${slot.kind}", "block", loaded) { bytes ->
+            val parsed = loadGlbOrFallback(slot.path, "${slot.kind}", "block") { bytes ->
                 parseGltfCritter(bytes).also {
                     check(it.legs.size == slot.legMeshes.size) { "${it.legs.size} legs, expected ${slot.legMeshes.size}" }
                 }
@@ -258,8 +256,7 @@ internal class ActorsRenderer(
 
     private fun loadAnt(path: String, slot: AntSlot, label: String) {
         scope.launch {
-            val loaded = Assets.defaultLoader.loadBlob(path).map { it.toArray() }
-            val parsed = parseGlbOrFallback(label, "block ants", loaded, parse = ::parseGltfAnt) ?: return@launch
+            val parsed = loadGlbOrFallback(path, label, "block ants", parse = ::parseGltfAnt) ?: return@launch
             uploadAntMeshes(parsed, slot.bodyMesh, slot.headMesh, slot.eyeMesh, slot.jawMesh, slot.antennaMesh, slot.legMeshes)
             slot.model = parsed
             MyLog.add(TAG, "$label gltf tris=${parsed.triangles}", LogLevel.DEBUG)
@@ -304,8 +301,7 @@ internal class ActorsRenderer(
 
     private fun loadGreenAphid() {
         scope.launch {
-            val loaded = Assets.defaultLoader.loadBlob("models/insects/aphid_green.glb").map { it.toArray() }
-            val parsed = parseGlbOrFallback("green aphid", "block aphids", loaded, parse = ::parseGltfAphid) ?: return@launch
+            val parsed = loadGlbOrFallback("models/insects/aphid_green.glb", "green aphid", "block aphids", parse = ::parseGltfAphid) ?: return@launch
             uploadAphidMeshes(parsed, aphidBodyMesh, aphidEyeMesh, aphidLegMeshes)
             greenAphid = parsed
             MyLog.add(TAG, "green aphid gltf tris=${parsed.triangles}", LogLevel.DEBUG)
