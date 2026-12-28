@@ -48,3 +48,8 @@ pub fn Mesh::instance_count(self : Mesh) -> Int32 {
 pub fn Mesh::is_transparent(self : Mesh) -> Bool {
   self.transparent
 }
+
+///|
+pub fn Mesh::casts_shadow(self : Mesh) -> Bool {
+  self.cast_shadow
+}

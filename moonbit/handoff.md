@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：M5a 已完成。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M5b。尚未 push。
+- 狀態：M5b 已完成。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M6。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -49,6 +49,13 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - `collect` 在 `Begin` 之後、繪製之前，依場景順序寫入環境光與方向光。點光留在場景上，不進命令。
   - `.mbti`：`gpu.Command` 多了 `Directional`、`Ambient` 與對應建構子；`scene.Mesh` 多了 `material`；新增 `shader/pkg.generated.mbti`。
 
+- M5b 驗收（2026-12-28，本機）：
+  - `moon -C moonlight check --target all --deny-warn`、`fmt --check`、`info` 通過。
+  - `moon -C moonlight test --target all`：wasm / wasm-gc / js 各 25 個測試，native 29 個。不起真實 GPU，不開視窗。
+  - `render/texture`：`Texture2d::rgba8` 收下緊排的 RGBA8 位元組。空名稱、非正尺寸、長度不是 `width * height * 4` 會失敗。命令只記名稱、尺寸、`rgba8`、min/mag filter 與 address，不記像素。
+  - `render/shadow`：`ShadowMap::simple` 是 2048。`shadow_commands` 只看第一盞方向光。沒有方向光就沒有命令。命令是 `Begin("shadow")`、該盞方向光、一張 `depth24plus` 的 `shadow` 貼圖、可見且 `casts_shadow` 的繪製（鍵 `"shadow"`）、`End`。隱藏節點略過，其子節點仍會拜訪。點光與環境光不開這張 pass。顏色收集的命令順序沒有改。
+  - `.mbti`：`gpu.Command` 多了 `CreateTexture`；新增 `render/texture/pkg.generated.mbti` 與 `render/shadow/pkg.generated.mbti`。`Mesh::casts_shadow`。
+
 ## 決策與理由
 
 - D1–D10 照 `docs/NOTES.md` §6 與已核准計畫。`preferred_target` 維持 `wasm`。
@@ -71,7 +78,7 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 下次接著做
 
 1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
-2. 做 M5b。由 CPU 位元組建立 2D 貼圖與取樣設定，並加一張方向光陰影 pass 的命令介面。記錄後端看得到貼圖建立與陰影 pass。不起真實 GPU。
+2. 做 M6。先評估 `moonbitstack/moongltf@0.2.0` 能不能讀 `kotlin/koolApp/assets/models/**/*.glb` 這 15 個唯讀檔。讀得過才把相依寫進 `moon.mod`。讀不過就不要加入相依，改寫最小解析器，並在 handoff 寫明評估結果。頂點數、索引數、節點數要和獨立結果一致。壞檔回傳錯誤。
 3. 每個可驗證單元跑完 gate 再 commit。不 push。
 4. 根目錄 `.gitignore` 的 `mygrok/` 已在 `5f12859`。不要再把 `moonbit/mygrok` 納入 moonlight 的 commit。
 
@@ -106,4 +113,5 @@ moon -C moonlight run cmd/triangle --target native
 - `5f12859` refine gitignore
 - `bbcd4a6` Add a depth-tested colored cube window
 - `cca909e` Record acceptance of the native cube
-- M5a 與此 handoff 更新在同一個 commit。
+- `d2f35cd` Add unlit and lit materials with light commands
+- M5b 與此 handoff 更新在同一個 commit。

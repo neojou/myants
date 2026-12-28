@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/render/shadow"
+
+import {
+  "neojou/moonlight/gpu",
+  "neojou/moonlight/scene",
+}
+
+// Values
+pub fn shadow_commands(@scene.Scene, ShadowMap) -> Array[@gpu.Command]
+
+// Errors
+pub suberror ShadowError {
+  ShadowError(String)
+}
+pub fn ShadowError::message(Self) -> String
+
+// Types and methods
+pub struct ShadowMap {
+  size : Int32
+}
+pub fn ShadowMap::new(Int32) -> Self raise ShadowError
+pub fn ShadowMap::simple() -> Self
+pub fn ShadowMap::size(Self) -> Int32
+
+// Type aliases
+
+// Traits

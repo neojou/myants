@@ -52,6 +52,7 @@ pub struct Mesh {
   transparent : Bool
   material : @shader.Material?
 }
+pub fn Mesh::casts_shadow(Self) -> Bool
 pub fn Mesh::instance_count(Self) -> Int32
 pub fn Mesh::is_transparent(Self) -> Bool
 pub fn Mesh::material(Self) -> @shader.Material?

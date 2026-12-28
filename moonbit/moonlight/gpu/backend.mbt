@@ -23,12 +23,25 @@ pub fn DeviceCoordinates::webgpu() -> DeviceCoordinates {
 }
 
 ///|
+// Recorded description of a 2D texture. Pixels stay with the caller.
+pub(all) struct TextureDesc {
+  name : String
+  width : Int32
+  height : Int32
+  format : String
+  min_filter : String
+  mag_filter : String
+  address : String
+}
+
+///|
 pub enum Command {
   Begin(String)
   Draw(String, Int32, Bool)
   End
   Directional(@math.Vec3, @math.Vec3, Float)
   Ambient(@math.Vec3, Float)
+  CreateTexture(TextureDesc)
 }
 
 ///|
@@ -62,6 +75,11 @@ pub fn Command::directional(
 ///|
 pub fn Command::ambient(color : @math.Vec3, intensity : Float) -> Command {
   Ambient(color, intensity)
+}
+
+///|
+pub fn Command::create_texture(desc : TextureDesc) -> Command {
+  CreateTexture(desc)
 }
 
 ///|

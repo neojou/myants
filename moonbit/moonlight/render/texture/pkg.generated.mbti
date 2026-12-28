@@ -1,0 +1,59 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/render/texture"
+
+import {
+  "neojou/moonlight/gpu",
+}
+
+// Values
+
+// Errors
+pub suberror TextureError {
+  TextureError(String)
+}
+pub fn TextureError::message(Self) -> String
+
+// Types and methods
+pub enum Address {
+  Clamp
+  Repeat
+}
+pub fn Address::clamp() -> Self
+pub fn Address::repeat() -> Self
+
+pub enum Filter {
+  Nearest
+  Linear
+}
+pub fn Filter::linear() -> Self
+pub fn Filter::nearest() -> Self
+
+pub(all) struct Sampler {
+  min_filter : Filter
+  mag_filter : Filter
+  address : Address
+}
+pub fn Sampler::clamp_nearest() -> Self
+pub fn Sampler::repeat_linear() -> Self
+
+pub enum TexFormat {
+  Rgba8
+}
+
+pub struct Texture2d {
+  name : String
+  width : Int32
+  height : Int32
+  bytes : Array[Byte]
+  sampler : Sampler
+  format : TexFormat
+}
+pub fn Texture2d::byte_count(Self) -> Int32
+pub fn Texture2d::command(Self) -> @gpu.Command
+pub fn Texture2d::height(Self) -> Int32
+pub fn Texture2d::rgba8(String, Int32, Int32, Array[Byte], Sampler) -> Self raise TextureError
+pub fn Texture2d::width(Self) -> Int32
+
+// Type aliases
+
+// Traits

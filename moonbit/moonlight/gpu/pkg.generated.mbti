@@ -16,9 +16,11 @@ pub enum Command {
   End
   Directional(@math.Vec3, @math.Vec3, Float)
   Ambient(@math.Vec3, Float)
+  CreateTexture(TextureDesc)
 }
 pub fn Command::ambient(@math.Vec3, Float) -> Self
 pub fn Command::begin(String) -> Self
+pub fn Command::create_texture(TextureDesc) -> Self
 pub fn Command::directional(@math.Vec3, @math.Vec3, Float) -> Self
 pub fn Command::draw(String, Int32, Bool) -> Self
 pub fn Command::end() -> Self
@@ -37,6 +39,16 @@ pub fn DeviceCoordinates::webgpu() -> Self
 pub enum NdcY {
   TopToBottom
   BottomToTop
+}
+
+pub(all) struct TextureDesc {
+  name : String
+  width : Int32
+  height : Int32
+  format : String
+  min_filter : String
+  mag_filter : String
+  address : String
 }
 
 // Type aliases
