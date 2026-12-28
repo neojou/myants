@@ -60,6 +60,8 @@ object NestCutaway {
     private val scale = MutableVec3f()
     private var holes: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
     private var actors: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
+    private var queenSpheres: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
+    private var nestAnts: MeshInstanceList<InstanceLayouts.ModelMatColor>? = null
     private var dirt: Mesh<*>? = null
     private var soilBand: Mesh<*>? = null
     private var pheroMesh: Mesh<*>? = null
@@ -71,7 +73,7 @@ object NestCutaway {
     fun mount(scene: Scene, host: RenderHost) {
         if (ready) return
         val node = Node("nest-cutaway").apply { isFrustumChecked = false }
-        fillRoot(node)
+        fillRoot(node, scene)
         scene.addNode(node)
         host.onNestCutawayMounted()
         ready = true
@@ -86,8 +88,13 @@ object NestCutaway {
         place(soilBand, frame.cx, frame.oy + frame.drawH - bandH * 0.5f, frame.drawW, bandH, 0.28f)
         val dug = holes ?: return
         val ants = actors ?: return
+        val queens = queenSpheres ?: return
+        val nestBatch = nestAnts ?: return
         dug.clear()
         ants.clear()
+        queens.clear()
+        nestBatch.clear()
+        NestLitModels.beginFrame()
         for (node in nest.nodes) {
             if (node.type != NestNodeKind.CHAMBER) continue
             val floor = (node.radius * 2.0 * frame.fit).toFloat()
@@ -110,6 +117,19 @@ object NestCutaway {
             val jitter = broodJitter(brood.x.toFloat(), brood.y.toFloat())
             val span = broodSpan(brood.stage, frame.fit, jitter)
             val angle = if (brood.stage == BroodStage.EGG) 0f else (jitter - 0.5f) * 1.2f
+            val slot = NestLitModels.broodSlot(brood.stage)
+            if (slot.loaded) {
+                NestLitModels.put(
+                    slot,
+                    frame.sx(brood.x.toFloat()),
+                    frame.sy(brood.y.toFloat()),
+                    NestLitModels.BROOD_Z,
+                    span.length,
+                    NestLitModels.broodColor(brood.stage),
+                    angle,
+                )
+                continue
+            }
             put(
                 ants,
                 frame.sx(brood.x.toFloat()),
@@ -124,8 +144,14 @@ object NestCutaway {
         val queen = colony.queen
         val qx = frame.sx(queen.x.toFloat())
         val qy = frame.sy(queen.y.toFloat())
-        for ((i, mark) in queenMarks(frame.fit).withIndex()) {
-            put(ants, qx + mark.dx, qy, if (i == 0) 0.68f else 0.72f, mark.w, mark.h, WorldPalette.queen, 0f)
+        if (NestLitModels.queen.loaded) {
+            NestLitModels.put(
+                NestLitModels.queen, qx, qy, NestLitModels.QUEEN_Z, NestLitModels.QUEEN_LENGTH * frame.fit, WorldPalette.queen, 0f,
+            )
+        } else {
+            for ((i, mark) in queenMarks(frame.fit).withIndex()) {
+                put(queens, qx + mark.dx, qy, if (i == 0) 0.68f else 0.72f, mark.w, mark.h, WorldPalette.queen, 0f)
+            }
         }
         for (ant in colony.ants) {
             if (ant.location != AntPlace.NEST) continue
@@ -141,7 +167,7 @@ object NestCutaway {
             for ((part, z) in parts) {
                 val along = part.along * length
                 val color = if (soldier && part === shape.head) WorldPalette.soldierHead3d else state.view.antColor
-                put(ants, sx + c * along, sy + s * along, z, part.length * length, part.width * length, color, ang)
+                put(nestBatch, sx + c * along, sy + s * along, z, part.length * length, part.width * length, color, ang)
             }
             if (ant.carrying == CarryKind.SUGAR || ant.carrying == CarryKind.PROTEIN) {
                 val color = if (ant.carrying == CarryKind.SUGAR) {
@@ -151,7 +177,7 @@ object NestCutaway {
                 }
                 val along = NEST_CARRY_ALONG * length
                 val crumb = length * 0.22f
-                put(ants, sx + c * along, sy + s * along, 0.9f, crumb, crumb, color, 0f)
+                put(nestBatch, sx + c * along, sy + s * along, 0.9f, crumb, crumb, color, 0f)
             }
         }
         val mesh = pheroMesh
@@ -175,6 +201,7 @@ object NestCutaway {
         } else {
             ringMesh?.isVisible = false
         }
+        NestLitModels.endFrame()
         if (!logged) {
             logged = true
             MyLog.add("RENDER", "nest cutaway direct nodes=${nest.nodes.size} ants=${ants.numInstances}", LogLevel.DEBUG)
@@ -195,7 +222,7 @@ object NestCutaway {
         return Frame(ox, oy, fit, drawW, drawH)
     }
 
-    private fun fillRoot(node: Node) {
+    private fun fillRoot(node: Node, scene: Scene) {
         dirt = node.addMesh(VertexLayouts.Position) {
             isFrustumChecked = false
             generate { rect { size.set(1f, 1f) } }
@@ -220,6 +247,24 @@ object NestCutaway {
             shader = instances()
         }
         actors = batch
+        // #148: lit glTF brood, then the queen fallback spheres, lit glTF queen, then nest ants,
+        // so the painter order stays brood -> queen -> nest ants.
+        NestLitModels.mountBroodMeshes(scene, node, scene.coroutineScope)
+        val queenBatch = MeshInstanceList(layout, 64)
+        node.addMesh(VertexLayouts.Position, instances = queenBatch) {
+            isFrustumChecked = false
+            generate { uvSphere { radius = 0.5f; steps = 16 } }
+            shader = instances()
+        }
+        queenSpheres = queenBatch
+        NestLitModels.mountQueenMesh(node)
+        val antBatch = MeshInstanceList(layout, 4096)
+        node.addMesh(VertexLayouts.Position, instances = antBatch) {
+            isFrustumChecked = false
+            generate { uvSphere { radius = 0.5f; steps = 16 } }
+            shader = instances()
+        }
+        nestAnts = antBatch
         val quad = node.addMesh(VertexLayouts.PositionTexCoord) {
             isFrustumChecked = false
             generate { rect { size.set(1f, 1f) } }

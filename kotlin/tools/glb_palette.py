@@ -45,4 +45,9 @@ MATERIALS = {
     "insects/spider.glb": [pbr("body", (0.35, 0.35, 0.38), 0.6), pbr("eye", EYE, 0.15), pbr("mark", (0.35, 0.35, 0.38), 0.6)],
     "insects/ladybug.glb": [pbr("shell", (1.0, 0.02, 0.02), 0.3), pbr("eye", EYE, 0.15), pbr("spot", (0.012, 0.008, 0.008), 1.0)],  # spot: WorldPalette.ladybugSpot / CHITIN_ROUGHNESS (#79)
     "insects/beetle.glb": [pbr("chitin", (0.08, 0.06, 0.05), 1.0)],    # critterTint(BEETLE).body, CHITIN_ROUGHNESS (#81)
+    # #148 nest cutaway: queen and brood. Runtime colours come from WorldPalette.
+    "ants/queen.glb": [pbr("queen_chitin", (0.72, 0.45, 0.18), 0.55)],  # WorldPalette.queen
+    "brood/egg.glb": [pbr("egg", (0.92, 0.90, 0.82), 0.55)],            # WorldPalette.egg3d
+    "brood/larva.glb": [pbr("larva", (0.85, 0.72, 0.32), 0.75)],        # WorldPalette.larva3d
+    "brood/pupa.glb": [pbr("pupa", (0.70, 0.50, 0.28), 0.65)],          # WorldPalette.pupa3d
 }
