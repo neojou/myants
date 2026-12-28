@@ -1,0 +1,65 @@
+// Generated file, DON'T EDIT IT
+package "neojou/moonlight/assets"
+
+import {
+  "neojou/moonlight/math",
+  "neojou/moonlight/scene",
+}
+
+// Values
+pub fn parse_glb(Bytes) -> Document raise AssetError
+
+// Errors
+pub suberror AssetError {
+  AssetError(String)
+}
+pub fn AssetError::message(Self) -> String
+
+// Types and methods
+pub struct Document {
+  nodes : Array[GltfNode]
+  meshes : Array[GltfMesh]
+  materials : Array[GltfMaterial]
+  vertex_count : Int32
+  index_count : Int32
+}
+pub fn Document::index_count(Self) -> Int32
+pub fn Document::instanced_mesh(Self, Int32, Int32, Int32) -> @scene.Mesh raise AssetError
+pub fn Document::material_color(Self, Int32) -> @math.Vec4
+pub fn Document::material_count(Self) -> Int32
+pub fn Document::material_double_sided(Self, Int32) -> Bool
+pub fn Document::material_metallic(Self, Int32) -> Float
+pub fn Document::material_name(Self, Int32) -> String
+pub fn Document::material_roughness(Self, Int32) -> Float
+pub fn Document::mesh_count(Self) -> Int32
+pub fn Document::node_child(Self, Int32, Int32) -> Int32
+pub fn Document::node_child_count(Self, Int32) -> Int32
+pub fn Document::node_count(Self) -> Int32
+pub fn Document::node_mesh(Self, Int32) -> Int32?
+pub fn Document::node_name(Self, Int32) -> String
+pub fn Document::node_rotation(Self, Int32) -> @math.Quat
+pub fn Document::node_scale(Self, Int32) -> @math.Vec3
+pub fn Document::node_translation(Self, Int32) -> @math.Vec3
+pub fn Document::primitive_index(Self, Int32, Int32, Int32) -> Int32
+pub fn Document::primitive_vertex(Self, Int32, Int32, Int32) -> @scene.Vertex
+pub fn Document::vertex_count(Self) -> Int32
+
+type GltfMaterial
+
+type GltfMesh
+
+type GltfNode
+
+pub struct Memory {
+  files : Map[String, Bytes]
+}
+pub fn Memory::insert(Self, String, Bytes) -> Unit
+pub fn Memory::new() -> Self
+pub impl Loader for Memory
+
+// Type aliases
+
+// Traits
+pub(open) trait Loader {
+  fn read(Self, String) -> Bytes raise AssetError
+}

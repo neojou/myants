@@ -1,0 +1,13 @@
+import {
+  "moonbitstack/moongltf",
+  "neojou/moonlight/math",
+  "neojou/moonlight/scene",
+  "neojou/moonlight/shader",
+}
+
+import {
+  "moonbitstack/moongltf",
+  "neojou/moonlight/math",
+  "neojou/moonlight/render",
+  "neojou/moonlight/scene",
+} for "test"

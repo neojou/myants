@@ -96,3 +96,12 @@
 - 正確寫法：匯入時另外取別名，例如 `"neojou/moonlight/hello" @demo`。
 - 驗證方式：改別名後，`moon -C moonlight check --target all --deny-warn` 通過。
 - 是否已升級為規則：否
+
+### P-008 未出現在公開簽名的結構要標 `priv`
+- 日期：2026-12-28
+- 工具鏈：moonc v1.0.0-rc3+59b6157b9／目標後端：wasm（`moon check --target all --deny-warn`）
+- 症狀或錯誤訊息：`The type 'GltfPrim' does not occur in public signature of current package, consider marking it as priv.`（警告，編號在這次是 missing_priv）。`--deny-warn` 把這則警告當成錯誤。接著若把 `pub struct` 的欄位型別也標成 `priv`，會變成 `A public definition cannot depend on private type`（錯誤 4046）。
+- 原本寫錯的地方：`struct GltfPrim` 只被另一個未公開的結構拿來當欄位，沒有直接出現在 `pub struct Document` 的欄位上。
+- 正確寫法：這種結構寫成 `priv struct`。已經是 `pub struct` 欄位的型別維持一般 `struct`，不要標 `priv`。公開結構的欄位可以引用那種未標 `priv` 的內部結構，介面檔會把它收成沒有欄位的 `type`。
+- 驗證方式：`assets/glb.mbt` 只把 `GltfPrim` 標成 `priv` 後，`moon -C moonlight check --target all --deny-warn` 通過。
+- 是否已升級為規則：否

@@ -1,0 +1,8 @@
+supported_targets = "native"
+
+import {
+  "neojou/moonlight/assets",
+  "neojou/moonlight/math",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+} for "test"

@@ -2,7 +2,7 @@
 
 ## 進度與驗收
 
-- 狀態：`cmd/hello` 探針已完成，插在 M6 之前。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M6。尚未 push。
+- 狀態：M6 已完成。`cmd/hello` 的像素仍未由 Neo 驗收。立方體仍是 Neo 2026-12-28 接受的那一版。下一個是 M7。尚未 push。
 - 分支：`main`。起點 `97582b5`。不 push。
 - 工具鏈（2026-12-24，`moon version --all`，與基準 moonc `v1.0.0-rc3` 相同）：
 
@@ -70,10 +70,21 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
   - 新陷阱：P-007（`cmd/hello` 的套件別名已經是 `@hello`，再匯入 `hello` 套件要另外取別名）。
   - 啟動：在 `moonbit/` 執行 `moon -C moonlight run cmd/hello --target native`。
 
+- M6 驗收（2026-12-28，本機）：
+  - 工具鏈再查一次，仍是 moon `0.1.20261218`、moonc `v1.0.0-rc3+59b6157b9`。
+  - 先在 moonlight 之外評估 `moonbitstack/moongltf@0.2.0`。它讀完 15 個唯讀 GLB，頂點數、索引數、節點數與一份獨立的 Python 統計相同，而且 wasm、wasm-gc、js、native 都能編譯。因此把這個版本寫進 `moon.mod`。沒有改用更新的 0.2.1 或 0.2.2。
+  - 獨立統計讀的是 GLB 的 JSON chunk：節點數是 `nodes` 的長度，頂點數是每個 primitive 的 `POSITION` accessor count 合計，索引數是 index accessor count 合計。這 15 個檔沒有共用 mesh，所以這個頂點數和「不焊接、每個節點用一次」的合併結果相同。moonlight 沒有把節點變換烘進頂點，節點的平移、旋轉、縮放留在文件上。
+  - `moon -C moonlight check --target all --deny-warn`、`fmt --check`、`info` 通過。
+  - `moon -C moonlight test --target all`：wasm / wasm-gc / js 各 31 個測試，native 38 個。沒有新的 GPU 視窗。15 個檔的測試只在 native 跑，從工作目錄找 `kotlin/koolApp/assets/models`。
+  - `parse_glb` 把 GLB 解析成節點、primitive 與 PBR 材質。壞的位元組回傳 `AssetError`。沒有 `NORMAL` 時法線補 `(0, 0, 1)`，頂點色是白。`instanced_mesh` 做出一個 `scene.Mesh`，實例是單位矩陣與白色，材質是 `Lit`。`collect` 記成 `Draw("lit", 實例數, false)`。只有三角形 primitive 可以這樣畫。`double_sided` 有留下，但還沒有改剔除狀態。
+  - 另抽查 `nature/leaf.glb` 的第一個頂點、法線、索引，以及 `ants/soldier.glb` 根節點的名稱、平移和縮放。
+  - `.mbti`：新增 `assets/pkg.generated.mbti`。`Document`、`Loader`、`Memory`、`parse_glb`。native-only 的 `assets/corpus` 沒有介面檔。
+  - 新陷阱：P-008（沒有出現在公開簽名裡的結構要標 `priv`；`priv` 型別不能再放進 `pub struct` 的欄位）。
+
 ## 決策與理由
 
 - D1–D10 照 `docs/NOTES.md` §6 與已核准計畫。`preferred_target` 維持 `wasm`。
-- M0–M3 不加入 mooncakes 相依。M4a 加入 `Milky2018/wgpu_mbt@0.16.2` 與 `Milky2018/window@0.6.2`。
+- M0–M3 不加入 mooncakes 相依。M4a 加入 `Milky2018/wgpu_mbt@0.16.2` 與 `Milky2018/window@0.6.2`。M6 加入 `moonbitstack/moongltf@0.2.0`，因為 15 個 GLB 都讀得過。
 - 選 `window` 而不是 `mizchi/glfw`：它和 wgpu 的 window handle 契約是同一組，README 寫 macOS AppKit 是支援目標。沒有改用別的繪圖後端。
 - `gpu/native` import `wgpu_mbt` 與 `math`，不 import `window`。視窗迴圈在 `cmd/triangle` 與 `cmd/cube`，由那裡拿 NSView 指標再交給 `SurfaceSession`。這樣預設測試不開視窗，也不把 AppKit 連進 `moon test`。
 - `NativeBackend.supports_compute` 是 true，因為 wgpu-native 做得到 compute。moonlight 還沒有 compute API。
@@ -92,7 +103,7 @@ moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 ## 下次接著做
 
 1. 讀本檔、`docs/PITFALLS.md`、`docs/DEV_PROCESS.md`。D1–D10 已決定，不要重問。
-2. 做 M6。先評估 `moonbitstack/moongltf@0.2.0` 能不能讀 `kotlin/koolApp/assets/models/**/*.glb` 這 15 個唯讀檔。讀得過才把相依寫進 `moon.mod`。讀不過就不要加入相依，改寫最小解析器，並在 handoff 寫明評估結果。頂點數、索引數、節點數要和獨立結果一致。壞檔回傳錯誤。`cmd/hello` 已做完，不要重做。尚未對等的是軌道相機、PBR 高光、About UI。
+2. 做 M7：指標與鍵盤、螢幕座標到地面或射線、離屏 pass、畫面讀回。M6 已完成，不要重做。`cmd/hello` 已做完，像素還沒有 Neo 驗收。尚未對等的是軌道相機、PBR 高光、About UI。
 3. 每個可驗證單元跑完 gate 再 commit。不 push。
 4. 根目錄 `.gitignore` 的 `mygrok/` 已在 `5f12859`。不要再把 `moonbit/mygrok` 納入 moonlight 的 commit。
 
@@ -135,4 +146,5 @@ moon -C moonlight run cmd/triangle --target native
 - `cca909e` Record acceptance of the native cube
 - `d2f35cd` Add unlit and lit materials with light commands
 - `1f36986` Add CPU textures and one shadow pass
-- `cmd/hello` 與此 handoff 更新在同一個 commit。
+- `f9e8738` Add a scene-driven spinning hello cube
+- M6 與此 handoff 更新在同一個 commit。
