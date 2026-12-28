@@ -58,10 +58,13 @@ internal object NestLitModels {
 
     val keyTowardLight = Vec3f(-0.40f, 0.55f, 0.73f)
     val fillTowardLight = Vec3f(0.55f, -0.25f, 0.80f)
+    // kool's KslPbrShader divides directional diffuse radiance by PI, while uniformAmbientLight
+    // is applied directly. Scaling the Artist spec §6 Lambert weights (0.40 / 0.11) by PI keeps
+    // the rendered diffuse contribution aligned with the 0.62 ambient level.
     val keyColor = Color(1.00f, 0.96f, 0.90f, 1f)
-    const val KEY_STRENGTH = 0.40f
+    const val KEY_STRENGTH = 1.26f
     val fillColor = Color(0.95f, 0.93f, 0.92f, 1f)
-    const val FILL_STRENGTH = 0.11f
+    const val FILL_STRENGTH = 0.35f
     val ambient = Color(1.00f * 0.62f, 0.98f * 0.62f, 0.95f * 0.62f, 1f)
 
     class Slot(val path: String, val label: String, val roughness: Float) {
@@ -90,6 +93,8 @@ internal object NestLitModels {
     fun mountBroodMeshes(scene: Scene, node: Node, scope: CoroutineScope) {
         if (!lightsAdded) {
             lightsAdded = true
+            // Remove kool's default top-right directional light before installing the §6 lights.
+            scene.lighting.clear()
             scene.lighting.maxNumberOfLights = maxOf(scene.lighting.maxNumberOfLights, 2)
             scene.lighting.addDirectionalLight {
                 setup(Vec3f(-keyTowardLight.x, -keyTowardLight.y, -keyTowardLight.z).normed())

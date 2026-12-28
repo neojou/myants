@@ -337,8 +337,13 @@ fun KoolApplication.addNestPresent(state: RenderState, host: RenderHost) = addSc
     cam.isClipToViewport = false
     // Symmetric and wide enough for the cutaway spheres. A positive near
     // plane clips the screen quads, which sit at z = 0.
-    cam.clipNear = -100f
-    cam.clipFar = 100f
+    // Place the orthographic camera in front of the screen centre so the PBR
+    // view vector is about (0, 0, 1). The default position (0, 0, 1) looks
+    // almost horizontally from the left at nest fragments near x=1380, and
+    // grazing Fresnel/GGX then brightens surfaces whose normals face +X.
+    // Keep a 200-unit depth range, matching the previous -100..100 precision.
+    cam.clipNear = 9900f
+    cam.clipFar = 10100f
     camera = cam
     val pane = addMesh(VertexLayouts.Position) {
         isFrustumChecked = false
@@ -354,10 +359,12 @@ fun KoolApplication.addNestPresent(state: RenderState, host: RenderHost) = addSc
     onUpdate {
         val winW = it.ctx.window.size.x.toFloat().coerceAtLeast(1f)
         val winH = it.ctx.window.size.y.toFloat().coerceAtLeast(1f)
-        cam.left = 0f
-        cam.right = winW
-        cam.top = 0f
-        cam.bottom = -winH
+        cam.position.set(winW * 0.5f, -winH * 0.5f, 10000f)
+        cam.lookAt.set(winW * 0.5f, -winH * 0.5f, 0f)
+        cam.left = -winW * 0.5f
+        cam.right = winW * 0.5f
+        cam.top = winH * 0.5f
+        cam.bottom = -winH * 0.5f
         val nest = state.world.colonies[0].nest
         NestCutaway.layout(winW, winH, nest.width.toFloat(), nest.height.toFloat())
         val leftW = winW * 0.74f

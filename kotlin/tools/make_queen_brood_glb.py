@@ -163,16 +163,50 @@ def queen_parts():
     """Parts in nest units: x -19..15, y -7..7 (the two current queen marks)."""
     parts = []
 
-    # Gaster: swollen, the tallest part. Four shallow segment grooves as radius dips.
-    def gaster_grooves(u, th):
-        # u runs pole to pole; grooves run around the abdomen, across the long axis.
-        x = math.cos(math.pi * u)  # -1 rear .. +1 front
-        g = 0.0
-        for gx in (-0.55, -0.18, 0.18, 0.52):
-            g += math.exp(-((x - gx) / 0.075) ** 2)
-        return 1.0 - 0.045 * g
+    # Gaster: swollen, the tallest part. Built with poles along X so rings align with
+    # the three transverse segment grooves (four abdominal segments). Each groove has
+    # dedicated slope rings so smooth vertex normals tilt strongly along X for clear
+    # light/dark bands at 1600x900 without cutting the outer silhouette.
+    def gaster_x_ellipsoid(centre, radii, x_rings, slices):
+        acc = Acc()
+        cx, cy, cz = centre
+        rx, ry, rz = radii
+        rear = acc.vertex((cx - rx, cy, cz))
+        rings = []
+        grooves = (-0.46, 0.0, 0.46)
+        for xn in x_rings:
+            base = math.sqrt(max(0.0, 1.0 - xn * xn))
+            g = 0.0
+            for gx in grooves:
+                g += math.exp(-((xn - gx) / 0.075) ** 2)
+            sy = 1.0 - 0.09 * g
+            sz = 1.0 - 0.30 * g
+            ring = []
+            for j in range(slices):
+                th = TAU * j / slices
+                ring.append(acc.vertex((
+                    cx + rx * xn,
+                    cy + ry * base * math.cos(th) * sy,
+                    cz + rz * base * math.sin(th) * sz,
+                )))
+            rings.append(ring)
+        front = acc.vertex((cx + rx, cy, cz))
+        for j in range(slices):
+            j1 = (j + 1) % slices
+            acc.tri(rear, rings[0][j1], rings[0][j])
+            acc.tri(front, rings[-1][j], rings[-1][j1])
+        for r in range(len(rings) - 1):
+            for j in range(slices):
+                j1 = (j + 1) % slices
+                acc.quad(rings[r][j], rings[r][j1], rings[r + 1][j1], rings[r + 1][j])
+        return acc
 
-    parts.append(ellipsoid((-11.0, 0.0, 0.0), (8.0, 7.0, 5.6), 11, 13, gaster_grooves))  # tris below
+    gaster_rings = (
+        -0.88, -0.70, -0.57, -0.46, -0.35,
+        -0.23, -0.11,  0.00,  0.11,  0.23,
+         0.35,  0.46,  0.57,  0.70,  0.88,
+    )
+    parts.append(gaster_x_ellipsoid((-11.0, 0.0, 0.0), (8.0, 7.0, 5.6), gaster_rings, 8))  # 240 tris
     # Petiole node between gaster and mesosoma.
     parts.append(ellipsoid((-2.6, -0.6, 0.0), (1.3, 1.6, 1.2), 4, 6))
     # Mesosoma: thick winged-queen thorax with a raised back (no wings).
@@ -236,7 +270,7 @@ def build_egg():
 
 def build_larva():
     """Comma shape: blunt round tail on the left, pointed head on the right, gently bent."""
-    n = 9
+    n = 10
     pts = []
     radii = []
     for i in range(n):
@@ -250,9 +284,11 @@ def build_larva():
             r = 0.17 + 0.04 * (t / 0.12)
         else:
             r = 0.21 * (1.0 - ((t - 0.12) / 0.88) ** 1.8) + 0.008
-        # Segment bands: gentle radius ripples, never cutting the outline.
-        r *= 1.0 - 0.06 * (0.5 + 0.5 * math.cos(TAU * 4.0 * t))
-        radii.append((r, r))
+        # Segment bands: deeper Z-depth ripples for shading, gentle Y ripple to keep the outline intact.
+        wave = 0.5 + 0.5 * math.cos(TAU * 3.0 * t)
+        ry = r * (1.0 - 0.09 * wave)
+        rz = r * (1.0 - 0.26 * wave)
+        radii.append((ry, rz))
     # Blunt tail cap: extend the tail backwards by its radius.
     pts[0] = (pts[0][0] + radii[0][0] * 0.6, pts[0][1], 0.0)
     acc = tube(pts, radii, 6, flatten_z=0.9)
