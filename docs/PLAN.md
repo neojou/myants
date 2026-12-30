@@ -14,7 +14,7 @@
 
 - 日期：2026-12-31
 - Agent：Grok Bot Coder
-- 版本：0.18.0（tag `v0.18.0` 與 GitHub Release 已建立；#45 已關閉）
+- 版本：1.0.0（tag 待 Neo 合併後決定）
 - SHA：f3e542f1a81c0e61d08374d76dded9c59a01d471（origin/main，2026-12-31）
 - 目錄重組 #143 已完成：PR #144、#145、#146 均已合併，#143 已關閉。Kotlin 專案與 Gradle 指令現在都在 `kotlin/` 下；MoonBit 在 `moonbit/`，研究報告在 `moonbit/docs/MoonBit月兔程式語言研究報告.md`。
 - M5 完成：#148（PR #151，`3d595ed`，蟻后、卵、幼蟲、蛹 glTF）與 #149（PR #152，`f3e542f`，蟻巢入口與動態剖面 glTF）已合併；#13 與 #52 已關閉。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。蟻后、卵、幼蟲、蛹也使用 glTF，缺檔退回程序繪製。Medium 300 蟻 fps 已量，見 [docs/perf/52-fps.md](perf/52-fps.md#2026-12-30-neo-macos-實測)。
