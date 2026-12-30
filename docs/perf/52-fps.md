@@ -1,5 +1,7 @@
 # #52 Medium 300 蟻 fps 量測
 
+[2026-12-30 Neo macOS 實測](#2026-12-30-neo-macos-實測)是目前的量測結果與結論。下方 2026-10-30 box（SwiftShader）量測保留為歷史紀錄。
+
 量測日期：2026-10-30（Asia/Taipei）。commit：分支 `feat/52-gltf-fallback-fps`（基於 origin/main 5dceff1）。
 
 ## 環境（限制先講清楚）
@@ -91,6 +93,22 @@ deactivate   # 離開 venv
 
 回報時請附：機型、macOS 版本、GPU、Chrome 版本，以及兩邊的平均 fps 與 1% low。
 
-## 結論
+## 2026-10-30 結論（歷史紀錄）
 
 Web 在 SwiftShader 下約 1.7 fps，遠低於 60，但瓶頸主要是沒有 GPU 的軟體算圖，這台機器測不出真實瓶頸。要等 Neo 在有 GPU 的 macOS 上量完 desktop 與 web，才判斷是否低於 60、要不要另開 issue。
+
+## 2026-12-30 Neo macOS 實測
+
+- 機型：MacBook Pro M4（24 GB）2024。
+- OS：macOS Tahoe 26.6.2。
+- 設定：Medium、`seed=12345`、鎖定畫質。
+- 來源：[Neo 在 #52 的實測留言](https://github.com/neojou/myants/issues/52#issuecomment-8227399288)；PM 判定見 [#52 判定](https://github.com/neojou/myants/issues/52#issuecomment-8227575124)與 [#13 判定](https://github.com/neojou/myants/issues/13#issuecomment-8227578082)。
+
+| 平台 | 格數 | 取樣秒數 | 平均 fps | 1% low | 中位格時間 | 最長格時間 |
+|---|---|---|---|---|---|---|
+| Desktop JVM | 3598 | 59.98 s | 59.98 | 54.98 | — | 33.4 ms |
+| Web Chrome（ANGLE Metal, Apple M4 Pro） | 3600 | 60.0 s | 60.0 | 59.52 | 16.7 ms | 16.8 ms |
+
+## 結論
+
+Medium 300 蟻 ≥ 60 fps 達標：Desktop JVM 與 Web Chrome 兩邊都被 60 Hz 垂直同步鎖住。Desktop 偶有一格約 33 ms，列為觀察項。量測時間早於 PR #152 合併，已含 #148。
