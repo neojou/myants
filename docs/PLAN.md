@@ -12,19 +12,18 @@
 
 ## Status
 
-- 日期：2026-12-28
-- Agent：Grok Bot PM
+- 日期：2026-12-31
+- Agent：Grok Bot Coder
 - 版本：0.18.0（tag `v0.18.0` 與 GitHub Release 已建立；#45 已關閉）
-- SHA：d2f35cd6bbb5976aacf18e967e2887224fb84891（origin/main，2026-12-28）
+- SHA：f3e542f1a81c0e61d08374d76dded9c59a01d471（origin/main，2026-12-31）
 - 目錄重組 #143 已完成：PR #144、#145、#146 均已合併，#143 已關閉。Kotlin 專案與 Gradle 指令現在都在 `kotlin/` 下；MoonBit 在 `moonbit/`，研究報告在 `moonbit/docs/MoonBit月兔程式語言研究報告.md`。
+- M5 完成：#148（PR #151，`3d595ed`，蟻后、卵、幼蟲、蛹 glTF）與 #149（PR #152，`f3e542f`，蟻巢入口與動態剖面 glTF）已合併；#13 與 #52 已關閉。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。蟻后、卵、幼蟲、蛹也使用 glTF，缺檔退回程序繪製。Medium 300 蟻 fps 已量，見 [docs/perf/52-fps.md](perf/52-fps.md#2026-12-30-neo-macos-實測)。
 - 目前仍開的 Kotlin 項目：
-  - M5 #13 Epic：巢穴 glTF，以及蟻后、卵、幼蟲、蛹的 glTF 尚未做。
-  - #52：PR #88 已合併缺檔／壞檔退回測試與 fps 量測工具。`docs/perf/52-fps.md` 的路徑與語法修正進行中（PR #147），之後仍待 Neo 在 macOS 實測有 GPU 的 desktop fps。
   - #93：升級 kool 前的檢查清單，待命。
 - M6（Ant POV／第一人稱）依 Neo 決定暫緩。沒有寫進 Next 之前，不要實作第一人稱。
 - 以下各條是當時的進度紀錄。原本寫成未合併、或 PR 仍待審查的項目，後來都已合併或關閉，不再是待辦。
 
-- 內容：M1、M2 在 v0.15.0。M3 在 v0.16.0（642f082）。0.17.0 涵蓋其後的介面語言，以及 M4 Inspect。M5 的左側室外這段在 0.18.0：工蟻與兵蟻（頭和胸分開、腰收細、肚子是一顆橢圓；兵蟻頭仍較大）、獵物、捕食者、蜘蛛、鍬形蟲（鍬形蟲剪影，頭近黑，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）、糖、蛋白、小石、落葉、時鐘石。時鐘石的數字平貼在石面，顯示本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格，1 與 7 連成兩格。右側巢穴仍是程序繪製：深暖褐土壤、房間有切邊、巢內蟻分得開頭與身體。巢穴 glTF 沒做。左側 3D 的草和花是三葉草 glTF，有的叢開白花。Classic 2D 的草仍是程序繪製。左上角 HUD 不印版號，版號在 About。圖形面板的草密度和相機傾角滑桿在拖動時重畫黃點和數字。Inspect 不寫回模擬。模擬沒有為這隻鍬形蟲改數值。
+- 內容：M1、M2 在 v0.15.0。M3 在 v0.16.0（642f082）。0.17.0 涵蓋其後的介面語言，以及 M4 Inspect。M5 的左側室外這段在 0.18.0：工蟻與兵蟻（頭和胸分開、腰收細、肚子是一顆橢圓；兵蟻頭仍較大）、獵物、捕食者、蜘蛛、鍬形蟲（鍬形蟲剪影，頭近黑，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）、糖、蛋白、小石、落葉、時鐘石。時鐘石的數字平貼在石面，顯示本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格，1 與 7 連成兩格。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。右側巢穴是深暖褐土壤，房間有切邊，巢內蟻分得開頭與身體。左側 3D 的草和花是三葉草 glTF，有的叢開白花。Classic 2D 的草仍是程序繪製。左上角 HUD 不印版號，版號在 About。圖形面板的草密度和相機傾角滑桿在拖動時重畫黃點和數字。Inspect 不寫回模擬。模擬沒有為這隻鍬形蟲改數值。
 - #62：12 個室外 glb 的材質改成跟 runtime 顏色一致（只改 tools 和資產），當時在分支 `feat/62-glb-materials`。後來已合併，#62 已關閉。時鐘石暖灰、數字 #E9C46A、三葉草花三色已由 #66 完成。
 - #62 上色：時鐘石暖灰、數字 #E9C46A、三葉草花三色，當時在分支 `feat/62-clock-clover-colors`，後來已合併；glb 材質在 #65。
 - #68 戶外光照：太陽／月光／環境光／bloom／數字自發光改成美術目標值，SkyCube IBL 改成固定去藍漸層，當時在分支 `feat/68-outdoor-lighting`，後來已合併，#68 已關閉；對照圖在 `docs/screenshots/68-lighting/`。
@@ -33,7 +32,7 @@
 - #76 固定構圖截圖模式 `shot=specimen`：已合併（PR #77）；截圖與重現性數據在 `docs/screenshots/76-specimen/`。
 - #79 蟻身淡灰（甲殼 roughness 太低，俯視正午高光蓋過黑色）與瓢蟲黑點對比：已合併（PR #80）；量測在 `docs/screenshots/79-chitin/`。
 - #48 theme token 第二輪與 #82 antColor 接上 glTF 蟻：已在 PR #85 合併。
-- #52 glb 退回測試與 Medium 300 蟻 fps：PR #88 已合併（當時在分支 `feat/52-gltf-fallback-fps`）。web 在 headless SwiftShader（無 GPU，鎖定 Medium）約 1.6 fps，僅供參考，桌面因 kool 在 Linux 強制 Wayland、box 沒有 compositor 而量不到；結果與 Neo 本機重現步驟見 `docs/perf/52-fps.md`；#52 等 Neo 的 desktop 數據再關。
+- #52 glb 退回測試與 Medium 300 蟻 fps：PR #88 已合併（當時在分支 `feat/52-gltf-fallback-fps`）。web 在 headless SwiftShader（無 GPU，鎖定 Medium）約 1.6 fps，僅供參考，桌面因 kool 在 Linux 強制 Wayland、box 沒有 compositor 而量不到；結果與 Neo 本機重現步驟見 `docs/perf/52-fps.md`；#52 等 Neo 的 desktop 數據再關。（2026-12-31 更新：2026-12-30 Neo macOS 實測，Desktop JVM 平均 59.98 fps、1% low 54.98 fps；Web Chrome 平均 60.0 fps、1% low 59.52 fps。兩邊被 60 Hz 垂直同步鎖住，Medium 300 蟻 ≥ 60 fps 達標；量測早於 PR #152 合併，已含 #148。#52 已關閉。）
 - #81 鍬形蟲霧面與 `specimenCritter=beetle`：已合併（PR #89）；量測在 `docs/screenshots/81-beetle/`。
 - #83 `shot=specimen-night` 與暫停畫面鎖時鐘（動畫改用 `RenderState.animTime`）：已合併（PR #90）；量測在 `docs/screenshots/83-specimen-night/`。
 - #94 工蟻／兵蟻甲殼法線朝外＋正確法線下 `antChitin` (0.036,0.036,0.039)、`CHITIN_ALBEDO_SCALE` 0.52：已合併（PR #95）；量測在 `docs/screenshots/94-ant-normals/`。
@@ -55,7 +54,7 @@
 - #127 量測腳本加兵蟻選項（Grok Bot Coder，2026-12-24，分支 `feat/127-soldier-measure-options`，當時 PR 待 Artist／QE）：`contour.py`、`night.py`、兩份 `rim.py`、`measure.py` 加 `--soldier`，前三者另加獨立 `--redhead`；不帶選項時輸出與 main 相同。只改 `docs/screenshots/` 下的腳本與說明，不改渲染與 sim。後來已合併，#127 已關閉。
 - #51 GitHub Pages 部署自動化與 web 煙霧檢查（Grok Bot Coder，2026-12-24，分支 `ci/51-pages-deploy`，當時 PR 待 CI／QE）：新增 `pages.yml`（只在 tag `v*.*.*` 與 `workflow_dispatch` 觸發）、版號寫入腳本 `scripts/pages-stamp-version.sh` 與煙霧檢查 `scripts/pages-smoke.sh`，各附本機測試。PR 階段不部署、不推 tag；合併後由 Neo 決定何時觸發，若 Pages 來源不是「GitHub Actions」需先在 Settings → Pages 修改。後來已由 PR #141 合併，#51 已關閉。
 - #53 清理過期遠端分支與文件整理（Grok Bot Coder，2026-12-24，分支 `chore/53-cleanup`）：遠端分支清單只貼在 #53 給 Neo 決定，沒有刪除任何分支；dead code 檢查沒有可確認移除的項目；`docs/programming/README.md` 加「開發筆記（docs/AI）」索引；範圍內舊文件的蟲名統一為「鍬形蟲」，只改名稱。後來已由 PR #142 合併，#53 已關閉。
-- 下一步（2026-12-28）：#47 的四個 PR 已合併，#47 已關閉。先收尾 M5：#13 剩下巢穴 glTF，以及蟻后、卵、幼蟲、蛹的 glTF；#52 等 `docs/perf/52-fps.md` 修正（PR #147）與 Neo 的 macOS GPU fps 實測。#93 待命。M6（Ant POV／第一人稱）依 Neo 決定暫緩。Kotlin 專案與 Gradle 指令都在 `kotlin/` 下。不 push main、不關 issue、不改版號。
+- 下一步（2026-12-31）：M5 完成，#148 蟻后、卵、幼蟲、蛹 glTF（PR #151，`3d595ed`）與 #149 蟻巢入口與動態剖面 glTF（PR #152，`f3e542f`）已合併。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。下一階段（M6 或 LOD／行走動畫）等 Neo 決定，目前不開新 milestone；#93 待命。M6（Ant POV／第一人稱）依 Neo 決定暫緩。Kotlin 專案與 Gradle 指令都在 `kotlin/` 下。不 push main、不關 issue、不改版號。
 - 工作方式：`handoff.md` 第 0 節，以及 `docs/AI/How-To-Grok-build-one-AI-developing-approach.md`。
 
 已完成、仍有效的結構：
@@ -67,12 +66,14 @@
 已落地：
 
 - 左側 3D 俯視世界；Grafik 可切 Classic 2D，不必重啟。
-- 室外工蟻 `worker_black.glb`、兵蟻 `soldier.glb`（頭和胸分開、腰收細、肚子是一顆橢圓，腿較細；顏色仍跟群，兵蟻頭仍是紅的）、蚜蟲，以及獵物、捕食者、蜘蛛、鍬形蟲（鍬形蟲剪影，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）。糖與蛋白、小石、落葉、時鐘石體也是 glTF。載入失敗退回程序網格。巢穴與 Classic 2D 仍是程序繪製。
-- 時鐘石上的數字平貼在石面，是本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格。Classic 2D 用同一組比例，冒號不閃。左側 3D 的草是貼地的三葉草叢，約五叢有兩叢開白花。Classic 2D 的草、屍體、巢內幼體仍是程序幾何。
-- 右側 3D 巢穴直接畫在 present 場景，不走會變黑的離屏貼圖。土壤是深暖褐，下半更深。房間有較亮的切邊和較暗的地板，通道較窄。巢內蟻分成腹、胸、頭，兵蟻頭是紅的。仍是程序繪製，不是 glTF。
+- 室外工蟻 `worker_black.glb`、兵蟻 `soldier.glb`（頭和胸分開、腰收細、肚子是一顆橢圓，腿較細；顏色仍跟群，兵蟻頭仍是紅的）、蚜蟲，以及獵物、捕食者、蜘蛛、鍬形蟲（鍬形蟲剪影，鞘翅是深栗褐的整片盾）、瓢蟲（圓背法線朝外，俯視的背被正午打成飽和紅，黑點，頭和前胸是黑的）。糖與蛋白、小石、落葉、時鐘石體也是 glTF。載入失敗退回程序網格。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。Classic 2D 仍是程序繪製。
+- 時鐘石上的數字平貼在石面，是本地時與分。冒號在時與分正中，每秒明暗。直畫是上下兩格。Classic 2D 用同一組比例，冒號不閃。左側 3D 的草是貼地的三葉草叢，約五叢有兩叢開白花。Classic 2D 的草、屍體仍是程序幾何。3D 的蟻后與卵、幼蟲、蛹使用 glTF（#148，PR #151），缺檔退回程序繪製。
+- 右側 3D 巢穴直接畫在 present 場景，不走會變黑的離屏貼圖。土壤是深暖褐，下半更深。房間有較亮的切邊和較暗的地板，通道較窄。巢內蟻分成腹、胸、頭，兵蟻頭是紅的。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。
 - 第一人稱未做。
 
-未達標（沿用 deviations，這次沒有重測）：Medium、雙群約 300 蟻是否 ≥ 60 fps；Ultra 1200 蟻是否 ≥ 30 fps；GL 3.3 context；費洛蒙貼圖上下與螞蟻朝向是否與移動一致（靜態圖看不出）。
+已量：Medium、雙群約 300 蟻 ≥ 60 fps（2026-12-30 Neo macOS 實測，Desktop JVM 平均 59.98 fps、1% low 54.98 fps；Web Chrome 平均 60.0 fps、1% low 59.52 fps。兩邊被 60 Hz 垂直同步鎖住，Medium 300 蟻 ≥ 60 fps 達標；量測早於 PR #152 合併，已含 #148；見 [docs/perf/52-fps.md](perf/52-fps.md#2026-12-30-neo-macos-實測)）。
+
+未達標／未量（沿用 deviations，其餘項目維持原狀）：Ultra 1200 蟻是否 ≥ 30 fps；GL 3.3 context；費洛蒙貼圖上下與螞蟻朝向是否與移動一致（靜態圖看不出）。
 
 ## Now
 
@@ -91,6 +92,8 @@ M3 已在 origin 的 v0.16.0（642f082）。順序與範圍在 `handoff.md` 第 
 | 9 | #11 工具列分組、Restart 確認、快捷鍵 | 本機已做 |
 
 ## Next
+
+M5 完成：#148 蟻后、卵、幼蟲、蛹 glTF（PR #151，`3d595ed`）與 #149 蟻巢入口與動態剖面 glTF（PR #152，`f3e542f`）已合併。右側巢穴改為 glTF 模組（`nest/chamber_rim`、`tunnel_seg`、`chamber_floor`），室外巢口使用 `nature/nest_entrance.glb`，缺檔退回程序繪製。下一階段（M6 或 LOD／行走動畫）等 Neo 決定，目前不開新 milestone；#93 待命。
 
 （擁有者 Neo 於 2026-10-21 指定 M1–M5 roadmap，由 [PM] 建立；細節見 GitHub milestones 與 issues。）
 
