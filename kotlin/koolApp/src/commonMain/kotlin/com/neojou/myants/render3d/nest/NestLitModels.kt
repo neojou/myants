@@ -2,14 +2,14 @@ package com.neojou.myants.render3d.nest
 
 import com.neojou.myants.render3d.WorldPalette
 import com.neojou.myants.render3d.actors.AntMesh
-import com.neojou.myants.render3d.actors.parseGlbOrFallback
+import com.neojou.myants.render3d.actors.loadGlbOrFallback
 import com.neojou.myants.render3d.actors.parseGltfMerged
 import com.neojou.myants.sim.BroodStage
-import de.fabmax.kool.Assets
 import de.fabmax.kool.math.MutableMat4f
 import de.fabmax.kool.math.Vec3f
 import de.fabmax.kool.math.rad
 import de.fabmax.kool.modules.ksl.KslPbrShader
+import de.fabmax.kool.modules.ksl.KslUnlitShader
 import de.fabmax.kool.modules.ksl.blocks.ColorSpaceConversion
 import de.fabmax.kool.pipeline.BlendMode
 import de.fabmax.kool.pipeline.CullMethod
@@ -27,11 +27,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * #148: queen and brood glTF models in the nest cutaway's own present scene.
+ * #148 / #149: lit glTF models in the nest cutaway's own present scene.
  *
- * Each of the four assets loads on its own through [parseGlbOrFallback]. Until it is loaded,
- * or when it is missing or broken, that kind keeps the flattened-sphere marks drawn by
- * [NestCutaway]; the other kinds are not affected.
+ * Includes the queen and brood (#148) and the dynamic cutaway modules (#149:
+ * chamber rim, tunnel segment, chamber floor). Each asset loads on its own through
+ * [loadGlbOrFallback]. Until it is loaded, or when it is missing or broken, that kind
+ * keeps the flattened-sphere marks drawn by [NestCutaway]; the other kinds are not affected.
  *
  * Lighting follows the Artist spec §6 and is fixed (the cutaway does not follow day and night).
  * Directions below are "from the surface toward the light". kool's directional light stores the
@@ -44,15 +45,23 @@ internal object NestLitModels {
     const val LARVA_PATH = "models/brood/larva.glb"
     const val PUPA_PATH = "models/brood/pupa.glb"
 
+    const val CHAMBER_RIM_PATH = "models/nest/chamber_rim.glb"
+    const val TUNNEL_SEG_PATH = "models/nest/tunnel_seg.glb"
+    const val CHAMBER_FLOOR_PATH = "models/nest/chamber_floor.glb"
+
+    const val CHAMBER_RIM_Z = 0.35f
+    const val TUNNEL_SEG_Z = 0.38f
+    const val CHAMBER_FLOOR_Z = 0.40f
+
     /** Queen instance z, between the two old queen marks (0.68 and 0.72). */
     const val QUEEN_Z = 0.70f
     const val BROOD_Z = 0.6f
     const val QUEEN_LENGTH = 34f
 
     /**
-     * Depth is squashed so the lit models stay inside their own z band: brood 0.6 and queen 0.70
-     * are 0.10 apart, and nest ants start at 0.78. Orthographic projection, so the outline is
-     * unchanged; the authored normals are kept, so the shading keeps its curvature.
+     * Depth is squashed so the lit models stay inside their own z band: cutaway modules <= 0.45,
+     * brood 0.6 and queen 0.70 are 0.10 apart, and nest ants start at 0.78. Orthographic projection,
+     * so the outline is unchanged; the authored normals are kept, so the shading keeps its curvature.
      */
     const val DEPTH_SQUASH = 0.004f
 
@@ -67,18 +76,32 @@ internal object NestLitModels {
     const val FILL_STRENGTH = 0.35f
     val ambient = Color(1.00f * 0.62f, 0.98f * 0.62f, 0.95f * 0.62f, 1f)
 
-    class Slot(val path: String, val label: String, val roughness: Float) {
-        val instances = MeshInstanceList(InstanceLayouts.ModelMatColor, 512)
+    class Slot(
+        val path: String,
+        val label: String,
+        val roughness: Float,
+        capacity: Int = 512,
+        val depthTested: Boolean = true,
+        val shaded: Boolean = true,
+    ) {
+        val instances = MeshInstanceList(InstanceLayouts.ModelMatColor, capacity)
         var mesh: Mesh<VertexLayouts.PositionNormal>? = null
         var loaded = false
+        var loadStarted = false
     }
+
+    val chamberRim = Slot(CHAMBER_RIM_PATH, "chamber rim", 0.95f, capacity = 64, depthTested = false, shaded = true)
+    val tunnelSeg = Slot(TUNNEL_SEG_PATH, "tunnel seg", 0.95f, capacity = 4096, depthTested = false, shaded = false)
+    val chamberFloor = Slot(CHAMBER_FLOOR_PATH, "chamber floor", 0.95f, capacity = 64, depthTested = false, shaded = false)
 
     val queen = Slot(QUEEN_PATH, "queen", 0.55f)
     val egg = Slot(EGG_PATH, "egg", 0.55f)
     val larva = Slot(LARVA_PATH, "larva", 0.75f)
     val pupa = Slot(PUPA_PATH, "pupa", 0.65f)
+
+    private val cutawaySlots = listOf(chamberRim, tunnelSeg, chamberFloor)
     private val broodSlots = listOf(egg, larva, pupa)
-    private val slots = broodSlots + queen
+    private val slots = cutawaySlots + broodSlots + queen
     private var lightsAdded = false
 
     fun broodSlot(stage: BroodStage): Slot = when (stage) {
@@ -89,24 +112,40 @@ internal object NestLitModels {
 
     fun broodColor(stage: BroodStage): Color = WorldPalette.brood3d(stage)
 
-    /** Adds the three brood meshes to [node] (hidden until loaded) and starts loading all four assets. */
-    fun mountBroodMeshes(scene: Scene, node: Node, scope: CoroutineScope) {
-        if (!lightsAdded) {
-            lightsAdded = true
-            // Remove kool's default top-right directional light before installing the §6 lights.
-            scene.lighting.clear()
-            scene.lighting.maxNumberOfLights = maxOf(scene.lighting.maxNumberOfLights, 2)
-            scene.lighting.addDirectionalLight {
-                setup(Vec3f(-keyTowardLight.x, -keyTowardLight.y, -keyTowardLight.z).normed())
-                setColor(keyColor, KEY_STRENGTH)
-            }
-            scene.lighting.addDirectionalLight {
-                setup(Vec3f(-fillTowardLight.x, -fillTowardLight.y, -fillTowardLight.z).normed())
-                setColor(fillColor, FILL_STRENGTH)
-            }
+    private fun ensureLights(scene: Scene) {
+        if (lightsAdded) return
+        lightsAdded = true
+        // Remove kool's default top-right directional light before installing the §6 lights.
+        scene.lighting.clear()
+        scene.lighting.maxNumberOfLights = maxOf(scene.lighting.maxNumberOfLights, 2)
+        scene.lighting.addDirectionalLight {
+            setup(Vec3f(-keyTowardLight.x, -keyTowardLight.y, -keyTowardLight.z).normed())
+            setColor(keyColor, KEY_STRENGTH)
         }
-        for (slot in slots) {
-            scope.launch { load(slot) }
+        scene.lighting.addDirectionalLight {
+            setup(Vec3f(-fillTowardLight.x, -fillTowardLight.y, -fillTowardLight.z).normed())
+            setColor(fillColor, FILL_STRENGTH)
+        }
+    }
+
+    private fun startLoad(scope: CoroutineScope, slot: Slot) {
+        if (slot.loadStarted) return
+        slot.loadStarted = true
+        scope.launch { load(slot) }
+    }
+
+    /** Adds one cutaway module mesh in painter order and starts loading it (#149). */
+    fun mountCutawaySlot(scene: Scene, node: Node, scope: CoroutineScope, slot: Slot) {
+        ensureLights(scene)
+        startLoad(scope, slot)
+        addMeshFor(node, slot)
+    }
+
+    /** Adds the three brood meshes to [node] (hidden until loaded) and starts loading brood + queen. */
+    fun mountBroodMeshes(scene: Scene, node: Node, scope: CoroutineScope) {
+        ensureLights(scene)
+        for (slot in broodSlots + queen) {
+            startLoad(scope, slot)
         }
         for (slot in broodSlots) addMeshFor(node, slot)
     }
@@ -117,26 +156,23 @@ internal object NestLitModels {
     }
 
     private fun addMeshFor(node: Node, slot: Slot) {
-        run {
-            if (slot.mesh != null) return
-            val mesh = node.addMesh(VertexLayouts.PositionNormal, instances = slot.instances) {
-                isFrustumChecked = false
-                shader = lit(slot.roughness)
-            }
-            mesh.isVisible = false
-            slot.mesh = mesh
-            pending.remove(slot)?.let {
-                mesh.uploadSquashed(it)
-                slot.loaded = true
-            }
+        if (slot.mesh != null) return
+        val mesh = node.addMesh(VertexLayouts.PositionNormal, instances = slot.instances) {
+            isFrustumChecked = false
+            shader = if (slot.shaded) lit(slot.roughness, slot.depthTested) else flatCutaway()
+        }
+        mesh.isVisible = false
+        slot.mesh = mesh
+        pending.remove(slot)?.let {
+            mesh.uploadSquashed(it)
+            slot.loaded = true
         }
     }
 
     private val pending = HashMap<Slot, AntMesh>()
 
     private suspend fun load(slot: Slot) {
-        val loaded = Assets.defaultLoader.loadBlob(slot.path).map { it.toArray() }
-        val parsed = parseGlbOrFallback(slot.label, "flattened spheres", loaded, parse = ::parseGltfMerged) ?: return
+        val parsed = loadGlbOrFallback(slot.path, slot.label, "flattened spheres", parse = ::parseGltfMerged) ?: return
         val mesh = slot.mesh
         if (mesh != null) {
             mesh.uploadSquashed(parsed)
@@ -185,7 +221,20 @@ private fun Mesh<VertexLayouts.PositionNormal>.uploadSquashed(part: AntMesh) {
     }
 }
 
-private fun lit(roughness: Float) = KslPbrShader {
+private fun flatCutaway() = KslUnlitShader {
+    vertices { instancedModelMatrix(InstanceLayouts.ModelMatColor.modelMat) }
+    color { instanceColor(InstanceLayouts.ModelMatColor.color) }
+    colorSpaceConversion = ColorSpaceConversion.LinearToSrgb()
+    alphaMode = AlphaMode.Opaque
+    pipeline {
+        blendMode = BlendMode.DISABLED
+        cullMethod = CullMethod.CULL_BACK_FACES
+        depthTest = DepthCompareOp.ALWAYS
+        isWriteDepth = false
+    }
+}
+
+private fun lit(roughness: Float, depthTested: Boolean) = KslPbrShader {
     vertices { instancedModelMatrix(InstanceLayouts.ModelMatColor.modelMat) }
     color { instanceColor(InstanceLayouts.ModelMatColor.color) }
     roughness(roughness)
@@ -196,7 +245,7 @@ private fun lit(roughness: Float) = KslPbrShader {
     pipeline {
         blendMode = BlendMode.DISABLED
         cullMethod = CullMethod.CULL_BACK_FACES
-        depthTest = DepthCompareOp.LESS_EQUAL
-        isWriteDepth = true
+        depthTest = if (depthTested) DepthCompareOp.LESS_EQUAL else DepthCompareOp.ALWAYS
+        isWriteDepth = depthTested
     }
 }

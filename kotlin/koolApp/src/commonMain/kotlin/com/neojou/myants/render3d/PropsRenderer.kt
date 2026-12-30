@@ -14,6 +14,9 @@ import de.fabmax.kool.scene.Node
 import de.fabmax.kool.scene.VertexLayouts
 import de.fabmax.kool.scene.addMesh
 import de.fabmax.kool.util.Color
+import de.fabmax.kool.math.Vec3f
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +39,12 @@ internal class PropsRenderer(
     private lateinit var flowers: Batch
     private lateinit var flowerMesh: Mesh<*>
     private lateinit var rain: Batch
+    private lateinit var nestEntrance: Batch
+    private lateinit var nestEntranceMesh: Mesh<*>
+    private lateinit var nestEntrancePit: Batch
+    private var nestEntranceReady = false
+    private var entranceClearX = Float.NaN
+    private var entranceClearZ = Float.NaN
     private var cloverReady = false
     private var bloomReady = false
     private var scatterKey = ""
@@ -77,16 +86,56 @@ internal class PropsRenderer(
         loadMergedGlb(scope, "models/nature/pebble.glb", listOf(rockMesh), "pebble", "cube") { }
         loadMergedGlb(scope, "models/nature/leaf.glb", listOf(leafMesh), "leaf", "slab") { }
         loadMergedGlb(scope, "models/nature/clover_tuft.glb", listOf(grassMesh), "clover", "blade") { cloverReady = true }
+        nestEntrance = inst.batch(4)
+        nestEntranceMesh = inst.instanced(opaque, nestEntrance, "nest_entrance", roughness = 0.95f) { }
+        nestEntrancePit = inst.batch(4)
+        val pitShader = KslUnlitShader {
+            vertices { instancedModelMatrix(inst.layout.modelMat) }
+            color { instanceColor(inst.layout.color) }
+            pipeline {
+                blendMode = BlendMode.DISABLED
+                depthTest = DepthCompareOp.LESS
+                isWriteDepth = false
+                cullMethod = CullMethod.NO_CULLING
+            }
+        }
+        forward.addMesh(VertexLayouts.Position, instances = nestEntrancePit) {
+            isFrustumChecked = false
+            name = "nest_entrance_pit"
+            generate {
+                val c = vertex(Vec3f(0f, 0.68f, 0f), Vec3f.Y_AXIS)
+                val segs = 16
+                val ring = IntArray(segs) { i ->
+                    val th = (i.toFloat() / segs) * (PI.toFloat() * 2f)
+                    val r = 17.5f * (1f + 0.03f * cos(2f * th - 0.5f) + 0.02f * sin(3f * th + 1.1f))
+                    vertex(Vec3f(r * cos(th), 0.68f, r * sin(th)), Vec3f.Y_AXIS)
+                }
+                for (i in 0 until segs) {
+                    addTriIndices(c, ring[(i + 1) % segs], ring[i])
+                }
+            }
+            shader = pitShader
+        }
         loadMergedGlb(scope, "models/nature/clover_flower.glb", listOf(flowerMesh), "clover flower", "sphere") { bloomReady = true }
+        loadMergedGlb(scope, "models/nature/nest_entrance.glb", listOf(nestEntranceMesh), "nest entrance", "none") { nestEntranceReady = true }
     }
 
     override fun update(state: RenderState, preset: QualityPreset, dt: Float) {
         rebuildScatter(state, preset)
-        grass.clear(); rocks.clear(); leaves.clear(); flowers.clear()
+        grass.clear(); rocks.clear(); leaves.clear(); flowers.clear(); nestEntrance.clear(); nestEntrancePit.clear()
+        val c0 = state.world.colonies.firstOrNull()
+        if (nestEntranceReady && c0 != null) {
+            entranceClearX = c0.entranceWorld.x.toFloat()
+            entranceClearZ = c0.entranceWorld.y.toFloat() + ENTRANCE_SCREEN_CENTER_Z_OFFSET
+        } else {
+            entranceClearX = Float.NaN
+            entranceClearZ = Float.NaN
+        }
         val time = state.animTime
         pushScatter(state, preset, time)
         pushSimGrass(state, preset, time)
         pushObstacles(state)
+        pushNestEntrance(state)
         pushRain(state, preset)
     }
 
@@ -149,6 +198,12 @@ internal class PropsRenderer(
     }
 
     private fun placeClover(x: Float, z: Float, yaw: Float, scale: Float, color: Color) {
+        // Keep the dug nest burrow hole clear of grass without altering ScatterLayout RNG.
+        if (!entranceClearX.isNaN()) {
+            val dx = x - entranceClearX
+            val dz = z - entranceClearZ
+            if (dx * dx + dz * dz < ENTRANCE_HOLE_CLEAR_R2) return
+        }
         // A hair above the heightfield so the flat leaflets win the depth test.
         val y = GroundHeight.at(x, z) + 0.2f
         inst.pose(grass, x, y, z, yaw, 0f, 0f, 0f, scale, scale, scale, color)
@@ -172,6 +227,30 @@ internal class PropsRenderer(
                 inst.pose(grass, x, y, z, yaw, 0f, 0f, 0f, tuft.size.toFloat().coerceAtLeast(0.4f), h, 0.6f, WorldPalette.simGrass)
             }
         }
+    }
+
+    private fun pushNestEntrance(state: RenderState) {
+        if (!nestEntranceReady) return
+        val colony = state.world.colonies.firstOrNull() ?: return
+        val x = colony.entranceWorld.x.toFloat()
+        val z = colony.entranceWorld.y.toFloat() + ENTRANCE_SCREEN_CENTER_Z_OFFSET
+        val y = maxOf(
+            GroundHeight.at(x, z),
+            GroundHeight.at(x - 14f, z),
+            GroundHeight.at(x, z - 14f),
+            GroundHeight.at(x, z + 14f),
+        )
+        val bright = if (state.view.dayNight) state.world.dayBrightness().toFloat() else 1f
+        val wet = state.world.raining && state.view.weatherUser
+        val tint = WorldPalette.groundTint(0.28f + 0.72f * bright, wet)
+        val base = WorldPalette.nestSoilDeep
+        val color = Color(base.r * tint.r, base.g * tint.g, base.b * tint.b, 1f)
+        inst.pose(nestEntrance, x, y, z, 0f, 0f, 0f, 0f, 1f, 1f, 1f, color)
+        val pitBase = WorldPalette.nestChamber
+        val pitScale = 0.65f + 1.65f * bright
+        val pitTint = WorldPalette.groundTint(pitScale, wet)
+        val pitColor = Color(pitBase.r * pitTint.r, pitBase.g * pitTint.g, pitBase.b * pitTint.b, 1f)
+        inst.pose(nestEntrancePit, x, y, z, 0f, 0f, 0f, 0f, 1f, 1f, 1f, pitColor)
     }
 
     private fun pushObstacles(state: RenderState) {
@@ -203,3 +282,6 @@ internal class PropsRenderer(
         }
     }
 }
+
+private const val ENTRANCE_SCREEN_CENTER_Z_OFFSET = 4.0f
+private const val ENTRANCE_HOLE_CLEAR_R2 = 24f * 24f
