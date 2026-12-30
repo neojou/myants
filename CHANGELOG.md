@@ -1,8 +1,12 @@
 # Changelog
 
-本檔記錄 myants 的重要變更。格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版號採 [SemVer](https://semver.org/lang/zh-TW/) 0.x（見 `docs/adr/0003-versioning-and-release.md`）。
+本檔記錄 myants 的重要變更。格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版號採 [SemVer](https://semver.org/lang/zh-TW/) 1.x（見 `docs/adr/0003-versioning-and-release.md`）。
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-31
+
+本版以 glTF 完成 M5 的蟻后、卵、幼蟲、蛹、蟻巢入口與動態剖面，並調整室外光照、材質與 HUD；同時加入 GitHub Pages 部署自動化、將目錄重組，並更新 M5 收尾文件與第三方 notices。
 
 ### 新增
 - 蟻巢入口與動態剖面 glTF（#149）：新增純 Python 產生器 `kotlin/tools/make_nest_glb.py`，確定性產生室外巢口土丘 `nature/nest_entrance.glb`（≤ 400 面，僅套用我方 `colonies[0]`，隨日夜地表調色同步變暗並包覆入口溢出圓盤）與右側剖面動態模組 `nest/chamber_rim.glb`（≤ 96 面，沿用 #148 §6 左上主光）、`nest/chamber_floor.glb`（≤ 72 面）及 `nest/tunnel_seg.glb`（≤ 36 面），並登記至 `glb_palette.py`（無樹根）。`PropsRenderer` 與 `NestCutaway`／`NestLitModels` 經 `loadGlbOrFallback`／`parseGlbOrFallback` 各自退回且寫一行 WARN，支援 `Nest.growStage()` 動態挖掘至 27 間滿巢不閃爍。新增 `NestGlbFallbackTest` 並擴充 `GlbFallbackTest`（Closes #149）
